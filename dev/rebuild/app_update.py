@@ -58,12 +58,29 @@ def stage(root, args):
         return subprocess.check_output(['git', *options], cwd=repo, text=True).strip()
     if git('branch', '--show-current') != 'alpha-0.1':
         raise RuntimeError('Build alpha app releases from the alpha-0.1 branch')
+    if Path(git('rev-parse', '--show-toplevel')).resolve() != repo:
+        raise RuntimeError('Use the owning app repository root, not a directory inside another repository')
+    contract_path = repo / 'aether-release.json'
+    if not contract_path.is_file():
+        raise RuntimeError('The app repository needs its tracked aether-release.json source contract')
+    contract = json.loads(contract_path.read_text())
+    if contract.get('schema') != 1 or contract.get('app') != args.app or contract.get('source_branch') != 'alpha-0.1':
+        raise RuntimeError('The release must match this repository app and alpha-0.1 source contract')
+    if git('ls-files', '--error-unmatch', 'aether-release.json') != 'aether-release.json':
+        raise RuntimeError('Commit the app release contract before staging')
     if git('status', '--porcelain', '--untracked-files=no'):
         raise RuntimeError('Commit the app source locally before staging its release')
     commit = git('rev-parse', 'HEAD')
     frontend = args.frontend.resolve()
     if not frontend.is_relative_to(repo) or not (frontend / 'index.html').is_file():
         raise RuntimeError('The frontend must be a built app directory inside its repository')
+    if frontend != (repo / contract['frontend']).resolve():
+        raise RuntimeError('Frontend does not match the owning app release contract')
+    for option in ('worker', 'downloads'):
+        value = getattr(args, option)
+        if value and (not value.resolve().is_relative_to(repo) or not contract.get(option)
+                      or value.resolve() != (repo / contract[option]).resolve()):
+            raise RuntimeError(f'{option} must match an artifact in the owning app repository')
     if not re.fullmatch(r'[a-z][a-z0-9-]{0,31}', args.app):
         raise RuntimeError('Invalid app ID')
     if args.downloads and args.app != 'map':

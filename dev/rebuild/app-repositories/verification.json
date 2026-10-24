@@ -1,0 +1,331 @@
+{
+  "date": "2026-10-24",
+  "scope": "Authoritative local app repositories and independent release inputs; no application activation",
+  "audit": {
+    "repositories": [
+      {
+        "app": "cad",
+        "repository": "Aether-CAD",
+        "branch": "alpha-0.1",
+        "frontend": "dist",
+        "source_commit": "67c7b6aa9af1f93d8f46c90a8d09efe96ec2e46f",
+        "origin": "https://github.com/JenkinsRobotics/Aether-CAD.git",
+        "tracked_files": 1585,
+        "working_changes": [],
+        "pinned_archives": 4
+      },
+      {
+        "app": "map",
+        "repository": "Aether-Map",
+        "branch": "alpha-0.1",
+        "frontend": "dist",
+        "source_commit": "56c9a7f325ef93231b902d1c86e8b96661e05f67",
+        "origin": "https://github.com/JenkinsRobotics/Aether-Map.git",
+        "tracked_files": 781,
+        "working_changes": [
+          "M service/aether_map_service/runtime/cli.mjs",
+          " M service/aether_map_service/runtime/native-worker.json",
+          " M service/aether_map_service/runtime/runner.mjs"
+        ],
+        "pinned_archives": 4
+      },
+      {
+        "app": "animation",
+        "repository": "Aether-Animation",
+        "branch": "alpha-0.1",
+        "frontend": "web/dist",
+        "source_commit": "a3ce0bc47e13949d2269f3eeaae47adb66ff5ada",
+        "origin": "https://github.com/JenkinsRobotics/Aether-Animation.git",
+        "tracked_files": 548,
+        "working_changes": [],
+        "pinned_archives": 3
+      },
+      {
+        "app": "sketch",
+        "repository": "Aether-Sketch",
+        "branch": "alpha-0.1",
+        "frontend": "dist",
+        "source_commit": "11e96fe80dae6b21d7e340eff25e87b4f1ff0955",
+        "origin": "https://github.com/JenkinsRobotics/Aether-Sketch.git",
+        "tracked_files": 69,
+        "working_changes": [],
+        "pinned_archives": 4
+      },
+      {
+        "app": "io",
+        "repository": "Aether-IO",
+        "branch": "alpha-0.1",
+        "frontend": "dist",
+        "source_commit": "11a273f6b30c7107d4d18126ae5ceff12c7b1ca1",
+        "origin": "https://github.com/JenkinsRobotics/Aether-IO.git",
+        "tracked_files": 47,
+        "working_changes": [],
+        "pinned_archives": 3
+      },
+      {
+        "app": "vector",
+        "repository": "Aether-Vector",
+        "branch": "alpha-0.1",
+        "frontend": "dist",
+        "source_commit": "d33d24640e329f4541f421f2d710986f41096ad2",
+        "origin": "https://github.com/JenkinsRobotics/Aether-Vector.git",
+        "tracked_files": 36,
+        "working_changes": [],
+        "pinned_archives": 3
+      },
+      {
+        "app": "ui",
+        "repository": "Aether-UI",
+        "branch": "alpha-0.1",
+        "frontend": "dist",
+        "source_commit": "80d2fcc3376c5a2ebb779794cc45a4a066d003c3",
+        "origin": null,
+        "tracked_files": 823,
+        "working_changes": [],
+        "pinned_archives": 1
+      }
+    ],
+    "generation": "studio-alpha-0.1.1",
+    "installed_apps": {
+      "drive": "/Users/jonathanjenkins/Library/Application Support/Aether Studio Native/drive-retry-20261020-r1/frontends/drive",
+      "io": "/Users/jonathanjenkins/Library/Application Support/Aether Studio Native/aether-suite-studio-layout-20261017-r1/frontends/io",
+      "cad": "/Users/jonathanjenkins/Library/Application Support/Aether Studio Native/cad-aether-engine-20261020-r66/frontends/cad",
+      "animation": "/Users/jonathanjenkins/Library/Application Support/Aether Studio Native/aether-suite-studio-layout-20261017-r1/frontends/animation",
+      "ui": "/Users/jonathanjenkins/Library/Application Support/Aether Studio Native/app-template-20261020-r6/frontends/ui",
+      "map": "/Users/jonathanjenkins/Library/Application Support/Aether Studio Native/map-visualizer-20261023-r23/frontends/map",
+      "sketch": "/Users/jonathanjenkins/Library/Application Support/Aether Studio Native/aether-suite-studio-layout-20261017-r1/frontends/sketch",
+      "vector": "/Users/jonathanjenkins/Library/Application Support/Aether Studio Native/aether-suite-studio-layout-20261017-r1/frontends/vector"
+    },
+    "installed_workers": {
+      "map": {
+        "manifest": "/Users/jonathanjenkins/Library/Application Support/Aether Studio Native/aether-network-20261023-r1/map-native/native-worker.json",
+        "entry": "/Users/jonathanjenkins/Library/Application Support/Aether Studio Native/aether-network-20261023-r1/map-native/runner.mjs",
+        "sha256": "0225909b532304d36548bdc8a5ef6432acbeca144394e2f3c886c0ca3f54fbc8"
+      },
+      "cad": {
+        "manifest": "/Users/jonathanjenkins/Library/Application Support/Aether Studio Native/cad-aether-engine-20261020-r66/cad-worker/native-worker.json",
+        "entry": "/Users/jonathanjenkins/Library/Application Support/Aether Studio Native/cad-aether-engine-20261020-r66/cad-worker/runner.pyz",
+        "sha256": "e92bb88fa4618a94cbad9bc613de50619b7bfa306c702240a9fd99430621d67f"
+      }
+    },
+    "animation_archive": "/Users/jonathanjenkins/Library/Application Support/Aether Studio Native/standard-agent-20261018-r4/assembly-codec/animation-worker.pyz",
+    "map_downloads": "/Users/jonathanjenkins/Library/Application Support/Aether Studio Native/map-visualizer-20261023-r23/map-downloads/map-downloads.json",
+    "development_sources_used_by_installed_apps": false,
+    "ui_compatibility_link": "/Users/jonathanjenkins/GITHUB/Aether-UI"
+  },
+  "clean_source_qualification": {
+    "Aether-UI": {
+      "commit": "80d2fcc3376c5a2ebb779794cc45a4a066d003c3",
+      "passed": true,
+      "checks": [
+        {
+          "command": [
+            "npm",
+            "test",
+            "--",
+            "--maxWorkers=2",
+            "--minWorkers=1"
+          ],
+          "exit_code": 0
+        },
+        {
+          "command": [
+            "npm",
+            "run",
+            "typecheck"
+          ],
+          "exit_code": 0
+        },
+        {
+          "command": [
+            "npm",
+            "run",
+            "build:package"
+          ],
+          "exit_code": 0
+        },
+        {
+          "command": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "exit_code": 0
+        }
+      ],
+      "log": "/Users/jonathanjenkins/GITHUB/AetherStudio/.verification/app-repositories-2026-10-24/Aether-UI-final.log",
+      "dependency_restore": [
+        {
+          "command": [
+            "python3",
+            "tools/fetch-vendor.py"
+          ],
+          "exit_code": 0
+        },
+        {
+          "command": [
+            "npm",
+            "ci",
+            "--offline"
+          ],
+          "exit_code": 0
+        }
+      ],
+      "test_count": 913
+    },
+    "Aether-Sketch": {
+      "commit": "11e96fe80dae6b21d7e340eff25e87b4f1ff0955",
+      "passed": true,
+      "checks": [
+        {
+          "command": [
+            "python3",
+            "tools/fetch-vendor.py"
+          ],
+          "exit_code": 0
+        },
+        {
+          "command": [
+            "npm",
+            "ci",
+            "--offline"
+          ],
+          "exit_code": 0
+        },
+        {
+          "command": [
+            "npm",
+            "test",
+            "--",
+            "--maxWorkers=2",
+            "--minWorkers=1"
+          ],
+          "exit_code": 0
+        },
+        {
+          "command": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "exit_code": 0
+        }
+      ],
+      "log": "/Users/jonathanjenkins/GITHUB/AetherStudio/.verification/app-repositories-2026-10-24/Aether-Sketch-clean.log",
+      "test_count": 16
+    },
+    "Aether-IO": {
+      "commit": "11a273f6b30c7107d4d18126ae5ceff12c7b1ca1",
+      "passed": true,
+      "checks": [
+        {
+          "command": [
+            "python3",
+            "tools/fetch-vendor.py"
+          ],
+          "exit_code": 0
+        },
+        {
+          "command": [
+            "npm",
+            "ci",
+            "--offline"
+          ],
+          "exit_code": 0
+        },
+        {
+          "command": [
+            "npm",
+            "test",
+            "--",
+            "--maxWorkers=2",
+            "--minWorkers=1"
+          ],
+          "exit_code": 0
+        },
+        {
+          "command": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "exit_code": 0
+        }
+      ],
+      "log": "/Users/jonathanjenkins/GITHUB/AetherStudio/.verification/app-repositories-2026-10-24/Aether-IO-clean.log",
+      "test_count": 3
+    },
+    "Aether-Vector": {
+      "commit": "d33d24640e329f4541f421f2d710986f41096ad2",
+      "passed": true,
+      "checks": [
+        {
+          "command": [
+            "python3",
+            "tools/fetch-vendor.py"
+          ],
+          "exit_code": 0
+        },
+        {
+          "command": [
+            "npm",
+            "ci",
+            "--offline"
+          ],
+          "exit_code": 0
+        },
+        {
+          "command": [
+            "npm",
+            "run",
+            "build"
+          ],
+          "exit_code": 0
+        }
+      ],
+      "log": "/Users/jonathanjenkins/GITHUB/AetherStudio/.verification/app-repositories-2026-10-24/Aether-Vector-clean.log"
+    }
+  },
+  "ui_test_correction": {
+    "previous_failure": "OverlayContainers expected an error inside the clipped feature panel; approved widget renders errors in a shared floating portal. Reproduced before relocation fix.",
+    "commit": "80d2fcc3376c5a2ebb779794cc45a4a066d003c3",
+    "implementation_changed": false
+  },
+  "guards": {
+    "operator_and_vendor_tests": 8,
+    "release_suite_tests": 13,
+    "import_boundary_tests": 9,
+    "audited_package_roots": 12,
+    "source_crossings": 0
+  },
+  "installation": {
+    "generation": "studio-alpha-0.1.1",
+    "marker_unchanged": true,
+    "all_app_files_unchanged": {
+      "drive": 3488,
+      "io": 3480,
+      "cad": 3517,
+      "animation": 3478,
+      "ui": 3545,
+      "map": 3520,
+      "sketch": 3478,
+      "vector": 3477
+    },
+    "shared_assets_unchanged": true,
+    "adapter_manifests_unchanged": true,
+    "studio_files_unchanged": true,
+    "ready": true,
+    "map_ping": true,
+    "host_restarted": false,
+    "apps_activated": false,
+    "database_modified": false
+  },
+  "remote_push": false,
+  "new_ui_remote_created": false,
+  "limitations": [
+    "Local unpublished dependency pins require the documented checksum cache until remote package publication.",
+    "Animation engine adapter upgrades still require a coordinated host release; compatible frontend releases are independent.",
+    "Existing application features are not certified by repository setup."
+  ],
+  "evidence_directory": ".verification/app-repositories-2026-10-24"
+}

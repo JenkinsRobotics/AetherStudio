@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "repositories": [
+    {
+      "app": "cad",
+      "repository": "Aether-CAD",
+      "branch": "alpha-0.1",
+      "frontend": "dist"
+    },
+    {
+      "app": "map",
+      "repository": "Aether-Map",
+      "branch": "alpha-0.1",
+      "frontend": "dist"
+    },
+    {
+      "app": "animation",
+      "repository": "Aether-Animation",
+      "branch": "alpha-0.1",
+      "frontend": "web/dist"
+    },
+    {
+      "app": "sketch",
+      "repository": "Aether-Sketch",
+      "branch": "alpha-0.1",
+      "frontend": "dist"
+    },
+    {
+      "app": "io",
+      "repository": "Aether-IO",
+      "branch": "alpha-0.1",
+      "frontend": "dist"
+    },
+    {
+      "app": "vector",
+      "repository": "Aether-Vector",
+      "branch": "alpha-0.1",
+      "frontend": "dist"
+    },
+    {
+      "app": "ui",
+      "repository": "Aether-UI",
+      "branch": "alpha-0.1",
+      "frontend": "dist"
+    }
+  ]
+}

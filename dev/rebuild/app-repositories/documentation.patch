@@ -1,0 +1,150 @@
+--- a/LOCAL_DEVELOPMENT.md
++++ b/LOCAL_DEVELOPMENT.md
+@@ -103,0 +104,35 @@
++
++## App source repositories established — 2026-10-24
++
++CAD, Map, Animation, Sketch, IO, Vector and UI each own a local Git repository
++on `alpha-0.1`. Sketch/IO/Vector's already-imported application sources are now
++committed over their preserved starter history. UI moved intact into sibling
++`Aether-UI`; `core/ui` is a compatibility symlink to the same source, with prior
++history retained in Studio and an import inventory committed in UI. The six
++existing product remotes are retained. UI is local only; no remote was created
++and nothing was pushed.
++
++Every app now has `aether-release.json`, `RELEASING.md` and exact dependency
++archive hashes matching its actual package pins. Unpublished archives are
++available in the local checksum cache; clean app checkouts restore those bytes
++without another product's source. Studio's stage tool validates the owning Git
++root, app ID, alpha branch and frontend/worker/player paths. Per-app release IDs
++remain `alpha-0.1.N`; source commits do not activate a release.
++
++The live `studio-alpha-0.1.1` installation is unchanged. All installed app files,
++shared assets and adapter manifests were rechecked against the installed stage;
++Map r23 and its Pi downloads are preserved. Map's three in-progress generated
++worker files were neither changed nor included in our commits. Source/installed
++path audit and release/dependency guard tests pass. Qualification details and
++local source commits: `dev/rebuild/app-repositories/verification.json`.
++
++Clean archived source builds pass for Sketch, IO, Vector and UI with exact
++dependency restoration and offline npm installation. UI passes all 913 tests,
++typecheck, library and gallery builds; Sketch passes 16 tests and IO passes 3.
++Eight operator/dependency guards, thirteen release-suite tests and nine import
++boundary tests pass; the actual twelve-root boundary audit is clean. The one
++pre-existing UI portal assertion was corrected in UI commit 80d2fcc; no widget
++behavior changed. No application was activated and the host was not restarted.
++
++Workflow: `dev/rebuild/app-repositories/README.md`. Existing prototype limitations
++remain; this establishes ownership and release inputs, not new product features.
+--- a/dev/docs/reality/STATUS.md
++++ b/dev/docs/reality/STATUS.md
+@@ -0,0 +1,35 @@
++## App source repositories established — 2026-10-24
++
++CAD, Map, Animation, Sketch, IO, Vector and UI each own a local Git repository
++on `alpha-0.1`. Sketch/IO/Vector's already-imported application sources are now
++committed over their preserved starter history. UI moved intact into sibling
++`Aether-UI`; `core/ui` is a compatibility symlink to the same source, with prior
++history retained in Studio and an import inventory committed in UI. The six
++existing product remotes are retained. UI is local only; no remote was created
++and nothing was pushed.
++
++Every app now has `aether-release.json`, `RELEASING.md` and exact dependency
++archive hashes matching its actual package pins. Unpublished archives are
++available in the local checksum cache; clean app checkouts restore those bytes
++without another product's source. Studio's stage tool validates the owning Git
++root, app ID, alpha branch and frontend/worker/player paths. Per-app release IDs
++remain `alpha-0.1.N`; source commits do not activate a release.
++
++The live `studio-alpha-0.1.1` installation is unchanged. All installed app files,
++shared assets and adapter manifests were rechecked against the installed stage;
++Map r23 and its Pi downloads are preserved. Map's three in-progress generated
++worker files were neither changed nor included in our commits. Source/installed
++path audit and release/dependency guard tests pass. Qualification details and
++local source commits: `dev/rebuild/app-repositories/verification.json`.
++
++Clean archived source builds pass for Sketch, IO, Vector and UI with exact
++dependency restoration and offline npm installation. UI passes all 913 tests,
++typecheck, library and gallery builds; Sketch passes 16 tests and IO passes 3.
++Eight operator/dependency guards, thirteen release-suite tests and nine import
++boundary tests pass; the actual twelve-root boundary audit is clean. The one
++pre-existing UI portal assertion was corrected in UI commit 80d2fcc; no widget
++behavior changed. No application was activated and the host was not restarted.
++
++Workflow: `dev/rebuild/app-repositories/README.md`. Existing prototype limitations
++remain; this establishes ownership and release inputs, not new product features.
++
+--- a/dev/briefings/codex.md
++++ b/dev/briefings/codex.md
+@@ -981,0 +982,36 @@
++## App source repositories established — 2026-10-24
++
++CAD, Map, Animation, Sketch, IO, Vector and UI each own a local Git repository
++on `alpha-0.1`. Sketch/IO/Vector's already-imported application sources are now
++committed over their preserved starter history. UI moved intact into sibling
++`Aether-UI`; `core/ui` is a compatibility symlink to the same source, with prior
++history retained in Studio and an import inventory committed in UI. The six
++existing product remotes are retained. UI is local only; no remote was created
++and nothing was pushed.
++
++Every app now has `aether-release.json`, `RELEASING.md` and exact dependency
++archive hashes matching its actual package pins. Unpublished archives are
++available in the local checksum cache; clean app checkouts restore those bytes
++without another product's source. Studio's stage tool validates the owning Git
++root, app ID, alpha branch and frontend/worker/player paths. Per-app release IDs
++remain `alpha-0.1.N`; source commits do not activate a release.
++
++The live `studio-alpha-0.1.1` installation is unchanged. All installed app files,
++shared assets and adapter manifests were rechecked against the installed stage;
++Map r23 and its Pi downloads are preserved. Map's three in-progress generated
++worker files were neither changed nor included in our commits. Source/installed
++path audit and release/dependency guard tests pass. Qualification details and
++local source commits: `dev/rebuild/app-repositories/verification.json`.
++
++Clean archived source builds pass for Sketch, IO, Vector and UI with exact
++dependency restoration and offline npm installation. UI passes all 913 tests,
++typecheck, library and gallery builds; Sketch passes 16 tests and IO passes 3.
++Eight operator/dependency guards, thirteen release-suite tests and nine import
++boundary tests pass; the actual twelve-root boundary audit is clean. The one
++pre-existing UI portal assertion was corrected in UI commit 80d2fcc; no widget
++behavior changed. No application was activated and the host was not restarted.
++
++Workflow: `dev/rebuild/app-repositories/README.md`. Existing prototype limitations
++remain; this establishes ownership and release inputs, not new product features.
++
++
+--- a/dev/briefings/2026-10-09-platform-integration.md
++++ b/dev/briefings/2026-10-09-platform-integration.md
+@@ -8,0 +9 @@
++| Codex app repository ownership 2026-10-24 | Local alpha-0.1 branches and release contracts for CAD/Map/Animation/Sketch/IO/Vector; commit existing Sketch/IO/Vector source imports with pinned dependencies; extract current core/ui into Aether-UI with provenance and legacy path compatibility; UI OverlayContainers test portal expectation only (pre-existing failure reproduced); Studio release-source validation/tests and scoped suite/coordination docs | Seven authoritative app repositories, alpha-0.1, independent immutable release inputs; verify relocated UI/tests/builds and imported app builds; preserve Map working changes and installed app/data bytes; local commits only | released — seven alpha-0.1 source repositories committed; four clean source builds pass, UI 913 tests/types/library/gallery pass, 30 release/dependency/boundary guards pass; all installed app files and Map worker edits unchanged; local only |
+@@ -10477,0 +10479,30 @@
++
++## Handoff — authoritative application source repositories — 2026-10-24
++
++Jonathan requested CAD, Map, Animation, Sketch, IO, Vector and UI own their app
++source on alpha-0.1 while Studio runs selected releases. All seven repositories
++now meet that layout with tracked aether-release.json/RELEASING.md and dependency
++pins. UI moved intact to Aether-UI, preserving prior Studio history and a source
++import inventory; core/ui is the compatibility symlink. Sketch/IO/Vector imports
++are committed on new alpha branches at their existing histories. Map's three
++unfinished runtime files remain unchanged and excluded from the setup commit.
++
++Studio stage validates owning Git root, app identity, branch and build/worker/
++download paths. Suite/bootstrap/release/import checks resolve UI once from its
++repository. Changes to pre-existing migration files are recorded as exact-base
++scoped patches under dev/rebuild/app-repositories, not bulk-adopted here.
++
++Clean archived source builds pass for Sketch, IO, Vector and UI with exact
++dependency restoration and offline npm installation. UI passes all 913 tests,
++typecheck, library and gallery builds; Sketch passes 16 tests and IO passes 3.
++Eight operator/dependency guards, thirteen release-suite tests and nine import
++boundary tests pass; the actual twelve-root boundary audit is clean. The one
++pre-existing UI portal assertion was corrected in UI commit 80d2fcc; no widget
++behavior changed. No application was activated and the host was not restarted.
++
++All installed app files, shared assets and adapters match the installed stage;
++Studio alpha-0.1.1 is ready, Map r23 responds, and Pi distribution hashes match.
++No app activation, DB/settings change, host restart or remote push. UI has no
++remote yet. See verification.json in the same folder for source commit IDs and
++checks. Animation's separate engine adapter still requires a coordinated host
++release. Existing application feature limitations remain unchanged.

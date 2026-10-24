@@ -1,3 +1,15 @@
+## App source repositories — Jonathan, 2026-10-24
+
+CAD, Map, Animation, Sketch, IO, Vector and UI each own their source in sibling
+Aether-CAD, Aether-Map, Aether-Animation, Aether-Sketch, Aether-IO, Aether-Vector
+and Aether-UI repositories. All develop on `alpha-0.1`. `core/ui` is a compatibility
+symlink to Aether-UI, not a Studio-owned second copy; UI commits belong there.
+Studio retains Drive, accounts, PDM, shared protocol/assets and runtime hosting.
+Each app has a tracked aether-release.json and RELEASING.md. Studio runs immutable
+selected app releases from its installation, never a mutable source checkout.
+Use per-app alpha-0.1.N staging/activation; preserve other apps. Local commits only;
+stable 0.1/master and remote publishing remain separate release steps.
+
 # Aether Studio contributor contract
 
 ## Current suite direction — 2026-09-08

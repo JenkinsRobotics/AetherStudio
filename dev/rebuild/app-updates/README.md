@@ -30,6 +30,10 @@ roll back the database to roll back an application.
 
 1. Read the app's contributor contract; build and qualify the app in its own
    repository, then commit the source locally on `alpha-0.1`.
+   The tracked `aether-release.json` identifies the app and its artifact paths.
+   Staging verifies the Git repository root, identity and paths; a nested Studio
+   directory or another app's worker cannot stand in for the owning repository.
+   See [the repository map](../app-repositories/README.md).
 2. Stage the built frontend, optionally its matching compatible worker and (Map
    only) player downloads. The tracked source must be clean and unchanged during
    staging. Build outputs remain the app's responsibility.

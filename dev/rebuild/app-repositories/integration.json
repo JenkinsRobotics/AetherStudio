@@ -1,0 +1,28 @@
+{
+  "already_applied": true,
+  "format": "unified diff with zero context; exact-base hashes required",
+  "validated_replay": true,
+  "patch_sha256": "e11c9c0d45fca42e0a491bcc22f331c42a446455a129a2600d31453d17ddf416",
+  "files": [
+    {
+      "path": "suite.py",
+      "before_sha256": "7677c87efd3041a4d8d7a4325c8cceb2b9b45af4aa6916c9d1f00cf733e56e64",
+      "after_sha256": "db22a17b494c849df1dd450bb69ab2ab764365fe84ed4ce8a7186c14d6f9a2b6"
+    },
+    {
+      "path": "bootstrap.py",
+      "before_sha256": "326e9df08fd46ced091a37ea14ce3a2b5360fa060ed110b482c45785f7430d44",
+      "after_sha256": "f8f8cb49fb69d57efb7a71f385a72e7a017c7a9c15ae42aa9da8936d02225fa4"
+    },
+    {
+      "path": "dev/check-project-boundaries.mjs",
+      "before_sha256": "cf315949856c4d21086bf93949787b8559b59223f80dd40f98412f6612a68ae8",
+      "after_sha256": "3c92f6f5364d21ce5a821127f39652fa269c8f39501aa822b23093b7c637076e"
+    },
+    {
+      "path": "dev/release_check.py",
+      "before_sha256": "64cdeaffc28eedeb23cb42b67e2493e437c4f7bfc09d3d9f0c87bdf4b8737832",
+      "after_sha256": "6352ca76f6eaa1094c4f091a3745651e8f83e97d8a1d9ebc169d9bd7b2ce0cd6"
+    }
+  ]
+}

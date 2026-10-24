@@ -1,0 +1,33 @@
+--- a/suite.py
++++ b/suite.py
+@@ -17 +17 @@
+-              ("ui", ROOT / "core/ui"), ("studio", ROOT / "studio")]
++              ("studio", ROOT / "studio")]
+--- a/bootstrap.py
++++ b/bootstrap.py
+@@ -13 +13 @@
+- for folder in [projects['cad']/'aether-engine',root/'core/sketch',root/'core/session',root/'core/ui',root/'studio',*[path/('web' if name=='animation' else '') for name,path in projects.items()]]:
++ for folder in [projects['cad']/'aether-engine',root/'core/sketch',root/'core/session',root/'studio',*[path/('web' if name=='animation' else '') for name,path in projects.items()]]:
+@@ -17 +17 @@
+-print('Prepared. Start with .venv/bin/python -m core.host serve --data /an/explicit/separate/data-directory')
++print('Prepared development dependencies. Installed Studio continues serving selected release artifacts; use dev/rebuild/app_update.py for app releases.')
+--- a/dev/check-project-boundaries.mjs
++++ b/dev/check-project-boundaries.mjs
+@@ -9 +9,2 @@
+-const roots = ["core/ui", "core/session", "core/sketch", "core/assets", "studio"].map(p=>resolve(root,p));
++const ui = resolve(dirname(manifestPath), manifest.projects.ui || "core/ui");
++const roots = [ui, ...["core/session", "core/sketch", "core/assets", "studio"].map(p=>resolve(root,p))];
+@@ -12 +13 @@
+-for (const [name,p] of Object.entries(manifest.projects)) if (!selected.length || selected.includes(name)) roots.push(resolve(dirname(manifestPath),p));
++for (const [name,p] of Object.entries(manifest.projects)) if (!selected.length || selected.includes(name)) { const path = resolve(dirname(manifestPath),p); if (!roots.includes(path)) roots.push(path); }
+@@ -33 +34 @@
+-      const gallery = inside(path, resolve(root,"core/ui/gallery"));
++      const gallery = inside(path, resolve(ui,"gallery"));
+@@ -35 +36 @@
+-      if(inside(path,resolve(root,"core/ui/src")) && /^@aether\/(?!assets(?:\/|$)|ui(?:\/|$))/.test(value))
++      if(inside(path,resolve(ui,"src")) && /^@aether\/(?!assets(?:\/|$)|ui(?:\/|$))/.test(value))
+--- a/dev/release_check.py
++++ b/dev/release_check.py
+@@ -121 +121 @@
+-        ("ui", ROOT / "core/ui"),
++        ("ui", paths.get("ui", ROOT / "core/ui")),

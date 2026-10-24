@@ -1,0 +1,28 @@
+{
+  "already_applied": true,
+  "format": "unified diff with zero context; exact-base hashes required",
+  "validated_replay": true,
+  "patch_sha256": "40049dd217f03596e3925bce3fdc406d7db9a3aa42a2f77e88d36a2bb265dff7",
+  "files": [
+    {
+      "path": "LOCAL_DEVELOPMENT.md",
+      "before_sha256": "3223423dddec8d993d5b665b5689d71b3684f9afea2354f1c2a5724b832190f7",
+      "after_sha256": "db76f5d11b6e8797ce0da2cdbe6a02549853716107a3c5be5711b19564f4803b"
+    },
+    {
+      "path": "dev/docs/reality/STATUS.md",
+      "before_sha256": "f5c1d7700496279536ccb211b25528c371f40644415517a7360a248ce9fda540",
+      "after_sha256": "97daf36a5a85ca7efab0da5e4d77b4be90fe5034b773e5ba04b68ec942664690"
+    },
+    {
+      "path": "dev/briefings/codex.md",
+      "before_sha256": "99298db65eefaaf45099a76064dec1bea6e9b340291373d4b9b4f7a20e220ec3",
+      "after_sha256": "50b6b00d029081cc02c2a8bf8650b603a6c1895eb6a223b7de8f618a0a55a7ab"
+    },
+    {
+      "path": "dev/briefings/2026-10-09-platform-integration.md",
+      "before_sha256": "f82fd06a3e494998dd0d2d45109ca1d2ff059e89a3572c5fbb91eab47bbf77dc",
+      "after_sha256": "b04556079843b34da7afafded70006acc296832d3f77d2c2c60b266f95e567f1"
+    }
+  ]
+}
