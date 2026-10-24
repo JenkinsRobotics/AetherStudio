@@ -48,5 +48,14 @@
   },
   "branch": "alpha-0.1",
   "remote_pushed": false,
-  "installation_approval_pending": true
+  "installation_approval_pending": true,
+  "source_commit": "c21e66a",
+  "live_check": {
+    "live_generation": "cad-aether-engine-20261020-r66",
+    "live_ready": true,
+    "map_ping": true,
+    "player_hash_matches": true,
+    "installation_unchanged": true,
+    "candidate_installed": false
+  }
 }
