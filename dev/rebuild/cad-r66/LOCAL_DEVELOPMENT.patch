@@ -1,0 +1,66 @@
+--- a/LOCAL_DEVELOPMENT.md
++++ b/LOCAL_DEVELOPMENT.md
+@@ -64,26 +64,6 @@
+   acceptance, and the full --frontend-browser suite (exit 0, `test result: ok`).
+ - **Install:** 3,520 files and `app.zip` byte-verified; server ready.
+ 
+-## Aether CAD core-loop candidate r66 — 2026-10-23
+-
+-Qualified locally, **not installed**. r65’s sketch overlay fix remains live,
+-carried by the latest Map generation. r66 adds exact split sketch regions,
+-face cut/add and upstream depth following, preserved legacy profiles, full-kernel
+-headless operations, and the eight-mate codec already offered by CAD.
+-
+-Gates: engine 1,106; app 1,760 plus the corrected handle-disposal check (one
+-existing skip); native service 258; host 62 (one existing ignored); production
+-build; fresh-process/headless zipapp checks; seven-stage real mouse loop;
+-16 tools and bracket/bent-pipe/table browser models. Browser errors and server
+-geometry calls: zero. Both browser gates also pass the actual Animation client.
+-
+-The complete worker is 18 MiB and needs the host’s operator-package bound raised
+-from 8 to 32 MiB. Client payload limits and schemas are unchanged. CAD’s
+-frontend-only release contract requires explicit approval for this matching
+-host/worker cutover. The guarded candidate tooling is in
+-`.verification/cad-functional-audit-2026-10-23/`; record and handoff:
+-`dev/docs/reality/CAD_Functional_Audit_2026-10-23.md`. No remote push.
+-
+ ## Aether Map r19: Scene workspace fixes — 2026-10-23
+ 
+ Map-only promotion `map-visualizer-20261023-r19` (Map session), staged from
+@@ -121,6 +101,36 @@
+ - **Install:** 3,520 frontend files and `app.zip` byte-verified; server ready.
+ 
+ Evidence: `.verification/map-visualizer-2026-10-23-r18/`.
++
++## Aether CAD r66 installed — 2026-10-24
++
++Generation `cad-aether-engine-20261020-r66` was freshly staged from
++`map-visualizer-20261023-r23`, retaining the network-r1 host capabilities.
++Jonathan approved this one release's matching CAD frontend/worker and the
++operator-package limit change from 8 to 32 MiB. The stale r19-based stage was
++archived; the installation-change guard was retained and tested.
++
++- Host SHA-256: `cf73339a4ec95fe6840fac694587a8afa2cc462a544ac3f2d14d7e2dc876445f`.
++- CAD: 3,517 frontend files; matching full-kernel worker and codec19. Exact sketch
++  regions, face cut/add, depth edits and save/reopen are qualified in the CAD audit.
++- Map r23: all 3,520 frontend files, six player distribution files and
++  `AETHER_NATIVE_MAP_DOWNLOADS` are byte-for-byte unchanged. Other apps/workers
++  and the existing certificates are preserved too.
++- Live post-install checks: server ready, Map sign-in/access boundaries, Map
++  distribution ping, five public Pi installer/player files and CA endpoint pass.
++  Authenticated Map library/editor/Scene/Show/Mapping and the 47,510,918-byte
++  protected `app.zip` also pass against the same production-profile host code and
++  staged packages on a disposable database; no live fixture login or data writes.
++- Schemas remain access 26, identity 5, store 3, settings 4. All 74 tables were
++  unchanged across the stopped-host swap; portal settings and PostgreSQL process
++  are unchanged. No migration, database rollback or system/security change.
++- Client document/request/response bounds remain 4/16/8 MiB. HTTPS/local CA and
++  the `0.0.0.0` binding option remain available; the existing HTTP origin is retained.
++- Studio and CAD are on `alpha-0.1`. Jonathan is correcting Map's branch separately.
++  Local commits only; nothing pushed. Release tooling/record: `dev/rebuild/cad-r66/`.
++
++Independent app activation without a Studio restart is now requested development:
++`dev/docs/roadmap/Independent_App_Updates.md`; it is not part of r66.
+ 
+ ## Local-network host and access schema 26 — 2026-10-23
+ 

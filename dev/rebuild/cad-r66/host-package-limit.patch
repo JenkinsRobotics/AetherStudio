@@ -1,0 +1,39 @@
+--- a/crates/server/src/products.rs
++++ b/crates/server/src/products.rs
+@@ -20,6 +20,9 @@
+ pub const MAX_CONTENT: usize = 4 * 1024 * 1024;
+ pub(crate) const MAX_INPUT: usize = 16 * 1024 * 1024;
+ const MAX_OUTPUT: usize = 8 * 1024 * 1024;
++// Operator-installed bundles include CAD's small and full OCCT wasm kernels.
++// This does not change client document, request or response size limits.
++const MAX_BUNDLE: usize = 32 * 1024 * 1024;
+ #[derive(Deserialize)]
+ #[serde(deny_unknown_fields)]
+ struct Configuration {
+@@ -176,7 +179,7 @@
+             }
+             let bytes = read(
+                 &path.parent().ok_or(Error::Invalid)?.join(&manifest.entry),
+-                8 * 1024 * 1024,
++                MAX_BUNDLE,
+             )?;
+             if format!("{:x}", Sha256::digest(&bytes)) != manifest.sha256 {
+                 return Err(Error::Incompatible);
+@@ -584,7 +587,16 @@
+ 
+ #[cfg(test)]
+ mod tests {
+-    use super::public_reason;
++    use super::{Error, MAX_BUNDLE, public_reason, read};
++
++    #[test]
++    fn product_bundle_size_is_bounded_independently_of_client_payloads() {
++        let file = tempfile::NamedTempFile::new().unwrap();
++        file.as_file().set_len(MAX_BUNDLE as u64).unwrap();
++        assert_eq!(read(file.path(), MAX_BUNDLE).unwrap().len(), MAX_BUNDLE);
++        file.as_file().set_len(MAX_BUNDLE as u64 + 1).unwrap();
++        assert!(matches!(read(file.path(), MAX_BUNDLE), Err(Error::TooLarge)));
++    }
+ 
+     #[test]
+     fn worker_messages_reach_clients_only_when_public() {
