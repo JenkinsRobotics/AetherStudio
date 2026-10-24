@@ -139,7 +139,7 @@
 
  Each app reserves its own increasing `alpha-0.1.N` ID, built from its `alpha-0.1`
  branch. Staging checks a clean, stable local source commit and immutable artifact
-@@ -21,12 +34,12 @@
+@@ -21,11 +34,11 @@
  CAD's seven mouse-driven sketch/region/extrude/cut/add/edit/reopen stages pass
  under versioned URLs with zero errors. Installed Map r23 Scene/Show/Mapping and
  Pi app.zip hash pass; actual Animation client regression passes. Every other
