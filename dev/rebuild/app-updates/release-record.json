@@ -9,7 +9,7 @@
   "frontends_sha256": "5e3f5918ac07a0992ee8e52a463f6600935f593c77679487407d7ec05e8c1a27",
   "qualified_source_sha256": "a31a3cf26a750124e34abb50dd7b5f2ad83fb3a0dc1e53fc27cfed0b13cbd76d",
   "database_changed": false,
-  "installed": false,
+  "installed": true,
   "qualification": {
     "host_tests": 69,
     "existing_ignored": 1,
@@ -48,14 +48,237 @@
   },
   "branch": "alpha-0.1",
   "remote_pushed": false,
-  "installation_approval_pending": true,
+  "installation_approval_pending": false,
   "source_commit": "c21e66a",
   "live_check": {
-    "live_generation": "cad-aether-engine-20261020-r66",
+    "live_generation": "studio-alpha-0.1.1",
     "live_ready": true,
     "map_ping": true,
     "player_hash_matches": true,
-    "installation_unchanged": true,
-    "candidate_installed": false
+    "latest_map_preserved": true,
+    "candidate_installed": true
+  },
+  "installation_approval": "Jonathan: Install Studio alpha-0.1.1; preserve latest Map; 2026-10-24",
+  "installation": {
+    "installed": true,
+    "generation": "studio-alpha-0.1.1",
+    "host_sha256": "37f530ba22e4c933c2f6b9965e126d4875043cdab0948ed1ae96571f117d3378",
+    "parent_generation": "cad-aether-engine-20261020-r66",
+    "map_frontend": "/Users/jonathanjenkins/Library/Application Support/Aether Studio Native/map-visualizer-20261023-r23/frontends/map",
+    "map_files_unchanged": 3520,
+    "map_downloads_unchanged": 6,
+    "map_downloads_setting_unchanged": true,
+    "other_apps_workers_unchanged": true,
+    "http_checks": {
+      "origin": "http://localhost:8780",
+      "frontends": {
+        "map": {
+          "entries": {
+            "/map/": {
+              "status": 302,
+              "location": "/?next=%2Fmap%2F"
+            },
+            "/map/index.html": {
+              "status": 302,
+              "location": "/?next=%2Fmap%2Findex.html"
+            }
+          },
+          "disk_index_sha256": "8af6b0d3ffaa120a202a56a0af822730957fa08f314b802928672e85c7730f8a",
+          "assets": {
+            "/map/favicon.ico": {
+              "anonymous_status": 401,
+              "disk_sha256": "e990e528e76363dfc3c6cf212e3c9f10c02916759f66e5ff473fba1371089d74"
+            },
+            "/map/assets/app-DIvTl4qp.js": {
+              "anonymous_status": 401,
+              "disk_sha256": "014890b166cb67c79ecc048f0288a3add8760311b9d495e509f30079aeb34bb3"
+            },
+            "/map/assets/rolldown-runtime-CbXtAM7H.js": {
+              "anonymous_status": 401,
+              "disk_sha256": "bbf7c5086ae414dc3f33777e3eebf16ea8631325b8bb4690d25091c03567f31a"
+            },
+            "/map/assets/show-file-guT4Kab3.js": {
+              "anonymous_status": 401,
+              "disk_sha256": "ace14c8de5422ea45cc6c3affa112edfc80440589634cce974e616f813eefcb8"
+            },
+            "/map/assets/app-LuETc0rj.css": {
+              "anonymous_status": 401,
+              "disk_sha256": "3b013531203b4aeb3c65b92836bb5def9b012199e0007f96007cddf8c5961860"
+            }
+          }
+        },
+        "cad": {
+          "entries": {
+            "/cad/": {
+              "status": 302,
+              "location": "/?next=%2Fcad%2F"
+            },
+            "/cad/index.html": {
+              "status": 302,
+              "location": "/?next=%2Fcad%2Findex.html"
+            }
+          },
+          "disk_index_sha256": "463ffd0db3d6f5c1a5b03cf756c725b11b5438368619ef4bea479d2673094666",
+          "assets": {
+            "/cad/favicon.ico": {
+              "anonymous_status": 401,
+              "disk_sha256": "4eb4dbfab4ad92de044896c7953ac0f7b74b5f2db8b2f7b52f19c25beed5c55c"
+            },
+            "/cad/assets/widgets-DQRErzWL.js": {
+              "anonymous_status": 401,
+              "disk_sha256": "ba0b1ad9a25cf4939d178db33d0177adb9cc176648d281c7686384c59cdfab76"
+            },
+            "/cad/assets/sketch-clipboard-jIHhYwsC.js": {
+              "anonymous_status": 401,
+              "disk_sha256": "e3d6d6b44a23babe4c211b395538a685c823bdf4d558ddf54e483ca63f32c354"
+            },
+            "/cad/assets/three.module-DqPT3hiU.js": {
+              "anonymous_status": 401,
+              "disk_sha256": "a63960de13c048aedd8ea3f630e9a0cda36f7db66e6afcf2494094eabe12e08b"
+            },
+            "/cad/assets/cad-selection-store-C3rmy10b.js": {
+              "anonymous_status": 401,
+              "disk_sha256": "006910118bf023ff1aedceb6bfdf8220ec3337362ae402755daea3b73e648b32"
+            },
+            "/cad/assets/part-serialization-CZBhh1Zc.js": {
+              "anonymous_status": 401,
+              "disk_sha256": "7c4d69201c2e46abe2869653c2e0c5004841dcdc7fe449be02e614c92b39c8db"
+            },
+            "/cad/assets/cad-command-registry-DkybXXaE.js": {
+              "anonymous_status": 401,
+              "disk_sha256": "858bb1b243b553b40596e83fc4207dddb4936b08c8f0b3cc72e4c6fc40f7f6e2"
+            },
+            "/cad/assets/evaluate-part-ETWz7lXI.js": {
+              "anonymous_status": 401,
+              "disk_sha256": "4774b45c362ae092e281e604c2a5a9eaae6547fde317244e13ea9ac527b04e4a"
+            },
+            "/cad/assets/index-D9QcVOpe.js": {
+              "anonymous_status": 401,
+              "disk_sha256": "65ce483b32683e7c2e552eba837579a97398f00f07cfc83ace7ade2882aa6300"
+            },
+            "/cad/assets/widgets-CI_Lk37G.css": {
+              "anonymous_status": 401,
+              "disk_sha256": "81122937ab9e31ec9a61c7020fd53a00cedcca7ab24002c18a1cf757f1f375fd"
+            },
+            "/cad/assets/cad-selection-store-DsQvljqV.css": {
+              "anonymous_status": 401,
+              "disk_sha256": "7d1e8ede4b151f3f7394f120cd05c17354ba4172829d0a66e118f2194c821bda"
+            },
+            "/cad/assets/index-Bm-Ukmto.css": {
+              "anonymous_status": 401,
+              "disk_sha256": "3f7bfc213105458f41eb44d9b1419e1eb1c1a72cc44a07ae9993b60bb97abc7d"
+            }
+          }
+        }
+      },
+      "pi_downloads": {
+        "install.sh": {
+          "http_status": 200,
+          "sha256": "5ff075888ee65813fd9975d27b836b03b0fce478349c9028e19dfe83b53b413f",
+          "size": 11715
+        },
+        "aether_player.py": {
+          "http_status": 200,
+          "sha256": "6f357ca6b0c7b07ddafee6380158a36c5e1bfb609034abea9f4e65fe703c50d0",
+          "size": 29568
+        },
+        "aether_setup.py": {
+          "http_status": 200,
+          "sha256": "e0c8005365b6c64e28547d4d7451d7fc349e01046f7fd95c026e3c66b1a6f127",
+          "size": 18275
+        },
+        "aether_receiver.py": {
+          "http_status": 200,
+          "sha256": "24136a82ed98757e877c4a7037ccf3841063831377baf60d85427da86783fbb6",
+          "size": 50228
+        },
+        "aether-projector-setup.sh": {
+          "http_status": 200,
+          "sha256": "c8a2c2138a04fe89c144e8a317da9b99783b3eef2ab01552ca4126ac0e002316",
+          "size": 142827
+        },
+        "app.zip": {
+          "disk_sha256": "992d2ed802a125d30d2f010b2c5d6af6bc63c3b2d4fed69e285b39c571201b39",
+          "size": 47510918,
+          "anonymous_http_status": 401
+        }
+      },
+      "map_ping": true,
+      "network_ca_sha256": "2bb6219b8fc911c4d042c486e32842e7317b477406aea0d53b3203216c8440db"
+    },
+    "ready": true,
+    "app_updates_enabled": true,
+    "update_registry_sequence": 0,
+    "app_status": [
+      {
+        "app": "animation",
+        "available": [],
+        "baseline": "bundled-635b25b2a6405ade",
+        "current": "bundled-635b25b2a6405ade",
+        "installed": []
+      },
+      {
+        "app": "cad",
+        "available": [],
+        "baseline": "bundled-6e73c5df5ae98571",
+        "current": "bundled-6e73c5df5ae98571",
+        "installed": []
+      },
+      {
+        "app": "drive",
+        "available": [],
+        "baseline": "bundled-10c29be13b5f0e92",
+        "current": "bundled-10c29be13b5f0e92",
+        "installed": []
+      },
+      {
+        "app": "io",
+        "available": [],
+        "baseline": "bundled-54d87a584d829b0a",
+        "current": "bundled-54d87a584d829b0a",
+        "installed": []
+      },
+      {
+        "app": "map",
+        "available": [],
+        "baseline": "bundled-49d20aa86d0814e0",
+        "current": "bundled-49d20aa86d0814e0",
+        "installed": []
+      },
+      {
+        "app": "sketch",
+        "available": [],
+        "baseline": "bundled-fc571072216fee3b",
+        "current": "bundled-fc571072216fee3b",
+        "installed": []
+      },
+      {
+        "app": "ui",
+        "available": [],
+        "baseline": "bundled-7b9b6c3c94fb21ab",
+        "current": "bundled-7b9b6c3c94fb21ab",
+        "installed": []
+      },
+      {
+        "app": "vector",
+        "available": [],
+        "baseline": "bundled-b886e5a4bb11ecd5",
+        "current": "bundled-b886e5a4bb11ecd5",
+        "installed": []
+      }
+    ],
+    "unchanged_tables_during_swap": 74,
+    "portal_settings_unchanged": true,
+    "schemas": {
+      "access": 26,
+      "identity": 5,
+      "store": 3,
+      "settings": 4
+    },
+    "database_restarted": false,
+    "database_migrated": false,
+    "database_rolled_back": false,
+    "network_settings_unchanged": true,
+    "remote_pushed": false
   }
 }

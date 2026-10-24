@@ -9,6 +9,11 @@ No command below pushes Git or publishes to a remote service.
 
 ## One-time host enablement
 
+Installed locally as **studio-alpha-0.1.1** on 2026-10-24 with explicit approval.
+Latest Map r23 and all other app packages are unchanged; the server is ready.
+`install_host.py` records this guarded one-time installation and rejects a changed
+parent marker. Use the per-app workflow below for subsequent compatible releases.
+
 This feature needs a qualified Studio host/frontend release. It is not in CAD r66.
 Set `AETHER_NATIVE_APP_UPDATES` in that release's private installation config to
 an existing owner-only directory. The service owns a lock and a mode-0600 Unix
@@ -115,3 +120,5 @@ same for the large shared ledgers. These changes are already applied in the
 working tree—do not apply the patches twice or bulk-stage unrelated migration
 files. The qualified candidate and source fingerprints are recorded separately
 in `release-record.json` and the private verification directory.
+`installation.patch` and its hash sidecar record the subsequent approved install
+and preservation results against the post-qualification documentation baseline.

@@ -1,0 +1,156 @@
+--- a/LOCAL_DEVELOPMENT.md
++++ b/LOCAL_DEVELOPMENT.md
+@@ -132,13 +132,26 @@
+ Independent app activation without a Studio restart is now requested development:
+ `dev/docs/roadmap/Independent_App_Updates.md`; it is not part of r66.
+
+-## Studio independent app updates — qualified candidate, 2026-10-24
+-
+-Studio `alpha-0.1.1` is staged as `studio-alpha-0.1.1`, **not installed**.
++## Studio independent app updates — installed alpha-0.1.1, 2026-10-24
++
++Studio `alpha-0.1.1` is installed as `studio-alpha-0.1.1` and ready.
+ Host SHA-256: `37f530ba22e4c933c2f6b9965e126d4875043cdab0948ed1ae96571f117d3378`.
+-The live generation remains CAD r66. Installing this one-time Studio host and
+-administration UI upgrade awaits Jonathan's explicit approval; it then enables
+-compatible app releases without restarting Studio or PostgreSQL.
++Jonathan explicitly approved the one-time Studio host restart. The current
++installation still matched the qualified r66 parent immediately before the swap;
++the stale-installation guard was retained and exercised. Compatible app releases
++can now be discovered and activated without restarting Studio or PostgreSQL.
++
++Map's latest installed release remains `map-visualizer-20261023-r23`: all 3,520
++frontend files, six player download files, its worker and
++`AETHER_NATIVE_MAP_DOWNLOADS` are unchanged. Live Map ping, access boundaries,
++five public Pi download responses, protected archive hash/auth boundary and the
++local CA endpoint pass. All other apps, workers and shared assets are retained.
++The update control socket is ready with eight bundled app versions and no app
++activations (sequence 0). All 74 table projections matched across the stopped-host
++swap; access/identity/store/settings remain 26/5/3/4. Portal/network settings and
++certificates are unchanged; PostgreSQL was neither restarted nor migrated.
++Release record: `dev/rebuild/app-updates/release-record.json`; private deployment
++evidence: `.verification/app-updates-2026-10-24/installation-report.json`.
+
+ Each app reserves its own increasing `alpha-0.1.N` ID, built from its `alpha-0.1`
+ branch. Staging checks a clean, stable local source commit and immutable artifact
+@@ -155,12 +168,12 @@
+ CAD's seven mouse-driven sketch/region/extrude/cut/add/edit/reopen stages pass
+ under versioned URLs with zero errors. Installed Map r23 Scene/Show/Mapping and
+ Pi app.zip hash pass; actual Animation client regression passes. Every other
+-app/frontend/shared asset/worker/player manifest is retained in staging. No live
+-service, database, portal, network or security setting was changed.
++app/frontend/shared asset/worker/player manifest was verified again at installation.
++Only the approved Studio host/frontend and app-update inbox configuration changed.
+
+ Workflow and limits: `dev/rebuild/app-updates/README.md`.
+ Agent CLI: `dev/rebuild/app_update.py`; use it for ordinary app releases after
+-host enablement instead of rebuilding a full Studio generation. Local operator
++this host enablement instead of rebuilding a full Studio generation. Local operator
+ inbox/discovery and compatible activation are implemented; signed remote feeds,
+ automatic activation and release garbage collection remain future work.
+
+--- a/dev/briefings/2026-10-09-platform-integration.md
++++ b/dev/briefings/2026-10-09-platform-integration.md
+@@ -6,6 +6,7 @@
+
+ | Owner | Task and files | Acceptance | State |
+ | --- | --- | --- | --- |
++| Codex approved Studio alpha-0.1.1 install 2026-10-24 | Guarded app-updates/install_host.py and release record; approved private host/plist/marker replacement; scoped LOCAL_DEVELOPMENT, STATUS, OUT and handoff | Preserve latest installed Map and all other app/worker/download bytes; unchanged DB/schema/settings/network; ready host and live Map/Pi checks; rollback installation only on failure; local commit only | released — studio-alpha-0.1.1 ready; latest Map r23 and all apps/workers/downloads unchanged; live Map/Pi checks pass; 74 tables and schemas/settings retained; PostgreSQL not restarted |
+ | Codex independent app updates 2026-10-24 | New native/app_updates modules, operator staging CLI and focused native/browser tests; native/frontends snapshot/version serving, native/mod request snapshots, products per-app replacement and Map distribution identity, documents product snapshot accessor, host bootstrap/install config and version-bound asset response policy; scoped Studio admin Applications UI; independent-update roadmap/status/local/OUT | Per-app immutable alpha-0.1.N releases, available updates and guarded activation; no host restart, other-app overwrite, mixed assets or interrupted in-flight worker; persist activation/restart and safe rollback; no DB migration/remote push | released — source c21e66a and staged Studio alpha-0.1.1 qualified; installation awaits explicit restart approval |
+ | Codex r66 approved install 2026-10-24 | New dev/rebuild/cad-r66 guarded staging, preservation/browser checks and release record; private audit evidence; scoped LOCAL_DEVELOPMENT release entry, CAD audit/status, mailbox OUT and CAD handoff | Restage from Map r23/network r1; only CAD frontend/worker and 32 MiB operator-package host; unchanged other apps/downloads/settings and schema 26/5/3/4; readiness and Map/Pi checks inside database-free rollback; local commits only | released — r66 ready; Map/Pi and preservation checks pass; schema 26/5/3/4; no database restart |
+ | Codex CAD sketch core loop 2026-10-23 | Clean alpha-0.1 r65 overlay qualification/install, src/sketch-workspace.css control selector (geometry-scope regression); wip/sketch-arrangement in ../Aether-CAD-regions-review: arrangement and connected/profile-region references, document/sketch-regions.ts, src/features/{regions,extrude-selection,hole}.ts (legacy profile editing and circle-center selection compatibility), kernel/part-evaluator.ts and engine-contract.test.ts (supported-face following), kernel/arrangement-evaluation.test.ts and profile-region-reference.ts (legacy joined-profile identity and preservation), src/viewer.ts and viewport/planar-face-reference.ts/test (circular pocket faces), sketch/canvas-renderer.ts and picking.ts, sketch-workspace.ts region labels/counts, region viewer integration, scripts/generate-feature-schemas.mjs and generated schemas, focused tests; Preview-handle teardown in ../Aether-CAD/src/features/preview-handles.dom.test.ts; React teardown in the 21 DOM test files listed in .verification/cad-functional-audit-2026-10-23/react-cleanup-files.json; mouse-loop evidence; scoped docs/release | Overlaps, nested loops and divider lines produce selectable exact cells; saved region identity survives edits or reports ambiguity; mouse sketch → extrude → face sketch → cut/add → upstream edit → save/reopen; preserve existing documents and other installed apps | released — source verified; r66 staged; host/worker cutover awaits Jonathan |
+@@ -10461,3 +10462,16 @@
+ feature modules are committed normally; exact bounded changes to those existing
+ sources and coordination/docs are retained as patches with baseline hashes.
+ Do not bulk-stage the migration or treat this commit as its completion.
++
++### 2026-10-24 — Codex: approved Studio alpha-0.1.1 installation
++
++Installed the qualified host and Studio admin frontend after rechecking the exact
++current marker and all staged preservation hashes. The latest installed Map was
++still r23: 3,520 frontend files, six downloads, worker and download setting all
++match after installation. Other apps/workers/assets/certificates remain unchanged.
++Host ready; live Map/Pi/CA checks and private update status pass (eight apps,
++sequence 0). Stale-marker rejection was exercised. 74 table projections matched
++across the stopped-host swap; schema 26/5/3/4, portal/network settings and database
++process unchanged. No database migration, rollback or remote push. Changed files:
++app-updates/install_host.py, README, release-record, scoped LOCAL_DEVELOPMENT,
++STATUS, mailbox OUT and this ledger (captured in installation.patch). Claim released.
+--- a/dev/briefings/codex.md
++++ b/dev/briefings/codex.md
+@@ -979,6 +979,28 @@
+
+ ## OUT — Codex's replies, review findings, plans
+
++### Studio alpha-0.1.1 installed — 2026-10-24
++
++Jonathan approved installation and a brief host restart, with latest Map preserved.
++Installed studio-alpha-0.1.1, host SHA-256
++37f530ba22e4c933c2f6b9965e126d4875043cdab0948ed1ae96571f117d3378.
++Current parent still matched the qualified r66 stage; changed-marker refusal was
++exercised before installation. Map r23's 3,520 frontend files, all six player
++files, worker and downloads setting are unchanged, as are all other apps/workers,
++shared assets and certificates. Live Map/Pi/auth/CA checks and host readiness pass.
++New local update control is enabled, sequence 0, eight bundled app versions.
++All 74 table projections matched during the swap; schemas 26/5/3/4, portal and
++network settings retained; PostgreSQL not restarted or migrated. No app package
++activation or remote push was performed. The guarded installer recovers only the
++previous host/plist/marker on failure, never the database.
++
++Use dev/rebuild/app_update.py for compatible app updates; see its README for
++per-app alpha-0.1.N staging, expected-current activation and restore. Evidence:
++.verification/app-updates-2026-10-24/installation-report.json. Updated large
++coordination files remain scoped installation.patch changes, preserving the
++unrelated migration working tree.
++
++
+ ### independent app updates qualified and staged — 2026-10-24
+
+ Implemented per-app immutable alpha-0.1.N packages, private operator socket/CLI,
+--- a/dev/docs/reality/STATUS.md
++++ b/dev/docs/reality/STATUS.md
+@@ -1,10 +1,23 @@
+-## Studio independent app updates — qualified candidate, 2026-10-24
+-
+-Studio `alpha-0.1.1` is staged as `studio-alpha-0.1.1`, **not installed**.
++## Studio independent app updates — installed alpha-0.1.1, 2026-10-24
++
++Studio `alpha-0.1.1` is installed as `studio-alpha-0.1.1` and ready.
+ Host SHA-256: `37f530ba22e4c933c2f6b9965e126d4875043cdab0948ed1ae96571f117d3378`.
+-The live generation remains CAD r66. Installing this one-time Studio host and
+-administration UI upgrade awaits Jonathan's explicit approval; it then enables
+-compatible app releases without restarting Studio or PostgreSQL.
++Jonathan explicitly approved the one-time Studio host restart. The current
++installation still matched the qualified r66 parent immediately before the swap;
++the stale-installation guard was retained and exercised. Compatible app releases
++can now be discovered and activated without restarting Studio or PostgreSQL.
++
++Map's latest installed release remains `map-visualizer-20261023-r23`: all 3,520
++frontend files, six player download files, its worker and
++`AETHER_NATIVE_MAP_DOWNLOADS` are unchanged. Live Map ping, access boundaries,
++five public Pi download responses, protected archive hash/auth boundary and the
++local CA endpoint pass. All other apps, workers and shared assets are retained.
++The update control socket is ready with eight bundled app versions and no app
++activations (sequence 0). All 74 table projections matched across the stopped-host
++swap; access/identity/store/settings remain 26/5/3/4. Portal/network settings and
++certificates are unchanged; PostgreSQL was neither restarted nor migrated.
++Release record: `dev/rebuild/app-updates/release-record.json`; private deployment
++evidence: `.verification/app-updates-2026-10-24/installation-report.json`.
+
+ Each app reserves its own increasing `alpha-0.1.N` ID, built from its `alpha-0.1`
+ branch. Staging checks a clean, stable local source commit and immutable artifact
+@@ -21,12 +34,12 @@
+ CAD's seven mouse-driven sketch/region/extrude/cut/add/edit/reopen stages pass
+ under versioned URLs with zero errors. Installed Map r23 Scene/Show/Mapping and
+ Pi app.zip hash pass; actual Animation client regression passes. Every other
+-app/frontend/shared asset/worker/player manifest is retained in staging. No live
+-service, database, portal, network or security setting was changed.
++app/frontend/shared asset/worker/player manifest was verified again at installation.
++Only the approved Studio host/frontend and app-update inbox configuration changed.
+
+ Workflow and limits: `dev/rebuild/app-updates/README.md`.
+ Agent CLI: `dev/rebuild/app_update.py`; use it for ordinary app releases after
+-host enablement instead of rebuilding a full Studio generation. Local operator
++this host enablement instead of rebuilding a full Studio generation. Local operator
+ inbox/discovery and compatible activation are implemented; signed remote feeds,
+ automatic activation and release garbage collection remain future work.

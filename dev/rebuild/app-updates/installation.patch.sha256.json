@@ -1,0 +1,18 @@
+{
+  "LOCAL_DEVELOPMENT.md": {
+    "before": "d3cf67f3379264ba955ea060c7bb97cd7a7f62374ed1b322452930062e423b64",
+    "after": "3223423dddec8d993d5b665b5689d71b3684f9afea2354f1c2a5724b832190f7"
+  },
+  "dev/briefings/2026-10-09-platform-integration.md": {
+    "before": "33a5ba7472e1b4ccd947b2137556fa8bac0fa2213af43ad802d484a1fe2a8e53",
+    "after": "f82fd06a3e494998dd0d2d45109ca1d2ff059e89a3572c5fbb91eab47bbf77dc"
+  },
+  "dev/briefings/codex.md": {
+    "before": "6682fda993afed766a45791e8accdcaa6597958ff95688c458d90b4ce78024c4",
+    "after": "99298db65eefaaf45099a76064dec1bea6e9b340291373d4b9b4f7a20e220ec3"
+  },
+  "dev/docs/reality/STATUS.md": {
+    "before": "67cac383c4e6da8f6d3a56b9f327fb3b305d86384682f9faf2113ced05df7dca",
+    "after": "f5c1d7700496279536ccb211b25528c371f40644415517a7360a248ce9fda540"
+  }
+}
