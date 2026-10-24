@@ -1,0 +1,54 @@
+{
+  "crates/server/src/bin/aether-native-host.rs": {
+    "before": "1731b7d5efc4c14ac398483422a329ee429104a82b4c5a86de2f36a4e137f714",
+    "after": "a6caa7a8f9b9c5a442b6b962b14e7863d903f76cbddc753fe2509b34f1b5c053"
+  },
+  "crates/server/src/documents/mod.rs": {
+    "before": "15e7668ddafdeb79954fe623805f5f2657c1b162bde92343da03f3c9a3e63b41",
+    "after": "3d579fca412d76490203888e9acd658a24fa0f0f0c946e0a9e8f9c3f9881bb4e"
+  },
+  "crates/server/src/native/boundary.rs": {
+    "before": "58c52e00ba33cee0aec6490421294e6119d10e666529c4cbfdb8757701408578",
+    "after": "2324bcf99d681029ca6d7e7dccfaceed571acc92f97f4ba73aaf151fea5b331a"
+  },
+  "crates/server/src/native/frontends/mod.rs": {
+    "before": "2792fadcc0c54b8bf42da4b84bfc306ea0dd7a7db856b878c6952d59f7f38101",
+    "after": "21df4cd8df03bfd0de5ea9d288878b228ad80d6b736e4d36b78d0c9bce9ea8dd"
+  },
+  "crates/server/src/native/frontends/serving.rs": {
+    "before": "7a84e1e98c9edfbe71ae17b9695e225210f489fa261449610c24b4aa58cf3e5d",
+    "after": "5664737eda5b8656b28c470df47b1f1617ab5f57dc023e31d3cd7ba8e1028a24"
+  },
+  "crates/server/src/native/installation.rs": {
+    "before": "f19f32fa80c663be6f05c266f14de135d85e4bbfa280302dc0038504bf019c48",
+    "after": "6939015c42a6d42346064519731b1c82f62cf12e813c97fb7ed3318bf9382209"
+  },
+  "crates/server/src/native/map_distribution.rs": {
+    "before": "5622790b003cc549c74764de26c287890c2db6f5492794023cf53eef416650cd",
+    "after": "cd42d0b59936ecdaa0c7becb288e33c1668a941fe79028a565f17fe1f18fd14b"
+  },
+  "crates/server/src/native/mod.rs": {
+    "before": "fa5b1e5f86741d2b17c752852d5bb13368ca1adbed40cb8f2554eafc23894459",
+    "after": "e082ff1a7cb0ce609748292d1c59fdefddad79ffde2d87a2d1a8275ae233e4c0"
+  },
+  "crates/server/src/products.rs": {
+    "before": "d35ff3a80c89b61dd82ac60e738a0ce3a6445917b6787c1c0585add032465cae",
+    "after": "82d79db38774e5aac72bbeec255c23fadd8b1857e22965d463339ddb19e8f958"
+  },
+  "crates/server/tests/native_documents.rs": {
+    "before": "73da5893390da617900432969e8d75da58cd2b9aa5ac705a1e74342aba65640d",
+    "after": "96d2f93bd5992b0a5b4f433a39565a0396e2d9febdf041c3f61af56b67966c15"
+  },
+  "crates/server/tests/native_frontend_browser.rs": {
+    "before": "f46251e8e5a39f2c245dab03142a8b1ff5b0801b1b0c47da090e8383f9fc2e2a",
+    "after": "e40a5b676f013a0291e5155cdf7c2969044d9c1a452494b9906ae937cedd6c6c"
+  },
+  "dev/rebuild/postgres_check.py": {
+    "before": "7923be5a54263977925bda69c33e33491cebfa56131e12c57afc90baadf6e34a",
+    "after": "33eb710444225894cea7fba2e21a0ea9c8b0fada913ede8762db9495b09e125e"
+  },
+  "studio/src/main.tsx": {
+    "before": "ba6303cb0103f7f28734cdb5f0e09ef1606a2dda169d67d2e0fc4f2627b54ac9",
+    "after": "fbf1d4498f7efcb1c909236aec65e81d0c595deab5bd6367092442de9bf59c2a"
+  }
+}

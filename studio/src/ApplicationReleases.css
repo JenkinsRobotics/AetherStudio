@@ -1,0 +1,8 @@
+.application-releases { margin-top: 24px; }
+.application-releases .section-heading { display: flex; align-items: start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.application-releases .section-heading h2 { margin-top: 0; }
+.application-releases .release-detail { display: block; margin-top: 4px; color: var(--aether-color-text-dim); }
+.application-releases .release-actions { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.application-releases .release-restore { display: flex; gap: 6px; align-items: center; }
+.application-releases td { vertical-align: top; }
+.application-releases button { white-space: nowrap; }

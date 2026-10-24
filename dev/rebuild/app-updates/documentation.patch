@@ -1,0 +1,150 @@
+--- a/LOCAL_DEVELOPMENT.md
++++ b/LOCAL_DEVELOPMENT.md
+@@ -131,6 +131,38 @@
+
+ Independent app activation without a Studio restart is now requested development:
+ `dev/docs/roadmap/Independent_App_Updates.md`; it is not part of r66.
++
++## Studio independent app updates — qualified candidate, 2026-10-24
++
++Studio `alpha-0.1.1` is staged as `studio-alpha-0.1.1`, **not installed**.
++Host SHA-256: `37f530ba22e4c933c2f6b9965e126d4875043cdab0948ed1ae96571f117d3378`.
++The live generation remains CAD r66. Installing this one-time Studio host and
++administration UI upgrade awaits Jonathan's explicit approval; it then enables
++compatible app releases without restarting Studio or PostgreSQL.
++
++Each app reserves its own increasing `alpha-0.1.N` ID, built from its `alpha-0.1`
++branch. Staging checks a clean, stable local source commit and immutable artifact
++hashes. Activation compares the expected current version for that app, preserves
++other app pointers, and records the exact effective worker/player pairing.
++Existing editor URLs retain their frontend assets, including lazy imports;
++in-flight workers retain their executable and shared concurrency bounds. Restore
++never rewinds the version counter or the database. Stable `0.1` on `master` and
++remote pushes remain separate approval gates.
++
++Qualification: 69 host tests pass (one pre-existing optional Android artifact
++check ignored); 22 Studio tests and its build; two staging tests; two real HTTP/
++browser update tests; three existing frontend/auth regressions. The installed
++CAD's seven mouse-driven sketch/region/extrude/cut/add/edit/reopen stages pass
++under versioned URLs with zero errors. Installed Map r23 Scene/Show/Mapping and
++Pi app.zip hash pass; actual Animation client regression passes. Every other
++app/frontend/shared asset/worker/player manifest is retained in staging. No live
++service, database, portal, network or security setting was changed.
++
++Workflow and limits: `dev/rebuild/app-updates/README.md`.
++Agent CLI: `dev/rebuild/app_update.py`; use it for ordinary app releases after
++host enablement instead of rebuilding a full Studio generation. Local operator
++inbox/discovery and compatible activation are implemented; signed remote feeds,
++automatic activation and release garbage collection remain future work.
+
+ ## Local-network host and access schema 26 — 2026-10-23
+
+--- a/dev/briefings/2026-10-09-platform-integration.md
++++ b/dev/briefings/2026-10-09-platform-integration.md
+@@ -6,7 +6,7 @@
+
+ | Owner | Task and files | Acceptance | State |
+ | --- | --- | --- | --- |
+-| Codex independent app updates 2026-10-24 | New native/app_updates modules, operator staging CLI and focused native/browser tests; native/frontends snapshot/version serving, native/mod request snapshots, products per-app replacement and Map distribution identity, documents product snapshot accessor, host bootstrap/install config and admin_state; scoped Studio admin Applications UI; independent-update roadmap/status/local/OUT | Per-app immutable alpha-0.1.N releases, available updates and guarded activation; no host restart, other-app overwrite, mixed assets or interrupted in-flight worker; persist activation/restart and safe rollback; no DB migration/remote push | active |
++| Codex independent app updates 2026-10-24 | New native/app_updates modules, operator staging CLI and focused native/browser tests; native/frontends snapshot/version serving, native/mod request snapshots, products per-app replacement and Map distribution identity, documents product snapshot accessor, host bootstrap/install config and version-bound asset response policy; scoped Studio admin Applications UI; independent-update roadmap/status/local/OUT | Per-app immutable alpha-0.1.N releases, available updates and guarded activation; no host restart, other-app overwrite, mixed assets or interrupted in-flight worker; persist activation/restart and safe rollback; no DB migration/remote push | active |
+ | Codex r66 approved install 2026-10-24 | New dev/rebuild/cad-r66 guarded staging, preservation/browser checks and release record; private audit evidence; scoped LOCAL_DEVELOPMENT release entry, CAD audit/status, mailbox OUT and CAD handoff | Restage from Map r23/network r1; only CAD frontend/worker and 32 MiB operator-package host; unchanged other apps/downloads/settings and schema 26/5/3/4; readiness and Map/Pi checks inside database-free rollback; local commits only | released — r66 ready; Map/Pi and preservation checks pass; schema 26/5/3/4; no database restart |
+ | Codex CAD sketch core loop 2026-10-23 | Clean alpha-0.1 r65 overlay qualification/install, src/sketch-workspace.css control selector (geometry-scope regression); wip/sketch-arrangement in ../Aether-CAD-regions-review: arrangement and connected/profile-region references, document/sketch-regions.ts, src/features/{regions,extrude-selection,hole}.ts (legacy profile editing and circle-center selection compatibility), kernel/part-evaluator.ts and engine-contract.test.ts (supported-face following), kernel/arrangement-evaluation.test.ts and profile-region-reference.ts (legacy joined-profile identity and preservation), src/viewer.ts and viewport/planar-face-reference.ts/test (circular pocket faces), sketch/canvas-renderer.ts and picking.ts, sketch-workspace.ts region labels/counts, region viewer integration, scripts/generate-feature-schemas.mjs and generated schemas, focused tests; Preview-handle teardown in ../Aether-CAD/src/features/preview-handles.dom.test.ts; React teardown in the 21 DOM test files listed in .verification/cad-functional-audit-2026-10-23/react-cleanup-files.json; mouse-loop evidence; scoped docs/release | Overlaps, nested loops and divider lines produce selectable exact cells; saved region identity survives edits or reports ambiguity; mouse sketch → extrude → face sketch → cut/add → upstream edit → save/reopen; preserve existing documents and other installed apps | released — source verified; r66 staged; host/worker cutover awaits Jonathan |
+ | Codex CAD functional audit 2026-10-23 | Read-only audit of current Aether-CAD and archived SolidCraft 0.16.2; new .verification/cad-functional-audit-2026-10-23 evidence and dev/docs/reality/CAD_Functional_Audit_2026-10-23.md; Aether-CAD src/automation/engine-node.ts, scripts/build-automation.mjs, aether-engine/src/kernel/{in-process-client.ts,node-kernel.ts,node-operation.ts}, scripts/build-native-automation.py, generated CAD runtime, service/aether_cad_service/automation_runtime.py (bounded full-kernel heap), service/tests/test_native_automation.py and test_native_browser.py (remove retired FreeCAD helper dependency), service/aether_cad_service/compatibility.json (tracked asset archive for reproducible packaging), package.json test:headless and scripts/verify-headless-kernel.mjs, scripts/test-native-service.py (locked codec test environment), focused headless workflow tests and release docs (confirmed missing full-kernel loading in saved runner) | Independently verify sketch → solid → edit → cut → rebuild → save/reopen; compare command/identity/replay contracts; fix demonstrated gaps with meaningful regressions and record remaining limits | released — source verified; r66 staged; host/worker cutover awaits Jonathan |
+@@ -10438,3 +10438,26 @@
+ Studio migration files are not bulk-staged. Next authorized work is independent
+ app staging/activation without restarting Studio, scoped separately from r66.
+
++
++## Handoff — independent app updates qualified and staged — 2026-10-24
++
++Implemented per-app immutable alpha-0.1.N packages, private operator socket/CLI,
++admin discovery/update/restore UI, request snapshots, version-pinned assets and
++compatible worker/player switching. Two reviewed failure cases are covered:
++restoring CAD cannot replace Map's newer worker, and a frontend-only release
++after rollback inherits its actual active worker across restart. Baseline app,
++worker and player identities are checked before replay; stale per-app activation
++and changed manifests fail before publication. No database migration or push.
++
++69 host / 22 Studio / 2 operator tests pass, plus production-profile real HTTP
++update/browser and existing frontend gates. Actual installed Map r23 modes/Pi
++archive and seven CAD mouse stages pass; Animation regression passes. Candidate
++studio-alpha-0.1.1, host 37f530ba22e4c933c2f6b9965e126d4875043cdab0948ed1ae96571f117d3378,
++is staged from current r66. It is not installed: explicit one-time host-restart
++approval is pending. Current r66 is unchanged. Source evidence and inventory:
++.verification/app-updates-2026-10-24; workflow: dev/rebuild/app-updates/README.md.
++
++Existing Studio migration sources remain largely untracked/pre-existing. New
++feature modules are committed normally; exact bounded changes to those existing
++sources and coordination/docs are retained as patches with baseline hashes.
++Do not bulk-stage the migration or treat this commit as its completion.
+--- a/dev/briefings/codex.md
++++ b/dev/briefings/codex.md
+@@ -979,6 +979,30 @@
+
+ ## OUT — Codex's replies, review findings, plans
+
++### independent app updates qualified and staged — 2026-10-24
++
++Implemented per-app immutable alpha-0.1.N packages, private operator socket/CLI,
++admin discovery/update/restore UI, request snapshots, version-pinned assets and
++compatible worker/player switching. Two reviewed failure cases are covered:
++restoring CAD cannot replace Map's newer worker, and a frontend-only release
++after rollback inherits its actual active worker across restart. Baseline app,
++worker and player identities are checked before replay; stale per-app activation
++and changed manifests fail before publication. No database migration or push.
++
++69 host / 22 Studio / 2 operator tests pass, plus production-profile real HTTP
++update/browser and existing frontend gates. Actual installed Map r23 modes/Pi
++archive and seven CAD mouse stages pass; Animation regression passes. Candidate
++studio-alpha-0.1.1, host 37f530ba22e4c933c2f6b9965e126d4875043cdab0948ed1ae96571f117d3378,
++is staged from current r66. It is not installed: explicit one-time host-restart
++approval is pending. Current r66 is unchanged. Source evidence and inventory:
++.verification/app-updates-2026-10-24; workflow: dev/rebuild/app-updates/README.md.
++
++Existing Studio migration sources remain largely untracked/pre-existing. New
++feature modules are committed normally; exact bounded changes to those existing
++sources and coordination/docs are retained as patches with baseline hashes.
++Do not bulk-stage the migration or treat this commit as its completion.
++
++
+ ### r66 installed and Studio alpha branch — 2026-10-24
+
+ Jonathan approved the one-time CAD frontend/worker + host package-limit release.
+--- a/dev/docs/reality/STATUS.md
++++ b/dev/docs/reality/STATUS.md
+@@ -1,3 +1,35 @@
++## Studio independent app updates — qualified candidate, 2026-10-24
++
++Studio `alpha-0.1.1` is staged as `studio-alpha-0.1.1`, **not installed**.
++Host SHA-256: `37f530ba22e4c933c2f6b9965e126d4875043cdab0948ed1ae96571f117d3378`.
++The live generation remains CAD r66. Installing this one-time Studio host and
++administration UI upgrade awaits Jonathan's explicit approval; it then enables
++compatible app releases without restarting Studio or PostgreSQL.
++
++Each app reserves its own increasing `alpha-0.1.N` ID, built from its `alpha-0.1`
++branch. Staging checks a clean, stable local source commit and immutable artifact
++hashes. Activation compares the expected current version for that app, preserves
++other app pointers, and records the exact effective worker/player pairing.
++Existing editor URLs retain their frontend assets, including lazy imports;
++in-flight workers retain their executable and shared concurrency bounds. Restore
++never rewinds the version counter or the database. Stable `0.1` on `master` and
++remote pushes remain separate approval gates.
++
++Qualification: 69 host tests pass (one pre-existing optional Android artifact
++check ignored); 22 Studio tests and its build; two staging tests; two real HTTP/
++browser update tests; three existing frontend/auth regressions. The installed
++CAD's seven mouse-driven sketch/region/extrude/cut/add/edit/reopen stages pass
++under versioned URLs with zero errors. Installed Map r23 Scene/Show/Mapping and
++Pi app.zip hash pass; actual Animation client regression passes. Every other
++app/frontend/shared asset/worker/player manifest is retained in staging. No live
++service, database, portal, network or security setting was changed.
++
++Workflow and limits: `dev/rebuild/app-updates/README.md`.
++Agent CLI: `dev/rebuild/app_update.py`; use it for ordinary app releases after
++host enablement instead of rebuilding a full Studio generation. Local operator
++inbox/discovery and compatible activation are implemented; signed remote feeds,
++automatic activation and release garbage collection remain future work.
++
+ ## CAD core loop installed — 2026-10-24
+
+ The installed CAD `alpha-0.1` release (packaged in `8eae3a9`) adds exact selectable sketch

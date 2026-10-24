@@ -1,0 +1,52 @@
+{
+  "release": "alpha-0.1.1",
+  "generation": "/Users/jonathanjenkins/Library/Application Support/Aether Studio Native/studio-alpha-0.1.1",
+  "host_sha256": "37f530ba22e4c933c2f6b9965e126d4875043cdab0948ed1ae96571f117d3378",
+  "parent_marker_sha256": "084f8dc3f27d36623cb503cc17259ce5c6b96f81de8bc6a69bc692f22f4f9d4d",
+  "parent_plist_sha256": "28670eca32996c3e6cff03e89a76c33cd420fb6dc5b84ce88dfea1fe38969355",
+  "parent_config_sha256": "1b17a7745256634792b653573d67473a2db8f52078bb8267cecd0ebac8e720fe",
+  "configuration_sha256": "c679830fa2d8857dc3c61969e9319f3c016b2476d5da8c836cadb4662ab1d2ae",
+  "frontends_sha256": "5e3f5918ac07a0992ee8e52a463f6600935f593c77679487407d7ec05e8c1a27",
+  "qualified_source_sha256": "a31a3cf26a750124e34abb50dd7b5f2ad83fb3a0dc1e53fc27cfed0b13cbd76d",
+  "database_changed": false,
+  "installed": false,
+  "qualification": {
+    "host_tests": 69,
+    "existing_ignored": 1,
+    "studio_tests": 22,
+    "operator_tests": 2,
+    "http_update_tests": 2,
+    "frontend_regressions": 3,
+    "cad_mouse_stages": [
+      "offset-plane",
+      "mouse-overlap-regions",
+      "extrude-exact-lens",
+      "face-sketch-cut",
+      "face-sketch-add",
+      "upstream-edit-rebuild",
+      "reopen"
+    ],
+    "cad_errors": [],
+    "map": {
+      "passed": true,
+      "scope": "Production-profile host and staged r66/Map r23 artifacts; disposable PostgreSQL and fixture account only",
+      "checked": [
+        "Authenticated Map library loads",
+        "Installed Map r23 editor renders",
+        "Scene workspace renders",
+        "Show workspace renders",
+        "Mapping workspace renders",
+        "Authenticated Pi app.zip downloads and matches Map r23 SHA-256"
+      ],
+      "browserErrors": [],
+      "appZip": {
+        "size": 47510918,
+        "sha256": "992d2ed802a125d30d2f010b2c5d6af6bc63c3b2d4fed69e285b39c571201b39"
+      }
+    },
+    "animation_client": true
+  },
+  "branch": "alpha-0.1",
+  "remote_pushed": false,
+  "installation_approval_pending": true
+}

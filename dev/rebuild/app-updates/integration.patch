@@ -1,0 +1,597 @@
+--- a/crates/server/src/bin/aether-native-host.rs
++++ b/crates/server/src/bin/aether-native-host.rs
+@@ -323,7 +323,9 @@
+     if let Some((network, _)) = &network {
+         host = host.with_network(network.clone());
+         // A `.local` public address is announced over Bonjour for the host's lifetime.
+-        tokio::spawn(aether_server::native::local_network::announce(network.clone()));
++        tokio::spawn(aether_server::native::local_network::announce(
++            network.clone(),
++        ));
+     }
+     let backup_scheduler = backups.as_ref().map(|backups| backups.scheduler());
+     if let Some(backups) = backups {
+@@ -366,6 +368,10 @@
+     }
+     if let Some(frontends) = frontends {
+         host = host.with_frontends(frontends);
++    }
++    if let Some(root) = std::env::var_os("AETHER_NATIVE_APP_UPDATES") {
++        host = host.with_app_updates(std::path::Path::new(&root))?;
++        host.start_app_update_control()?;
+     }
+     eprintln!("Aether Studio native server on {origin}");
+     let shutdown = async move {
+--- a/crates/server/src/documents/mod.rs
++++ b/crates/server/src/documents/mod.rs
+@@ -138,6 +138,9 @@
+             products: None,
+         }
+     }
++    pub(crate) fn products_snapshot(&self) -> Option<crate::products::Products> {
++        self.products.clone()
++    }
+     pub fn with_products(mut self, products: crate::products::Products) -> Self {
+         self.products = Some(products);
+         self
+--- a/crates/server/src/native/boundary.rs
++++ b/crates/server/src/native/boundary.rs
+@@ -305,6 +305,9 @@
+     request: Request,
+     next: Next,
+ ) -> Response {
++    // Versioned app modules may request absolute app asset URLs. Preserve their
++    // release path within this origin only; never send it to another origin.
++    let pinned_app = host.app_updates.is_some() && request.uri().path().contains("/_releases/");
+     let result = match check(&host, &request) {
+         Err(error) => error.into_response(),
+         Ok(()) => match if request.method() == Method::PUT
+@@ -353,7 +356,14 @@
+         "x-content-type-options",
+         HeaderValue::from_static("nosniff"),
+     );
+-    headers.insert("referrer-policy", HeaderValue::from_static("no-referrer"));
++    headers.insert(
++        "referrer-policy",
++        HeaderValue::from_static(if pinned_app {
++            "same-origin"
++        } else {
++            "no-referrer"
++        }),
++    );
+     headers.insert(
+         "cross-origin-resource-policy",
+         HeaderValue::from_static("same-origin"),
+--- a/crates/server/src/native/frontends/mod.rs
++++ b/crates/server/src/native/frontends/mod.rs
+@@ -1,5 +1,7 @@
+ //! Opt-in, immutable snapshots of trusted frontend build outputs. No user data.
++mod releases;
+ mod serving;
++pub(crate) use releases::AppBuild;
+ mod snapshot;
+ #[cfg(test)]
+ mod tests;
+@@ -33,12 +35,14 @@
+     bytes: Bytes,
+     mime: &'static str,
+ }
+-#[derive(Default)]
++#[derive(Default, Clone)]
+ struct Snapshot {
+     files: BTreeMap<String, Asset>,
+     apps: Vec<String>,
+     total: usize,
+     entries: usize,
++    active: BTreeMap<String, String>,
++    versions: BTreeMap<(String, String), Arc<AppBuild>>,
+ }
+ #[derive(Clone)]
+ pub struct Frontends(Arc<Snapshot>);
+@@ -88,44 +92,8 @@
+             }
+             snapshot.apps.push(id);
+         }
+-        // Inline only platform-owned metadata/bootstrap tags, never operator text.
+-        let html: Vec<String> = snapshot
+-            .files
+-            .iter()
+-            .filter(|(_, a)| a.mime == "text/html; charset=utf-8")
+-            .map(|(p, _)| p.clone())
+-            .collect();
+-        for path in html {
+-            let app = path
+-                .trim_start_matches('/')
+-                .split('/')
+-                .next()
+-                .filter(|id| snapshot.apps.iter().any(|a| a == id))
+-                .unwrap_or("studio");
+-            let asset = snapshot.files.get(&path).ok_or(INVALID)?;
+-            let source = std::str::from_utf8(&asset.bytes).map_err(|_| INVALID)?;
+-            let inject = format!(
+-                "<meta name=\"aether-app\" content=\"{app}\"><link rel=\"stylesheet\" href=\"/suite/account.css\"><script type=\"module\" src=\"/suite/account.js\"></script></head>"
+-            );
+-            // Vite also emits valid fragment documents (the CAD gallery) with
+-            // an implicit head. Supply one before those fragments.
+-            let bytes = Bytes::from(if source.contains("</head>") {
+-                source.replacen("</head>", &inject, 1)
+-            } else {
+-                format!("<head>{inject}{source}")
+-            });
+-            snapshot.total = snapshot.total - asset.bytes.len() + bytes.len();
+-            if snapshot.total > MAX_TOTAL || bytes.len() > MAX_FILE {
+-                return Err(INVALID);
+-            }
+-            snapshot.files.insert(
+-                path,
+-                Asset {
+-                    bytes,
+-                    mime: "text/html; charset=utf-8",
+-                },
+-            );
+-        }
++        inject(&mut snapshot)?;
++        Self::register_initial(&mut snapshot);
+         Ok(Self(Arc::new(snapshot)))
+     }
+     pub(super) fn installed(&self, app: &str) -> bool {
+@@ -139,7 +107,7 @@
+             return false;
+         }
+         path == "/"
+-            || self.0.files.contains_key(&path)
++            || self.asset(&path).is_some()
+             || self
+                 .0
+                 .apps
+@@ -147,3 +115,45 @@
+                 .any(|a| path == format!("/{a}") || path == format!("/{a}/"))
+     }
+ }
++
++fn inject(snapshot: &mut Snapshot) -> Result<(), &'static str> {
++    // Inline only platform-owned metadata/bootstrap tags, never operator text.
++    let html: Vec<String> = snapshot
++        .files
++        .iter()
++        .filter(|(_, a)| a.mime == "text/html; charset=utf-8")
++        .map(|(p, _)| p.clone())
++        .collect();
++    for path in html {
++        let app = path
++            .trim_start_matches('/')
++            .split('/')
++            .next()
++            .filter(|id| snapshot.apps.iter().any(|a| a == id))
++            .unwrap_or("studio");
++        let asset = snapshot.files.get(&path).ok_or(INVALID)?;
++        let source = std::str::from_utf8(&asset.bytes).map_err(|_| INVALID)?;
++        let inject = format!(
++            "<meta name=\"aether-app\" content=\"{app}\"><link rel=\"stylesheet\" href=\"/suite/account.css\"><script type=\"module\" src=\"/suite/account.js\"></script></head>"
++        );
++        // Vite also emits valid fragment documents (the CAD gallery) with
++        // an implicit head. Supply one before those fragments.
++        let bytes = Bytes::from(if source.contains("</head>") {
++            source.replacen("</head>", &inject, 1)
++        } else {
++            format!("<head>{inject}{source}")
++        });
++        snapshot.total = snapshot.total - asset.bytes.len() + bytes.len();
++        if snapshot.total > MAX_TOTAL || bytes.len() > MAX_FILE {
++            return Err(INVALID);
++        }
++        snapshot.files.insert(
++            path,
++            Asset {
++                bytes,
++                mime: "text/html; charset=utf-8",
++            },
++        );
++    }
++    Ok(())
++}
+--- a/crates/server/src/native/frontends/serving.rs
++++ b/crates/server/src/native/frontends/serving.rs
+@@ -70,6 +70,34 @@
+     let Some(path) = decoded(request.uri().path()) else {
+         return Ok(routes::not_found().await);
+     };
++    if host.app_updates.is_some()
++        && !path.contains("/_releases/")
++        && !path.ends_with(".html")
++        && !path.ends_with('/')
++    {
++        if let Some(referer) = request
++            .headers()
++            .get("referer")
++            .and_then(|v| v.to_str().ok())
++            .and_then(|v| reqwest::Url::parse(v).ok())
++        {
++            if referer.origin().ascii_serialization() == host.origin {
++                if let Some((app, release, _)) = web.release_path(referer.path()) {
++                    if let Some(rest) = path.strip_prefix(&format!("/{app}/")) {
++                        let pinned = format!("/{app}/_releases/{release}/{rest}");
++                        return redirect(&format!(
++                            "{pinned}{}",
++                            request
++                                .uri()
++                                .query()
++                                .map(|q| format!("?{q}"))
++                                .unwrap_or_default()
++                        ));
++                    }
++                }
++            }
++        }
++    }
+     // Unknown API paths never become HTML, including percent-encoded spellings.
+     if path == "/api" || path.starts_with("/api/") || !web.accepts_path(&path) {
+         return Ok(routes::not_found().await);
+@@ -135,6 +163,26 @@
+             "Initialize this development server before opening its web interface.",
+         ));
+     }
++    // New editor navigations choose one immutable release; lazy imports and
++    // workers then keep that release even after a later app activation.
++    if let Some(app) = app {
++        if host.app_updates.is_some()
++            && (path.ends_with(".html")
++                || (path.ends_with('/') && !["cad", "map", "animation"].contains(&app)))
++            && web.release_path(&path).is_none()
++        {
++            if let Some(release) = web.0.active.get(app) {
++                let rest = path.strip_prefix(&format!("/{app}/")).expect("app path");
++                let rest = if rest.is_empty() { "index.html" } else { rest };
++                let query = request
++                    .uri()
++                    .query()
++                    .map(|q| format!("?{q}"))
++                    .unwrap_or_default();
++                return redirect(&format!("/{app}/_releases/{release}/{rest}{query}"));
++            }
++        }
++    }
+     let library_home = app
+         .is_some_and(|id| ["cad", "map", "animation"].contains(&id) && path == format!("/{id}/"));
+     let file = if path == "/" || library_home {
+@@ -144,7 +192,7 @@
+     } else {
+         path.clone()
+     };
+-    let Some(asset) = web.0.files.get(&file) else {
++    let Some(asset) = web.asset(&file) else {
+         return Ok(routes::not_found().await);
+     };
+     let bytes = if library_home {
+@@ -180,5 +228,9 @@
+         HeaderValue::from_static("false"),
+     );
+     headers.insert("x-frame-options", HeaderValue::from_static("SAMEORIGIN"));
++    headers.insert(
++        "cache-control",
++        HeaderValue::from_static("private, no-cache"),
++    );
+     Ok(response)
+ }
+--- a/crates/server/src/native/installation.rs
++++ b/crates/server/src/native/installation.rs
+@@ -21,6 +21,7 @@
+     "INSTANCE",
+     "NETWORK_RESET",
+     "FRONTENDS",
++    "APP_UPDATES",
+     "PRODUCTS",
+     "ANIMATION",
+     "AGENTS",
+--- a/crates/server/src/native/map_distribution.rs
++++ b/crates/server/src/native/map_distribution.rs
+@@ -84,6 +84,16 @@
+     Ok(file)
+ }
+ impl Distribution {
++    pub(crate) fn fingerprint(&self) -> String {
++        let mut sha = Sha256::new();
++        for (name, entry) in &self.0.files {
++            sha.update(name.as_bytes());
++            sha.update([0]);
++            sha.update(entry.size.to_le_bytes());
++            sha.update(entry.sha256.as_bytes());
++        }
++        format!("{:x}", sha.finalize())
++    }
+     pub fn load(path: &FilePath) -> std::result::Result<Self, &'static str> {
+         let mut bytes = Vec::new();
+         open(path)?
+@@ -209,15 +219,26 @@
+     // A host serving its own local HTTPS certificates hands its authority to
+     // installers, so a Pi trusts it before its first request. Empty otherwise.
+     let authority = match host.network.as_ref().and_then(|n| n.tls_root()) {
+-        Some(root) if host.origin.starts_with("https://") => tokio::fs::read(root.join(super::local_network::CA_FILE))
+-            .await
+-            .map(|pem| base64::Engine::encode(&base64::engine::general_purpose::STANDARD, pem))
+-            .unwrap_or_default(),
++        Some(root) if host.origin.starts_with("https://") => {
++            tokio::fs::read(root.join(super::local_network::CA_FILE))
++                .await
++                .map(|pem| base64::Engine::encode(&base64::engine::general_purpose::STANDARD, pem))
++                .unwrap_or_default()
++        }
+         _ => String::new(),
+     };
+-    let (length, body) = if name == "aether-projector-setup.sh" && let Some(bundle) = &distribution.0.bundle {
++    let (length, body) = if name == "aether-projector-setup.sh"
++        && let Some(bundle) = &distribution.0.bundle
++    {
+         let text = bundle.replace("@@AETHER_CA_PEM@@", &authority);
+-        (text.len() as u64, if method == Method::HEAD { Body::empty() } else { Body::from(text) })
++        (
++            text.len() as u64,
++            if method == Method::HEAD {
++                Body::empty()
++            } else {
++                Body::from(text)
++            },
++        )
+     } else if name == "install.sh" {
+         // The canonical origin contains no credentials, path, query or fragment.
+         // Escape shell double-quoted metacharacters even for operator input.
+--- a/crates/server/src/native/mod.rs
++++ b/crates/server/src/native/mod.rs
+@@ -5,6 +5,7 @@
+ mod admission;
+ mod agents;
+ pub mod animation;
++pub mod app_updates;
+ mod automation;
+ pub mod backups;
+ mod boundary;
+@@ -17,10 +18,10 @@
+ pub mod installation;
+ mod library;
+ pub mod listener;
++pub mod local_network;
+ mod mail;
+ pub mod maintenance;
+ mod map_devices;
+-pub mod local_network;
+ pub mod map_distribution;
+ mod map_exports;
+ mod map_media;
+@@ -71,6 +72,7 @@
+     attachments: Option<crate::attachments::Attachments>,
+     workspace_assets: Option<crate::workspace_assets::WorkspaceAssets>,
+     frontends: Option<frontends::Frontends>,
++    app_updates: Option<app_updates::Updates>,
+     map_distribution: Option<map_distribution::Distribution>,
+     document_admission: Arc<Semaphore>,
+     document_metadata: Arc<Semaphore>,
+@@ -90,7 +92,39 @@
+     deadline: Duration,
+     queue_wait: Duration,
+ }
++#[derive(Clone)]
++struct LiveHost(NativeHost);
++impl axum::extract::FromRef<LiveHost> for NativeHost {
++    fn from_ref(state: &LiveHost) -> Self {
++        let host = state.0.clone();
++        match host.app_updates.clone() {
++            Some(updates) => updates.apply_to(host),
++            None => host,
++        }
++    }
++}
+ impl NativeHost {
++    pub fn with_app_updates(mut self, root: &std::path::Path) -> crate::documents::Result<Self> {
++        let runtime = app_updates::Runtime {
++            frontends: self
++                .frontends
++                .clone()
++                .ok_or(crate::documents::Error::Unavailable)?,
++            products: self
++                .documents
++                .as_ref()
++                .and_then(|documents| documents.products_snapshot()),
++            downloads: self.map_distribution.clone(),
++        };
++        self.app_updates = Some(app_updates::Updates::open(root, runtime)?);
++        Ok(self)
++    }
++    pub fn start_app_update_control(&self) -> crate::documents::Result<()> {
++        if let Some(updates) = &self.app_updates {
++            updates.start_control()?;
++        }
++        Ok(())
++    }
+     pub fn with_network(mut self, network: network::Network) -> Self {
+         self.network = Some(network);
+         self
+@@ -239,6 +273,7 @@
+             attachments: None,
+             workspace_assets: None,
+             frontends: None,
++            app_updates: None,
+             map_distribution: None,
+             document_admission: Arc::new(Semaphore::new(4)),
+             document_metadata: Arc::new(Semaphore::new(4)),
+@@ -272,7 +307,16 @@
+ }
+
+ pub fn router(host: NativeHost) -> Router {
+-    Router::new()
++    Router::<LiveHost>::new()
++        .route("/api/admin/app-updates", get(app_updates::available))
++        .route(
++            "/api/admin/app-updates/activate",
++            post(app_updates::activate),
++        )
++        .route(
++            "/api/admin/app-updates/rollback",
++            post(app_updates::rollback),
++        )
+         .route("/healthz", get(routes::health))
+         .route("/api/map/assets/search", get(map_search::search))
+         .route(
+@@ -356,7 +400,10 @@
+         .route("/api/admin/maintenance", get(maintenance::read))
+         .route("/api/admin/settings", post(network::change))
+         .route("/api/admin/restart", post(network::restart))
+-        .route("/api/admin/network/certificate", post(local_network::certificate))
++        .route(
++            "/api/admin/network/certificate",
++            post(local_network::certificate),
++        )
+         .route("/api/network/ca.pem", get(local_network::ca))
+         .route("/api/admin/backup", post(backups::create))
+         .route("/api/admin/storage", post(backups::configure))
+@@ -448,8 +495,8 @@
+         )
+         .method_not_allowed_fallback(routes::method_not_allowed)
+         .layer(middleware::from_fn_with_state(
+-            host.clone(),
++            LiveHost(host.clone()),
+             boundary::guard,
+         ))
+-        .with_state(host)
++        .with_state(LiveHost(host))
+ }
+--- a/crates/server/src/products.rs
++++ b/crates/server/src/products.rs
+@@ -1,4 +1,5 @@
+ //! Trusted operator-installed product bundles. No executable/path comes from a client.
++mod updates;
+ use crate::documents::{Error, Result};
+ use aether_protocol_core::CommandDescriptor;
+ use base64::{Engine, engine::general_purpose::STANDARD};
+@@ -61,6 +62,7 @@
+     entry: PathBuf,
+     runtime: Runtime,
+     binary: bool,
++    _bundle: Arc<tempfile::TempDir>,
+ }
+ impl Product {
+     fn encode_content(&self, bytes: &[u8]) -> Result<String> {
+@@ -92,6 +94,7 @@
+ struct Service {
+     entry: PathBuf,
+     runtime: Runtime,
++    _bundle: Arc<tempfile::TempDir>,
+ }
+ struct Inner {
+     node: PathBuf,
+@@ -99,9 +102,8 @@
+     freecad: Option<PathBuf>,
+     commands: BTreeMap<String, Product>,
+     services: BTreeMap<String, Service>,
+-    slots: Semaphore,
+-    pending: Semaphore,
+-    _bundle: tempfile::TempDir,
++    slots: Arc<Semaphore>,
++    pending: Arc<Semaphore>,
+ }
+ #[derive(Clone)]
+ pub struct Products(Arc<Inner>);
+@@ -122,6 +124,9 @@
+     pub fn load(path: &Path) -> Result<Self> {
+         let config: Configuration =
+             serde_json::from_slice(&read(path, 65536)?).map_err(|_| Error::Invalid)?;
++        Self::load_config(config)
++    }
++    fn load_config(config: Configuration) -> Result<Self> {
+         if config.schema != 1
+             || !config.node.is_absolute()
+             || !config.node.is_file()
+@@ -130,7 +135,7 @@
+         {
+             return Err(Error::Invalid);
+         }
+-        let bundle = tempfile::tempdir().map_err(|_| Error::Unavailable)?;
++        let bundle = Arc::new(tempfile::tempdir().map_err(|_| Error::Unavailable)?);
+         let mut commands = BTreeMap::new();
+         let mut apps = HashSet::new();
+         let mut services = BTreeMap::new();
+@@ -202,6 +207,7 @@
+                         Service {
+                             entry: entry.clone(),
+                             runtime: manifest.runtime,
++                            _bundle: bundle.clone(),
+                         },
+                     )
+                     .is_some()
+@@ -243,6 +249,7 @@
+                     descriptor,
+                     entry: entry.clone(),
+                     runtime: manifest.runtime,
++                    _bundle: bundle.clone(),
+                 };
+                 if commands
+                     .insert(product.descriptor.id.clone(), product)
+@@ -258,9 +265,8 @@
+             freecad: config.freecad,
+             commands,
+             services,
+-            slots: Semaphore::new(2),
+-            pending: Semaphore::new(8),
+-            _bundle: bundle,
++            slots: Arc::new(Semaphore::new(2)),
++            pending: Arc::new(Semaphore::new(8)),
+         })))
+     }
+     pub fn commands(&self) -> impl Iterator<Item = &Product> {
+--- a/crates/server/tests/native_documents.rs
++++ b/crates/server/tests/native_documents.rs
+@@ -1,5 +1,7 @@
+ //! Real PostgreSQL/HTTP acceptance, private fixture sessions in the actual
+ //! identity tables. No production database or mocked permission authority.
++#[path = "native_documents/app_updates.rs"]
++mod app_updates;
+ use aether_identity::Identity;
+ use aether_server::{
+     documents::{Documents, Error, Location, Mutation, Role},
+--- a/crates/server/tests/native_frontend_browser.rs
++++ b/crates/server/tests/native_frontend_browser.rs
+@@ -187,6 +187,18 @@
+         )
+         .with_frontends(web)
+         .with_agents(agents.clone());
++    let hot_updates = tempfile::Builder::new()
++        .prefix("app-updates-")
++        .tempdir_in("/tmp")
++        .unwrap();
++    let host = if std::env::var_os("AETHER_TEST_HOT_APP_UPDATES").is_some() {
++        use std::os::unix::fs::PermissionsExt;
++        std::fs::set_permissions(hot_updates.path(), std::fs::Permissions::from_mode(0o700))
++            .unwrap();
++        host.with_app_updates(hot_updates.path()).unwrap()
++    } else {
++        host
++    };
+     let task = tokio::spawn(async move {
+         axum::serve(
+             listener,
+--- a/dev/rebuild/postgres_check.py
++++ b/dev/rebuild/postgres_check.py
+@@ -168,6 +168,9 @@
+             elif sys.argv[1:] == ["--agents-only"]:
+                 targets = targets[-1:]
+                 filters = ["agents::"]
++            elif sys.argv[1:] == ["--app-updates-only"]:
++                targets = targets[-1:]
++                filters = ["app_updates::"]
+             elif sys.argv[1:] == ["--status-only"]:
+                 targets = targets[-1:]
+                 filters = ["status::"]
+--- a/studio/src/main.tsx
++++ b/studio/src/main.tsx
+@@ -1,3 +1,4 @@
++import { ApplicationReleases } from "./ApplicationReleases";
+ import { AgentConsent } from "./AgentConsent";
+ import { APP_UPDATES } from "./app-updates";
+ import { PluginLibrary } from "./PluginWindow";
+@@ -760,6 +761,7 @@
+                   </tbody>
+                 </table>
+               </div>
++              {isAdministration && <ApplicationReleases />}
+               {isAdministration && <p className="hint">
+                 Enablement controls both application pages and backend access.
+                 Existing work is kept when an app is disabled.
