@@ -1,6 +1,6 @@
 {
   "name": "@aether/assets",
-  "version": "0.2.0-alpha.31",
+  "version": "0.2.0-alpha.32",
   "private": true,
   "files": [
     "branding",

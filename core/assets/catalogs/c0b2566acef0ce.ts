@@ -1,3 +1,4 @@
+import viewCube from "../icons/view-cube.svg?raw";
 import tapeMeasure from "../icons/tape-measure.svg?raw";
 import version_mergeIcon from "../icons/version-merge.svg?raw";
 import versionIcon from "../icons/version.svg?raw";
@@ -331,6 +332,7 @@ const catalog = {
 "../../assets/icons/version-merge.svg": version_mergeIcon,
 "../../assets/icons/version.svg": versionIcon,
 "../../assets/icons/cloud.svg": cloud,
+"../../assets/icons/view-cube.svg": viewCube,
 "../../assets/icons/section-view.svg": section_viewIcon,
 "../../assets/icons/action-items-empty.svg": asset0,
 "../../assets/icons/advisor.svg": asset1,

@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6 10 3l7 4v13l-7 1-6-3z"/><path d="M10 3v18M4 8l6 4m-6 1 6 4m0-10 7 4m-7 1 7 4m-7 1 6 3" stroke-width="1.2"/><path d="m20 5 1 1v13l-1 1" stroke-dasharray="1 2"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+  <defs>
+    <mask id="section-stripes" stroke="none">
+      <path d="M4 6c0 2.2 3.6 4 8 4v12l-8-4z" fill="white"/>
+      <path d="m3 7 10 5M3 11l10 5M3 15l10 5M3 19l10 5" fill="none" stroke="black" stroke-width="1.4"/>
+    </mask>
+  </defs>
+  <g stroke="none" fill="currentColor">
+    <ellipse cx="12" cy="6" rx="8" ry="4" opacity=".55"/>
+    <path d="M12 10c4.4 0 8-1.8 8-4v13c-2 2-4.8 3-8 3z"/>
+    <path d="M4 6c0 2.2 3.6 4 8 4v12l-8-4z" mask="url(#section-stripes)"/>
+  </g>
+</svg>
