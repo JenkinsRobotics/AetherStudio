@@ -1,0 +1,31 @@
+{
+  "installed": true,
+  "generation": "studio-alpha-0.1.2",
+  "binary_sha256": "8cbbd8e501e69f5c517e3e535c39f14b5f7889b793b2f9f5e81ae05f6c3f4253",
+  "apps": {
+    "animation": "alpha-0.1.1",
+    "cad": "alpha-0.1.20",
+    "drive": "bundled-10c29be13b5f0e92",
+    "io": "alpha-0.1.1",
+    "map": "alpha-0.1.8",
+    "sketch": "alpha-0.1.1",
+    "ui": "alpha-0.1.4",
+    "vector": "alpha-0.1.1"
+  },
+  "app_registry_unchanged": true,
+  "database_restarted": false,
+  "database_migrated": false,
+  "database_rolled_back": false,
+  "unchanged_tables_during_swap": 74,
+  "shared_frontends_workers_preserved": true,
+  "live_health_and_auth_boundaries": true,
+  "remote_pushed": false,
+  "live_navigation_sha256": "6f10498bbcaa91b43e5440de5169022833f9bc8b86aa1b5b164877d064bc9c75",
+  "tests": {
+    "unit_passed": 70,
+    "existing_unit_ignored": 1,
+    "http_browser_passed": 2,
+    "frontend_boundaries_passed": 3,
+    "cad_browser_passed": 1
+  }
+}

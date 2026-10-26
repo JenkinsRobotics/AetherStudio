@@ -6,7 +6,7 @@ fn sha(data: &[u8]) -> String {
     format!("{:x}", Sha256::digest(data))
 }
 fn files(version: u32) -> Vec<(&'static str, String)> {
-    vec![("index.html", "<html><head><script type=\"module\" src=\"/cad/main.js\"></script></head><body><button id=\"lazy\">Load deferred module</button><output id=\"version\"></output><output id=\"deferred\"></output></body></html>".into()),
+    vec![("index.html", "<html><head><script type=\"module\" src=\"/cad/main.js\"></script></head><body><button id=\"lazy\">Load deferred module</button><output id=\"version\"></output><output id=\"deferred\"></output><a href=\"#details\">Details</a></body></html>".into()),
     ("main.js", format!("document.querySelector('#version').textContent='{version}'; document.querySelector('#lazy').onclick=async()=>{{const m=await import('/cad/lazy.js'); document.querySelector('#deferred').textContent=m.version;}};")),
     ("lazy.js", format!("export const version='{version}';"))]
 }
@@ -209,9 +209,13 @@ async fn app_updates_auth_cas_assets_downloads_and_operator_control() {
         .send()
         .await
         .unwrap();
-    assert_eq!(old.status(), 302);
-    let pinned = old.headers()["location"].to_str().unwrap().to_owned();
-    assert!(pinned.contains(original));
+    assert_eq!(old.status(), 200);
+    assert_eq!(old.headers()["cache-control"], "no-store");
+    assert_eq!(old.headers()["x-aether-app-release"], original);
+    let pinned = format!("/cad/_releases/{original}/main.js");
+    let old_html = old.text().await.unwrap();
+    assert!(old_html.contains(&format!("src=\"{pinned}\"")));
+    assert!(old_html.contains(&format!("<base href=\"/cad/_releases/{original}/\">")));
     assert_eq!(
         post(
             &f,
@@ -247,7 +251,33 @@ async fn app_updates_auth_cas_assets_downloads_and_operator_control() {
             .unwrap()
             .contains("textContent='2'")
     );
-    assert_eq!(get(&f, &pinned, None).send().await.unwrap().status(), 302);
+    assert_eq!(get(&f, &pinned, None).send().await.unwrap().status(), 401);
+    // A refresh at the same document URL gets the newly selected app shell.
+    let latest = get(&f, "/cad/index.html?document=test", Some("admin"))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(latest.status(), 200);
+    assert_eq!(latest.headers()["x-aether-app-release"], "alpha-0.1.1");
+    assert!(
+        latest
+            .text()
+            .await
+            .unwrap()
+            .contains("/cad/_releases/alpha-0.1.1/main.js")
+    );
+    // Old bookmarks normalize even when that historical release is not retained.
+    for release in [original, "removed-release"] {
+        let legacy =
+            format!("/cad/_releases/{release}/index.html?document=test%20name&workspace=branch");
+        let response = get(&f, &legacy, Some("admin")).send().await.unwrap();
+        assert_eq!(response.status(), 302);
+        assert_eq!(
+            response.headers()["location"],
+            "/cad/index.html?document=test%20name&workspace=branch"
+        );
+        assert_eq!(get(&f, &legacy, None).send().await.unwrap().status(), 302);
+    }
     assert_eq!(
         get(&f, "/api/map/app.zip", Some("admin"))
             .send()

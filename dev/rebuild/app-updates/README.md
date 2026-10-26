@@ -70,8 +70,11 @@ it. Concurrent releases use per-app expected versions; a CAD activation preserve
 Map even when Map has updated since CAD was staged. Duplicate activation after a
 lost reply is idempotent. No browser request can supply a path or executable.
 
-Existing editor URLs are pinned to their original frontend release. Relative and
-absolute app assets and deferred modules stay with that release. The server keeps
+Document URLs stay stable (for example `/cad/index.html?document=…`). Refreshing
+loads the currently selected release. Historical `/_releases/<version>/*.html`
+bookmarks redirect to that stable address with their query and fragment retained.
+Each loaded HTML shell pins its asset base and script/style URLs, so relative and
+absolute app assets and deferred modules stay with that loaded release until refresh. The server keeps
 in-flight worker bundles alive and retains the same process admission limits.
 Later API calls use the active compatible worker: changed existing command
 schemas/encoding/write semantics or removed services are refused. The operator's
@@ -91,7 +94,7 @@ python3 dev/rebuild/app_update.py rollback --app cad \
 Restore switches the frontend and its recorded worker/download pairing together;
 it never changes documents. The target must still support the current client
 contract, so removing commands added by a newer release is rejected. Other apps
-and already-open versioned editors remain unchanged. A later stage always gets a
+and already-open editors remain unchanged until refresh. A later stage always gets a
 new alpha index; restoring a version does not reset the counter.
 
 ## Boundaries and qualification

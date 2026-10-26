@@ -1,4 +1,4 @@
-//! Immutable app generations. An old document URL keeps its original assets.
+//! Immutable app generations. Loaded pages retain their original asset URLs.
 use super::*;
 use sha2::{Digest, Sha256};
 

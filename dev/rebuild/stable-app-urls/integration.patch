@@ -1,0 +1,114 @@
+--- a/crates/server/src/native/frontends/mod.rs
++++ b/crates/server/src/native/frontends/mod.rs
+@@ -1,4 +1,5 @@
+ //! Opt-in, immutable snapshots of trusted frontend build outputs. No user data.
++mod document_urls;
+ mod releases;
+ mod serving;
+ pub(crate) use releases::AppBuild;
+@@ -93,6 +94,11 @@
+             snapshot.apps.push(id);
+         }
+         inject(&mut snapshot)?;
++        snapshot.insert(
++            "/suite/document-navigation.js".into(),
++            document_urls::NAVIGATION_SCRIPT.as_bytes().to_vec(),
++            "text/javascript; charset=utf-8",
++        )?;
+         Self::register_initial(&mut snapshot);
+         Ok(Self(Arc::new(snapshot)))
+     }
+@@ -108,6 +114,7 @@
+         }
+         path == "/"
+             || self.asset(&path).is_some()
++            || self.canonical_document_path(&path).is_some()
+             || self
+                 .0
+                 .apps
+--- a/crates/server/src/native/frontends/serving.rs
++++ b/crates/server/src/native/frontends/serving.rs
+@@ -49,6 +49,10 @@
+                 "Invalid destination.",
+             )
+         })?,
++    );
++    response.headers_mut().insert(
++        "cache-control",
++        HeaderValue::from_static("private, no-cache"),
+     );
+     Ok(response)
+ }
+@@ -98,8 +102,12 @@
+             }
+         }
+     }
++    let canonical = web.canonical_document_path(&path);
+     // Unknown API paths never become HTML, including percent-encoded spellings.
+-    if path == "/api" || path.starts_with("/api/") || !web.accepts_path(&path) {
++    if path == "/api"
++        || path.starts_with("/api/")
++        || (!web.accepts_path(&path) && canonical.is_none())
++    {
+         return Ok(routes::not_found().await);
+     }
+     if !matches!(*request.method(), Method::GET | Method::HEAD) {
+@@ -163,25 +171,15 @@
+             "Initialize this development server before opening its web interface.",
+         ));
+     }
+-    // New editor navigations choose one immutable release; lazy imports and
+-    // workers then keep that release even after a later app activation.
+-    if let Some(app) = app {
+-        if host.app_updates.is_some()
+-            && (path.ends_with(".html")
+-                || (path.ends_with('/') && !["cad", "map", "animation"].contains(&app)))
+-            && web.release_path(&path).is_none()
+-        {
+-            if let Some(release) = web.0.active.get(app) {
+-                let rest = path.strip_prefix(&format!("/{app}/")).expect("app path");
+-                let rest = if rest.is_empty() { "index.html" } else { rest };
+-                let query = request
+-                    .uri()
+-                    .query()
+-                    .map(|q| format!("?{q}"))
+-                    .unwrap_or_default();
+-                return redirect(&format!("/{app}/_releases/{release}/{rest}{query}"));
+-            }
+-        }
++    // Historical release-specific bookmarks now reopen the same document on
++    // the active app. Asset requests retain their original immutable release.
++    if let Some(canonical) = canonical {
++        let query = request
++            .uri()
++            .query()
++            .map(|q| format!("?{q}"))
++            .unwrap_or_default();
++        return redirect(&format!("{canonical}{query}"));
+     }
+     let library_home = app
+         .is_some_and(|id| ["cad", "map", "animation"].contains(&id) && path == format!("/{id}/"));
+@@ -207,6 +205,8 @@
+                     1,
+                 ),
+         )
++    } else if host.app_updates.is_some() && html && app.is_some() {
++        web.document_bytes(app.expect("app document"), &file, asset)
+     } else {
+         asset.bytes.clone()
+     };
+@@ -219,6 +219,14 @@
+     let mut response = Response::new(body);
+     let headers = response.headers_mut();
+     headers.insert("content-type", HeaderValue::from_static(asset.mime));
++    if html && !library_home {
++        if let Some(release) = app.and_then(|id| web.0.active.get(id)) {
++            headers.insert(
++                "x-aether-app-release",
++                HeaderValue::from_str(release).expect("release id"),
++            );
++        }
++    }
+     headers.insert(
+         "content-length",
+         HeaderValue::from_str(&length.to_string()).expect("length"),

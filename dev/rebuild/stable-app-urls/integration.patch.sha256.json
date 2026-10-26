@@ -1,0 +1,10 @@
+{
+  "crates/server/src/native/frontends/mod.rs": {
+    "before": "21df4cd8df03bfd0de5ea9d288878b228ad80d6b736e4d36b78d0c9bce9ea8dd",
+    "after": "d492cc4d2ef5f936df5231032620f245f0537c39a91f60e8114ba5365cfd7080"
+  },
+  "crates/server/src/native/frontends/serving.rs": {
+    "before": "5664737eda5b8656b28c470df47b1f1617ab5f57dc023e31d3cd7ba8e1028a24",
+    "after": "0eda1c4681cf5d03dfd315de6a60de237e656a110414a4cb0b1875f3ef26f34a"
+  }
+}
