@@ -1,0 +1,22 @@
+{
+  "installed": true,
+  "origin": "https://aetherstudio.local:8780",
+  "generation": "sidebar-navigation-20261026-r1",
+  "apps": {
+    "animation": "alpha-0.1.5",
+    "cad": "alpha-0.1.34",
+    "drive": "bundled-1f7bbc26fc164c0e",
+    "io": "alpha-0.1.6",
+    "map": "alpha-0.1.12",
+    "sketch": "alpha-0.1.5",
+    "ui": "alpha-0.1.15",
+    "vector": "alpha-0.1.6"
+  },
+  "same_binary": true,
+  "database_restarted": false,
+  "database_migrated": false,
+  "unchanged_tables_during_swap": 74,
+  "workers_network_tls_preserved": true,
+  "frontend_files_verified": 6980,
+  "remote_pushed": false
+}
