@@ -1,0 +1,60 @@
+{
+  "passed": true,
+  "releases": [
+    {
+      "app": "ui",
+      "release": "alpha-0.1.18",
+      "sha256": "9477f06f0e363a7225bf9b4cc819d9e42e575e0e2c71dd3508df964810ea6423",
+      "source_commit": "1c5153e5905f68c6a89eae37df64e183f3eeddbd",
+      "files": 3545,
+      "activated": true
+    },
+    {
+      "app": "map",
+      "release": "alpha-0.1.14",
+      "sha256": "a357e5f20717432898ea6cc5c397b6ba4af8aa1db40bba692125571b041009d8",
+      "source_commit": "8d005f6a432d6315498951b28e92b1d3532b4eb1",
+      "files": 3520,
+      "activated": true
+    },
+    {
+      "app": "io",
+      "release": "alpha-0.1.7",
+      "sha256": "3dd223ffbd72a22e15d8af40e22b9f48def8b85dbeda6f89c91c41b7a7d485a3",
+      "source_commit": "0af553bdaa928f3913bf198615289064ad3d83a9",
+      "files": 3480,
+      "activated": true
+    }
+  ],
+  "frontend_files_verified": {
+    "ui": 3545,
+    "map": 3520,
+    "io": 3480
+  },
+  "other_app_versions_unchanged": true,
+  "host_lan_tls_marker_unchanged": true,
+  "workers_downloads_unchanged": true,
+  "document_heads_unchanged": true,
+  "versions": {
+    "animation": "alpha-0.1.5",
+    "cad": "alpha-0.1.34",
+    "drive": "bundled-e0f4f55494ac4aff",
+    "io": "alpha-0.1.7",
+    "map": "alpha-0.1.14",
+    "sketch": "alpha-0.1.5",
+    "ui": "alpha-0.1.18",
+    "vector": "alpha-0.1.6"
+  },
+  "date": "2026-10-27",
+  "browser_checks": [
+    "Map home navigation preserves the unsaved-change warning and can be canceled",
+    "Map keyboard activation returns home after saving",
+    "Aether Map: app name opens its current home page",
+    "Aether CAD: app name opens its current home page",
+    "Aether Animation: app name opens its current home page",
+    "Aether Sketch: app name opens its current home page",
+    "Aether IO: app name opens its current home page",
+    "Aether UI shared header reference: compact logo returns to the same app home"
+  ],
+  "remote_published": false
+}
