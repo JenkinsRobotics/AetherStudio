@@ -1,0 +1,486 @@
+--- a/crates/server/src/documents/repository.rs
++++ b/crates/server/src/documents/repository.rs
+@@ -199,8 +199,11 @@
+             let role = self
+                 .workspace_role(tx, &user.id, &location.organization, ws)
+                 .await?;
+-            if !(ws == "shared" && location.organization == "default")
+-                && !role.is_some_and(|r| r >= Role::Editor)
++            // Legacy shared-root creation still requires workspace membership.
++            // Company membership alone must not expose a private workspace.
++            if role.is_none()
++                || (!(ws == "shared" && location.organization == "default")
++                    && !role.is_some_and(|r| r >= Role::Editor))
+             {
+                 return Err(Error::Denied);
+             }
+--- a/crates/server/tests/native_documents/drive_create.rs
++++ b/crates/server/tests/native_documents/drive_create.rs
+@@ -165,3 +165,21 @@
+         .unwrap();
+     assert_eq!(create(&f, "alice", input).await.status(), 404);
+ }
++
++#[tokio::test]
++#[ignore = "disposable PostgreSQL runner"]
++async fn company_membership_does_not_allow_creation_in_a_hidden_shared_workspace() {
++    let f = Fixture::new().await;
++    f.docs.create_folder(&token("alice"), "enroll-alice", &Location::default()).await.unwrap();
++    f.docs.create_folder(&token("bob"), "enroll-bob", &Location::default()).await.unwrap();
++    f.sql("DELETE FROM aether_access.workspace_members WHERE user_id='bob' AND workspace='shared'").await;
++    let input = json!({"operation_id":"private-workspace-create","kind":"folder","name":"Company folder","organization":"default","workspace":"shared"});
++    assert_eq!(create(&f, "bob", input.clone()).await.status(), 404);
++    // Explicit legacy viewers retain their ability to create their own files.
++    assert_eq!(create(&f, "alice", input.clone()).await.status(), 200);
++    f.sql("INSERT INTO aether_access.workspaces(tenant,id,organization,name) VALUES('company','imported','default','Imported shared files'); INSERT INTO aether_access.workspace_members(tenant,workspace,user_id,role) VALUES('company','imported','bob','owner')").await;
++    let mut permitted = input;
++    permitted["workspace"] = json!("imported");
++    assert_eq!(create(&f, "bob", permitted).await.status(), 200);
++    assert_eq!(f.pool.get().await.unwrap().query_one("SELECT count(*) FROM aether_access.resources WHERE workspace='shared' AND owner='bob'", &[]).await.unwrap().get::<_,i64>(0), 0);
++}
+--- a/drive/src/DriveHome.tsx
++++ b/drive/src/DriveHome.tsx
+@@ -1,5 +1,4 @@
+ import { selectFiles, selectionForAction } from "./file-selection";
+-import { organizationChildren } from "./workspace-root";
+ import { driveBackgroundMenu } from "./DriveContextMenus";
+ import { DriveSettings } from "./DriveSettings";
+ import { DRIVE_UPDATES } from "./DriveUpdates";
+@@ -63,6 +62,7 @@
+   | "favorites"
+   | "trash"
+   | "workspace"
++  | "organization"
+   | "workspaces"
+   | "activity";
+ const shellQuote = (value: unknown) =>
+@@ -76,6 +76,7 @@
+   trash: "Recycle bin",
+   workspace: "Workspace files",
+   workspaces: "Workspaces",
++  organization: "Workspaces",
+   activity: "Activity",
+ };
+ const views: [View, string][] = [
+@@ -176,8 +177,7 @@
+     access?: FileAccess[];
+     activity?: FileActivity[];
+   }>({ id: "" });
+-  const activeWorkspace = context?.workspaces.find(w => w.id === workspace);
+-  const organizationWorkspaces = view === 'workspace' ? organizationChildren(context?.workspaces ?? [], workspace, parent, query) : [];
++  const isDirectory = view === "workspaces" || view === "organization";
+   const org = context?.organizations.find((o) => o.id === organization);
+   const detailID = details && file && !file.trashed ? file.id : "";
+   const detailManageable = Boolean(file?.manageable);
+@@ -217,7 +217,7 @@
+     setLoadingFiles(true);
+     setListingError("");
+     try {
+-      if (view === "workspaces") {
++      if (view === "workspaces" || view === "organization") {
+         const c = await driveRequest<DriveContext>("context");
+         if (generation === request.current) setContext(c);
+         return;
+@@ -317,14 +317,14 @@
+       setBusy(false);
+     }
+   };
+-  const navigate = (next: View, ws: string | null = null) => {
++  const navigate = (next: View, ws: string | null = null, company?: string) => {
+     setView(next);
+     if (next === "shared") { setSort("shared_at"); setSortAsc(false); setType("all"); }
+     else if (next === "trash") { setSort("deleted_at"); setSortAsc(false); setGrid(false); }
+     else if (view === "shared" || view === "trash") { setSort("name"); setSortAsc(true); }
+     setWorkspace(ws);
+     if (ws) {const owner = context?.workspaces.find(w => w.id === ws); if (owner) setOrganization(owner.organization);}
+-    else setOrganization(context?.organizations[0]?.id ?? "default");
++    else setOrganization(company ?? context?.organizations[0]?.id ?? "default");
+     if (next === "workspace" && ws) void driveRequest<{workspaces: DriveContext["workspaces"]}>("workspace_open", {workspace: ws})
+       .then(result => setContext(previous => previous ? {...previous, workspaces: result.workspaces} : previous))
+       .catch(e => setError((e as Error).message));
+@@ -405,7 +405,7 @@
+   const recycle = view === "trash";
+   /* The recycle bin holds deleted files and the workspace directory is a list
+      of workspaces, not a folder — neither is somewhere a dropped file can land. */
+-  const canUploadHere = !recycle && view !== "workspaces";
++  const canUploadHere = !recycle && !isDirectory;
+   /** The next previewable file in the list, so arrow keys walk what is on screen. */
+   const previewNeighbour = (step: number) => {
+     if (!preview) return null;
+@@ -431,13 +431,7 @@
+       sort === "sharing" ? (a.sharing ?? "").localeCompare(b.sharing ?? "") :
+       a.name.localeCompare(b.name, undefined, { numeric: true })
+     )), [files, type, nameFilter, fileBrowser, sortAsc, sort]);
+-  const directoryRows = organizationWorkspaces
+-    .filter(w => (type === "all" || type === "folder") && w.name.toLocaleLowerCase().includes(nameFilter.trim().toLocaleLowerCase()))
+-    .sort((a,b) => (sortAsc ? 1 : -1) * a.name.localeCompare(b.name));
+   const tableRows = [
+-    ...directoryRows.map(entry => ({id: `workspace:${entry.id}`, name: entry.name,
+-      icon: <FileIcon file={{name:entry.name,kind:"folder"}} size={28} />, location: "Workspace", date: "—", owner: org?.name ?? "Organization",
+-      entry, file: undefined as DriveFile | undefined})),
+     ...shown.map(file => ({id: file.id, name: file.name, icon: <FileIcon file={file} size={28} />,
+       location: recycle ? file.original_location ?? "—" : file.workspace ? context?.workspaces.find(w => w.id === file.workspace)?.name ?? "Workspace" : "My files",
+       date: new Date(((view === "home" || view === "recent" ? file.opened : undefined) ?? file.modified) * 1000).toLocaleDateString(),
+@@ -586,8 +580,9 @@
+       })),
+   ];
+   const chooseCreation = (id: string) => {
+-    if (id === "upload") { if (view === "workspaces") navigate("personal"); input.current?.click(); }
+-    else if (id === "upload-folder") { if (view === "workspaces") navigate("personal"); folderInput.current?.click(); }
++    if (isDirectory) return;
++    if (id === "upload") { input.current?.click(); }
++    else if (id === "upload-folder") { folderInput.current?.click(); }
+     else if (id.startsWith("app:")) {
+       const [, app, kind] = id.split(":");
+       setCreatingNative({app, kind});
+@@ -609,6 +604,7 @@
+           density="comfortable"
+           placement="bottom-start"
+           label="Create or upload"
++          disabled={busy || isDirectory}
+           /* Three groups, in the order OneDrive uses and Jonathan asked for
+              (2026-10-04): somewhere to put things, ways to bring things in,
+              then the things you can make. The separators carry the grouping,
+@@ -622,8 +618,8 @@
+       } sections={[
+         { id: "library", title: "Library", items: views.map(([id, icon]) => ({ id, label: titles[id], icon, current: view === id, onSelect: () => navigate(id) })) },
+         ...(context?.organizations ?? []).map(org => ({
+-          id: org.id, title: (context?.organizations.length ?? 0) > 1 ? `Workspaces · ${org.name}` : "Workspaces",
+-          items: (context?.workspaces ?? []).filter(item => item.organization === org.id)
++          id: org.id, title: org.name,
++          items: [{id: `organization:${org.id}`, label: "Workspaces", icon: "folder", current: view === "organization" && organization === org.id, onSelect: () => navigate("organization", null, org.id)}, ...(context?.workspaces ?? []).filter(item => item.organization === org.id)
+             .sort((a,b) => Number(!!b.is_default) - Number(!!a.is_default) || a.name.localeCompare(b.name))
+             .map(item => ({
+               id: item.id, label: item.name, current: view === "workspace" && workspace === item.id,
+@@ -635,7 +631,7 @@
+                 event.preventDefault(); event.stopPropagation(); setRowMenu(null); setBackgroundMenu(null);
+                 setWorkspaceMenu({x:event.clientX,y:event.clientY,workspace:item});
+               },
+-            })),
++            }))],
+         })),
+       ]} />
+       <main
+@@ -710,14 +706,14 @@
+             />
+           </div>
+         )}
+-        {view === "workspaces" && context && <DriveWorkspaces key={organization}
+-          organizations={context.organizations} workspaces={context.workspaces}
++        {isDirectory && context && <DriveWorkspaces key={`${view}:${organization}`} title={view === "organization" ? org?.name : undefined}
++          organizations={view === "organization" ? context.organizations.filter(o => o.id === organization) : context.organizations} workspaces={context.workspaces}
+           query={query} onOpen={w => navigate("workspace", w.id)}
+           onFavorite={async (w, favorite) => {
+             const result = await driveRequest<{workspaces: DriveContext["workspaces"]}>("workspace_favorite", {workspace: w.id, favorite});
+             setContext(previous => previous ? {...previous, workspaces: result.workspaces} : previous);
+           }} />}
+-        {view !== "workspaces" && <ApplicationListHeading>
++        {!isDirectory && <ApplicationListHeading>
+             {query
+               ? "Search results"
+               : view === "workspace"
+@@ -767,7 +763,7 @@
+             </IconButton>
+           </p>
+         )}
+-        {view !== "activity" && view !== "workspaces" && (
++        {view !== "activity" && !isDirectory && (
+           <>
+             {recycle && <div className="drive-recovery-actions">
+               <DriveRecycleToolbar organization="all" disabled={busy} onChanged={async () => {setSelected(new Set()); await load();}} />
+@@ -798,15 +794,14 @@
+                   {id: "root", label: "My files"},
+                   {id: "search", label: "Search results"},
+                 ] : [
+-                  ...(view === "workspace" && !activeWorkspace?.is_default ? [{id: "organization", label: org?.name ?? "Organization"}] : []),
++                  ...(view === "workspace" ? [{id: "organization", label: org?.name ?? "Organization"}] : []),
+                   {id: "root", label: view === "workspace"
+                     ? context?.workspaces.find(ws => ws.id === workspace)?.name ?? "Workspace"
+                     : view === "shared" ? "Shared" : "My files"},
+                   ...(parent ? path.map(p => ({id: `folder:${p.id}`, label: p.name})) : []),
+                 ]} onNavigate={id => {
+                   if (id === "organization") {
+-                    const root = context?.workspaces.find(w => w.organization === organization && w.is_default);
+-                    if (root) navigate("workspace", root.id); else navigate("workspaces");
++                    navigate("organization", null, organization);
+                     return;
+                   }
+                   setParent(id === "root" ? null : id.slice("folder:".length));
+@@ -871,9 +866,6 @@
+                   ); }}
+                 />}
+                 {grid && <div className="drive-file-grid">
+-                {directoryRows.map(entry => <div className="drive-file-row" key={`workspace:${entry.id}`} onContextMenu={event => {event.preventDefault(); event.stopPropagation(); setBackgroundMenu(null); setRowMenu(null); setWorkspaceMenu({workspace:entry,x:event.clientX,y:event.clientY});}}>
+-                  <button className="drive-file-name" onClick={() => navigate("workspace", entry.id)}><FileIcon file={{name:entry.name,kind:"folder"}} size={28} /><span><strong>{entry.name}</strong><small>Workspace</small></span></button>
+-                </div>)}
+                 {shown.map((f) => (
+                   <div
+                     key={f.id}
+@@ -951,7 +943,7 @@
+                   </div>
+                 ))}
+                 </div>}
+-                {!shown.length && !directoryRows.length && !loadingFiles && !listingError && (
++                {!shown.length && !loadingFiles && !listingError && (
+                   <div className="drive-empty">
+                     <AetherIcon name={view === "trash" ? "delete" : "folder"} />
+                     <h2>
+--- a/drive/src/DriveWorkspaces.tsx
++++ b/drive/src/DriveWorkspaces.tsx
+@@ -1,10 +1,12 @@
++import { organizationChildren } from "./workspace-root";
+ import { useState } from "react";
+ import { ApplicationListHeading, ApplicationListControls, AetherIcon, IconButton } from "@aether/ui";
+ import type { DriveWorkspace } from "@aether/session/library/drive-api";
+ import "./DriveWorkspaces.css";
+ 
+ /** The organization directory. File contents remain in the common Drive browser. */
+-export function DriveWorkspaces({ organizations, workspaces, query, onOpen, onFavorite }: {
++export function DriveWorkspaces({ organizations, workspaces, query, onOpen, onFavorite, title }: {
++  title?: string;
+   organizations: readonly {id: string; name: string}[]; workspaces: readonly DriveWorkspace[]; query: string;
+   onOpen: (workspace: DriveWorkspace) => void;
+   onFavorite: (workspace: DriveWorkspace, favorite: boolean) => Promise<void>;
+@@ -13,13 +15,13 @@
+   const [mode, setMode] = useState("all");
+   const [error, setError] = useState("");
+   const [pending, setPending] = useState<string | null>(null);
+-  const matches = workspaces.filter(workspace =>
++  const matches = organizations.flatMap(org => organizationChildren(workspaces, org.id)).filter(workspace =>
+     (mode !== "favorites" || workspace.favorite) && (mode !== "recent" || workspace.opened) &&
+     [filter, query].every(value => workspace.name.toLocaleLowerCase().includes(value.trim().toLocaleLowerCase()))
+   ).sort((a, b) => mode === "recent" ? (b.opened ?? 0) - (a.opened ?? 0) :
+     Number(!!b.is_default) - Number(!!a.is_default) || a.name.localeCompare(b.name));
+   return <section className="drive-workspace-directory" aria-label="Organization workspaces">
+-    <ApplicationListHeading description="Browse your organization’s shared workspaces across all apps.">Workspaces</ApplicationListHeading>
++    <ApplicationListHeading description="Browse your organization’s shared workspaces across all apps.">{title ?? "Workspaces"}</ApplicationListHeading>
+     <ApplicationListControls filters={
+       <div className="aui-file-type-filters" role="group" aria-label="Filter workspaces">
+         <button type="button" aria-pressed={mode === "all"} onClick={() => setMode("all")}>All</button>
+@@ -29,12 +31,12 @@
+         value={filter} onChange={event => setFilter(event.target.value)} />}/>
+     {error && <p role="alert">{error}</p>}
+     {organizations.map(organization => <section key={organization.id} aria-label={`${organization.name} workspaces`}>
+-      <h3 className="drive-organization-heading">{organization.name}</h3>
++      <h3 className="drive-organization-heading">{title ? "Workspaces" : organization.name}</h3>
+       <div className="drive-workspace-cards">
+       {matches.filter(workspace => workspace.organization === organization.id).map(workspace => <article className="drive-workspace-card" key={workspace.id} aria-label={workspace.name}>
+         <button type="button" className="drive-workspace-open" onClick={() => onOpen(workspace)} aria-label={`Open workspace ${workspace.name}`}>
+           <span className="drive-workspace-avatar" aria-hidden="true">{workspace.name.split(/\s+/).filter(Boolean).slice(0,2).map(word => word[0]).join("").toLocaleUpperCase()}</span>
+-          <span><strong>{workspace.name}</strong><small>{workspace.is_default ? "Organization workspace" : "Team workspace"} · Files</small>
++          <span><strong>{workspace.name}</strong><small>{workspace.is_default ? "Default workspace" : "Workspace"} · Files</small>
+           <small>{organizations.find(org => org.id === workspace.organization)?.name}</small>
+           <small>{workspace.role === "owner" ? "Owner" : workspace.role === "editor" ? "Can edit" : "Can view"}</small></span>
+         </button>
+--- a/drive/src/workspace-root.test.ts
++++ b/drive/src/workspace-root.test.ts
+@@ -6,10 +6,9 @@
+   {id:'same',organization:'org',name:'Jenkins Robotics',role:'owner'},
+   {id:'other',organization:'elsewhere',name:'Admin',role:'owner'},
+ ];
+-test('organization root shows only its accessible team workspaces, including same-name spaces',()=>{
+-  expect(organizationChildren(workspaces,'root',null,'').map(w=>w.id)).toEqual(['eng','same']);
+-  expect(organizationChildren(workspaces,'same',null,'')).toEqual([]);
+-  expect(organizationChildren(workspaces,'root','folder','')).toEqual([]);
+-  expect(organizationChildren(workspaces,'root',null,'search')).toEqual([]);
+-  expect(organizationChildren(workspaces,'missing',null,'')).toEqual([]);
++test('company directory includes its accessible default and named workspaces without conflating same names',()=>{
++  expect(organizationChildren(workspaces,'org').map(w=>w.id)).toEqual(['root','eng','same']);
++  expect(organizationChildren(workspaces,'elsewhere').map(w=>w.id)).toEqual(['other']);
++  expect(organizationChildren(workspaces,'missing')).toEqual([]);
++  expect(organizationChildren(workspaces.filter(w=>w.id!=='root'),'org').map(w=>w.id)).toEqual(['eng','same']);
+ });
+--- a/drive/src/workspace-root.ts
++++ b/drive/src/workspace-root.ts
+@@ -1,9 +1,7 @@
+ import type { DriveWorkspace } from "@aether/session/library/drive-api";
+ 
+-/** Organization directory projection; never moves files or changes membership. */
+-export function organizationChildren(workspaces: readonly DriveWorkspace[], current: string | null, parent: string | null, query: string): DriveWorkspace[] {
+-  const root = workspaces.find(w => w.id === current);
+-  if (!root?.is_default || parent || query.trim()) return [];
+-  return workspaces.filter(w => w.organization === root.organization && w.id !== root.id && !w.is_default)
+-    .sort((a,b) => a.name.localeCompare(b.name));
++/** The company contains workspaces. A default workspace contains only files. */
++export function organizationChildren(workspaces: readonly DriveWorkspace[], organization: string): DriveWorkspace[] {
++  return workspaces.filter(w => w.organization === organization)
++    .sort((a,b) => Number(!!b.is_default) - Number(!!a.is_default) || a.name.localeCompare(b.name));
+ }
+--- a/studio/src/LibraryHome.tsx
++++ b/studio/src/LibraryHome.tsx
+@@ -39,7 +39,7 @@
+   size: number;
+   data_base64?: string;
+ };
+-type View = "home" | "personal" | "recent" | "workspace" | "shared" | "trash";
++type View = "home" | "personal" | "recent" | "organization" | "workspace" | "shared" | "trash";
+ 
+ 
+ import { LIBRARY_APPS, type LibraryAppID } from "./library-apps";
+@@ -50,6 +50,7 @@
+   personal: "My files",
+   recent: "Recently opened",
+   workspace: "Workspace",
++  organization: "Workspaces",
+   shared: "Shared",
+   trash: "Recycle bin",
+ };
+@@ -78,6 +79,7 @@
+   const cfg = LIBRARY_APPS[app];
+   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+   const [directory, setDirectory] = useState<DriveContext | null>(null);
++  const [organizationID, setOrganizationID] = useState<string | null>(null);
+   const [workspaceID, setWorkspaceID] = useState<string | null>(null);
+   const [directoryError, setDirectoryError] = useState("");
+   useEffect(() => {
+@@ -91,6 +93,7 @@
+   }, []);
+   const activeWorkspace = directory?.workspaces.find(item => item.id === workspaceID);
+   const workspace = activeWorkspace?.name ?? workspaceLabel;
++  const activeOrganization = directory?.organizations.find(item => item.id === (organizationID ?? activeWorkspace?.organization));
+ 
+   useEffect(() => { document.title = cfg.brand; }, [cfg.brand]);
+   const [preferences, setPreferences] = useState(() => readLibraryPreferences(app));
+@@ -165,13 +168,15 @@
+     if (filterText && !file.name.toLowerCase().includes(filterText) && !file.owner.toLowerCase().includes(filterText)) return false;
+     return true;
+   }).sort(compareShown);
+-  const childWorkspaces = view === "workspace" && activeWorkspace?.is_default && !parent && !query && typeFilter === "all"
+-    ? (directory?.workspaces ?? []).filter(w=>w.organization === activeWorkspace.organization && !w.is_default && w.name.toLowerCase().includes(filterText)).sort((a,b)=>a.name.localeCompare(b.name)) : [];
++  const childWorkspaces = view === "organization"
++    ? (directory?.workspaces ?? []).filter(w => w.organization === activeOrganization?.id && w.name.toLowerCase().includes(filterText))
++      .sort((a,b) => Number(!!b.is_default) - Number(!!a.is_default) || a.name.localeCompare(b.name)) : [];
+   const tableRows = [
+-    ...childWorkspaces.map(entry=>({id:`workspace:${entry.id}`,name:entry.name,icon:<FileIcon file={{name:entry.name,kind:"folder"}} size={28}/>,location:"Workspace",date:"—",owner:directory?.organizations.find(o=>o.id===entry.organization)?.name ?? "Organization",file:undefined as Entry|undefined,entry})),
++    ...childWorkspaces.map(entry=>({id:`workspace:${entry.id}`,name:entry.name,icon:<WorkspaceIcon name={entry.name}/>,location:"Workspace",date:"—",owner:directory?.organizations.find(o=>o.id===entry.organization)?.name ?? "Organization",file:undefined as Entry|undefined,entry})),
+     ...shown.map(file=>({id:file.id,name:file.name,icon:<FileObjectPreview file={file} app={app} enabled={preferences.objectPreviews}/>,location:file.workspace ? directory?.workspaces.find(w=>w.id===file.workspace)?.name ?? "Workspace" : "My files",date:new Date(file.modified*1000).toLocaleDateString(),owner:file.owner,file,entry:undefined as DriveContext["workspaces"][number]|undefined})),
+   ];
+   const startCreate = (choice: CreateChoice) => {
++    if (view === "organization") return;
+     if (choice === "design") setChoosingDesign(true);
+     else if (choice !== "folder" && choice !== "import") newDocument(choice);
+     else if (choice === "import") input.current?.click();
+@@ -221,6 +226,7 @@
+   };
+   const navigate = (next: View) => {
+     setView(next);
++    if (next !== "organization") setOrganizationID(null);
+     setFolders([]);
+     setQuery("");
+     setNameFilter(""); setTypeFilter("all"); setSelected(null); setError(""); setNotice("");
+@@ -241,6 +247,7 @@
+   };
+   const scope = view === "workspace" ? "workspace" : view === "home" ? preferences.destination : "personal";
+   const destination = () => {
++    if (view === "organization") throw new Error("Open a workspace to create files.");
+     if (scope === "workspace" && !activeWorkspace) throw new Error("Choose an available organization workspace first.");
+     return {scope, parent, ...(scope === "workspace" ? {organization: activeWorkspace!.organization, workspace: activeWorkspace!.id} : {organization: folders.at(-1)?.organization ?? "default", workspace: null})};
+   };
+@@ -364,18 +371,18 @@
+         }}
+       />
+       {!embedded && <ApplicationSidebar variant="captioned" id={`${app}-library`} name={cfg.brand} app={app} settings={{ onSelect: () => setSettingsOpen(true) }} apps={apps} currentApp={app}
+-        action={<CreateMenu disabled={busy} onChoose={startCreate} items={cfg.menu}/>}
++        action={<CreateMenu disabled={busy || view === "organization"} onChoose={startCreate} items={cfg.menu}/>}
+         sections={[
+           { id: "library", title: "Library", items: (["home", "personal", "shared", "trash"] as View[]).map((id) => ({
+             id, label: titles[id], current: view === id, onSelect: () => navigate(id),
+             icon: (id === "home" ? "home" : id === "shared" ? "link" : id === "trash" ? "delete" : "folder") as AetherIconName,
+           })) },
+           ...(directory?.organizations ?? []).map(organization => ({
+-            id: organization.id, title: (directory?.organizations.length ?? 0) > 1 ? `Workspaces · ${organization.name}` : "Workspaces",
+-            items: (directory?.workspaces ?? []).filter(item => item.organization === organization.id).sort((a, b) => Number(!!b.is_default) - Number(!!a.is_default) || a.name.localeCompare(b.name)).map(item => ({
++            id: organization.id, title: organization.name,
++            items: [{id: `organization:${organization.id}`, label: "Workspaces", icon: "folder" as AetherIconName, current: view === "organization" && activeOrganization?.id === organization.id, onSelect: () => { setOrganizationID(organization.id); navigate("organization"); }}, ...(directory?.workspaces ?? []).filter(item => item.organization === organization.id).sort((a, b) => Number(!!b.is_default) - Number(!!a.is_default) || a.name.localeCompare(b.name)).map(item => ({
+               id: item.id, label: item.name, current: view === "workspace" && workspaceID === item.id,
+               onSelect: () => { setWorkspaceID(item.id); navigate("workspace"); }, icon: <WorkspaceIcon name={item.name}/>,
+-            })),
++            }))],
+           })),
+         ]} />}
+       <main
+@@ -387,7 +394,7 @@
+       >
+         {embedded && <div className="library-embedded-toolbar">
+           <div role="group" aria-label="File location"><Button aria-pressed={view === "personal"} onClick={() => navigate("personal")}>My files</Button><Button aria-pressed={view === "workspace"} onClick={() => navigate("workspace")}>{workspace}</Button></div>
+-          <CreateMenu disabled={busy} onChoose={startCreate} items={cfg.menu}/>
++          <CreateMenu disabled={busy || view === "organization"} onChoose={startCreate} items={cfg.menu}/>
+         </div>}
+         {menu && (
+           <Menu
+@@ -427,7 +434,7 @@
+                 : [
+                     {
+                       id: "add",
+-                      label: "Add New",
++                      label: "Add New", disabled: view === "organization",
+                       icon: <AetherIcon name="plus" width={15} height={15} />,
+                       children: [["folder", "Folder", "folder"], ...cfg.menu.filter(([id])=>id !== "folder")].map(([id, label, icon]) => ({
+                         id: "new-" + id,
+@@ -436,7 +443,7 @@
+                       })),
+                     },
+                     { id: "details", label: "Details", icon: <AetherIcon name="document" width={15} height={15} />, disabled: !selected },
+-                    {id:"new-import",label:"Files upload",icon:<AetherIcon name="import"/>,separatorBefore:true},
++                    {id:"new-import",label:"Files upload",disabled:view === "organization",icon:<AetherIcon name="import"/>,separatorBefore:true},
+                     {id:"view",label:"View",icon:<AetherIcon name="layout"/>,children:[{id:"list",label:"List",icon:<AetherIcon name="items"/>,checked:!grid},{id:"grid",label:"Gallery",icon:<AetherIcon name="layout"/>,checked:grid}]},
+                     {id:"refresh",label:"Refresh",icon:<AetherIcon name="refresh"/>,separatorBefore:true},
+                   ]
+@@ -482,11 +489,17 @@
+             <IconButton label="Dismiss notification" onClick={() => setNotice("")}><AetherIcon name="close" /></IconButton>
+           </p>
+         )}
+-        <ApplicationListHeading>{view === "home" ? "Recently opened" : view === "workspace" ? workspace : titles[view]}</ApplicationListHeading>
+-        {(view === "personal" || view === "workspace" || folders.length > 0) && <Breadcrumbs items={[...(view === "workspace" && !activeWorkspace?.is_default ? [{id:"organization",label:directory?.organizations.find(o=>o.id===activeWorkspace?.organization)?.name ?? "Organization"}] : []),{id:"root",label:view === "workspace" ? workspace : "My files"},...folders.map(folder=>({id:folder.id,label:folder.name}))]} onNavigate={id=>{if(id === "organization"){const root=directory?.workspaces.find(w=>w.organization===activeWorkspace?.organization && w.is_default);if(root){setWorkspaceID(root.id);navigate("workspace");}}else visitFolder(id === "root" ? [] : folders.slice(0,folders.findIndex(f=>f.id===id)+1));}}/>}
++        <ApplicationListHeading>{view === "home" ? "Recently opened" : view === "organization" ? activeOrganization?.name ?? "Workspaces" : view === "workspace" ? workspace : titles[view]}</ApplicationListHeading>
++        {(view === "personal" || view === "workspace" || view === "organization" || folders.length > 0) && <Breadcrumbs items={[
++          ...(view === "workspace" || view === "organization" ? [{id:"organization",label:activeOrganization?.name ?? "Organization"}] : []),
++          ...(view === "organization" ? [{id:"workspaces",label:"Workspaces"}] : [{id:"root",label:view === "workspace" ? workspace : "My files"}, ...folders.map(folder=>({id:folder.id,label:folder.name}))]),
++        ]} onNavigate={id=>{
++          if(id === "organization") { setOrganizationID(activeOrganization?.id ?? null); navigate("organization"); }
++          else if(id !== "workspaces") visitFolder(id === "root" ? [] : folders.slice(0,folders.findIndex(f=>f.id===id)+1));
++        }}/>}
+         <ApplicationListControls filters={<div className="aui-file-type-filters" role="group" aria-label="Filter files by type">
+           <button type="button" aria-pressed={typeFilter === "all"} onClick={()=>setTypeFilter("all")}>All</button>
+-          {cfg.types.map(type=><button key={type.id} type="button" aria-pressed={typeFilter===type.id} onClick={()=>setTypeFilter(type.id)}><FileIcon icon={type.icon} size={16}/>{type.label}</button>)}
++          {view !== "organization" && cfg.types.map(type=><button key={type.id} type="button" aria-pressed={typeFilter===type.id} onClick={()=>setTypeFilter(type.id)}><FileIcon icon={type.icon} size={16}/>{type.label}</button>)}
+         </div>} search={<input aria-label="Filter by name or person" placeholder="Filter by name or person" value={nameFilter} onChange={e=>setNameFilter(e.target.value)}/>} actions={
+           <div className="library-list-tools">
+             {(
+@@ -579,21 +592,21 @@
+                 <AetherIcon name="folder" width={48} height={48} />
+                 <h3>
+                   {query || nameFilter || typeFilter !== "all"
+-                    ? "No matching files"
++                    ? (view === "organization" ? "No matching workspaces" : "No matching files")
+                     : view === "home" || view === "recent"
+                       ? "Your recent work will appear here"
+-                      : "This folder is ready for your work"}
++                      : view === "organization" ? "No workspaces available" : "This folder is ready for your work"}
+                 </h3>
+                 <p>
+                   {query || nameFilter || typeFilter !== "all"
+                     ? "Try another search."
+-                    : cfg.emptyHint}
++                    : view === "organization" ? "Ask your organization manager for workspace access." : cfg.emptyHint}
+                   {(nameFilter || typeFilter !== "all") && <Button onClick={() => {setNameFilter(""); setTypeFilter("all");}}>Clear filters</Button>}
+                 </p>
+               </div>
+             ) : grid ? (
+               <div className="library-grid">
+-                {childWorkspaces.map(entry=><button key={entry.id} onClick={()=>{setWorkspaceID(entry.id);navigate("workspace");}}><FileIcon file={{name:entry.name,kind:"folder"}} size={28}/><strong>{entry.name}</strong><small>Workspace</small></button>)}
++                {childWorkspaces.map(entry=><button key={entry.id} onClick={()=>{setWorkspaceID(entry.id);navigate("workspace");}}><WorkspaceIcon name={entry.name}/><strong>{entry.name}</strong><small>Workspace</small></button>)}
+                 {shown.map((file) => (
+                   <button
+                     key={file.id}
+--- a/studio/src/use-library-listing.ts
++++ b/studio/src/use-library-listing.ts
+@@ -21,7 +21,7 @@
+     setLoading(true);
+     setError('');
+     try {
+-      const result = view === 'trash' || view === 'shared' ? {files: []} :
++      const result = view === 'organization' || view === 'trash' || view === 'shared' ? {files: []} :
+         await api<{files: T[]}>('/api/library/list', {
+           app, view: view === 'home' ? (query ? 'personal' : 'recent') : view, parent, query,
+         });
