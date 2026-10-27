@@ -49,3 +49,14 @@ are preserved in the development checkout and excluded from the frontend-only
 release. Studio's current worker, player downloads, other app releases, native
 binary, LAN/TLS configuration and installation marker are preserved. No remote
 push or original-demo write is part of this change.
+
+Installed locally as Map `alpha-0.1.13`, source `00dafe85`, on 2026-10-27.
+All 3,520 installed frontend files match the qualified build. HTTPS readiness,
+sign-in boundaries, Map ping and player distribution checks passed. The demo's
+head revision and content checksum are unchanged by the release. The source
+and release checksums are in `release-record.json`.
+
+Already-open tabs keep their previous JavaScript until reloaded. Preserve or
+download any unsaved work before reloading. Existing same-tab recovery records
+are compatible with the new release; vanished old tab-only drafts cannot be
+reconstructed from revision history if they never reached Studio.
