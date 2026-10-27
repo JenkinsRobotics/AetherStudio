@@ -31,14 +31,17 @@ def program(state, commit=False):
     users={u['username']:u for u in state['users']}; assert set(users)=={'jonjenkins31','devadmin'} and all(u['active'] for u in users.values())
     jon=quote(users['jonjenkins31']['id']); dev=quote(users['devadmin']['id'])
     expected=quote(json.dumps(state,separators=(',',':')))
+    block='$company_reconcile_'+fingerprint(state)[:32]+'$'
+    assert block not in expected
     guards=(Path(__file__).with_name('verification.sql')).read_text()
     provenance=quote(json.dumps({k:state[k] for k in ['organizations','members','workspaces','workspace_members']},separators=(',',':')))
     journal=quote(json.dumps([{'id':e['id'],'organization':e['organization']} for e in state['legacy_drive_events']],separators=(',',':')))
     return f"""BEGIN;
+SET LOCAL standard_conforming_strings=on;
 SET LOCAL lock_timeout='10s'; SET LOCAL statement_timeout='60s';
 SELECT pg_advisory_xact_lock(hashtextextended({t},1095062604));
 LOCK TABLE aether_access.organizations,aether_access.members,aether_access.workspaces,aether_access.workspace_members,aether_access.resources,aether_access.grants,aether_access.links,aether_access.link_visits,aether_access.legacy_drive_events IN SHARE ROW EXCLUSIVE MODE;
-DO $$ BEGIN IF {state_sql()} <> {expected}::jsonb THEN RAISE EXCEPTION 'Directory/content/access changed since capture'; END IF; END $$;
+DO {block} BEGIN IF {state_sql()} <> {expected}::jsonb THEN RAISE EXCEPTION 'Directory/content/access changed since capture'; END IF; END {block};
 {guards}
 CREATE TEMP TABLE before_roles AS SELECT u.id AS person,r.id AS resource,pg_temp.effective_role(u.id,r.id,false) AS normal,pg_temp.effective_role(u.id,r.id,true) AS recycled FROM aether_identity.users u CROSS JOIN aether_access.resources r WHERE u.tenant={t} AND r.tenant={t};
 CREATE TEMP TABLE before_resources AS SELECT * FROM aether_access.resources;
@@ -66,13 +69,13 @@ INSERT INTO aether_access.resource_events(tenant,resource,revision,actor,operati
 SELECT r.tenant,r.id,r.structure_revision,{jon},'{OP}',pg_temp.resource_state(to_jsonb(b)),pg_temp.resource_state(to_jsonb(r)) FROM aether_access.resources r JOIN before_resources b USING(tenant,id) WHERE b.organization='development-default';
 INSERT INTO aether_access.resource_receipts(tenant,actor,operation_id,request,receipt) VALUES({t},{jon},'{OP}',jsonb_build_object('action','operator_company_reconciliation','access','preserve_existing','source','development-default','target','default','source_fingerprint','{fingerprint(state)}'),jsonb_build_object('applied',true,'before_directory',{provenance}::jsonb,'original_journal_organizations',{journal}::jsonb,'workspace_ids_preserved',true,'document_bytes_unchanged',true));
 INSERT INTO aether_access.audit(tenant,actor,action,target) VALUES({t},{jon},'company_directory_reconciled','development-default->default');
-DO $$ BEGIN
+DO {block} BEGIN
  IF EXISTS(SELECT 1 FROM before_roles WHERE normal IS DISTINCT FROM pg_temp.effective_role(person,resource,false) OR recycled IS DISTINCT FROM pg_temp.effective_role(person,resource,true)) THEN RAISE EXCEPTION 'Effective file permissions changed'; END IF;
  IF (SELECT value FROM before_store) IS DISTINCT FROM ({state_sql()}->'store') THEN RAISE EXCEPTION 'Document revision bytes/identities changed'; END IF;
  IF EXISTS(SELECT 1 FROM before_resources b FULL JOIN aether_access.resources r USING(tenant,id) WHERE b.id IS NULL OR r.id IS NULL OR (to_jsonb(b)-'organization'-'structure_revision') IS DISTINCT FROM (to_jsonb(r)-'organization'-'structure_revision') OR r.organization<>'default' OR r.structure_revision<>b.structure_revision+CASE WHEN b.organization='development-default' THEN 1 ELSE 0 END) THEN RAISE EXCEPTION 'File identities, metadata or hierarchy changed'; END IF;
  IF EXISTS(SELECT 1 FROM before_events b FULL JOIN aether_access.legacy_drive_events e USING(tenant,id) WHERE b.id IS NULL OR e.id IS NULL OR (to_jsonb(b)-'organization') IS DISTINCT FROM (to_jsonb(e)-'organization')) THEN RAISE EXCEPTION 'Historical journal changed'; END IF;
  IF (SELECT count(*) FROM aether_access.organizations)<>1 OR EXISTS(SELECT 1 FROM aether_access.members WHERE user_id={dev} AND role<>'member') OR EXISTS(SELECT 1 FROM aether_access.workspace_members WHERE user_id={dev} AND workspace='shared') THEN RAISE EXCEPTION 'Company ownership boundary changed'; END IF;
-END $$;
+END {block};
 SELECT json_build_object('applied',{str(commit).lower()},'permissions_checked',(SELECT count(*) FROM before_roles),'resources',(SELECT count(*) FROM before_resources),'content_unchanged',true,'organization_count',(SELECT count(*) FROM aether_access.organizations),'workspace_count',(SELECT count(*) FROM aether_access.workspaces));
 {'COMMIT' if commit else 'ROLLBACK'};
 """

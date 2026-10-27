@@ -22,6 +22,14 @@ def run():
             _,copy_env=r.db.pg(clone)
             with dump.open('rb') as f: subprocess.run([str(binaries/'psql'),'-X','-v','ON_ERROR_STOP=1'],stdin=f,env=copy_env,check=True,capture_output=True)
             before=r.capture(clone)
+            # Names are data, including SQL quote/dollar-quote delimiters.
+            folder=next(row for row in before['resources'] if row['kind']=='folder')
+            r.db.sql(clone,"UPDATE aether_access.resources SET folder_name="+r.quote("O'Reilly $$ $company$ \\ folder")+" WHERE id="+r.quote(folder['id']))
+            quoted=r.capture(clone)
+            assert r.execute(clone,quoted,False)['applied'] is False
+            assert r.capture(clone)==quoted
+            r.db.sql(clone,"UPDATE aether_access.resources SET folder_name="+r.quote(folder['folder_name'])+" WHERE id="+r.quote(folder['id']))
+            assert r.capture(clone)==before
             native=Check(root,clone,before,live)
             native_before=native.matrix()
             (recovery/'reviewed-state.json').write_text(json.dumps(before,indent=2)+'\n')
@@ -37,7 +45,7 @@ def run():
             try: r.execute(clone,before,True)
             except RuntimeError: pass
             else: raise AssertionError('Stale state accepted')
-            report.update(operator_sha256=r.operator_fingerprint(),source_fingerprint=r.fingerprint(before),rehearsal=True,native_permission_checks=len(native_before),hidden_workspace_creation_denied=True,dry_run_unchanged=True,stale_state_rejected=True,live_database_modified=False)
+            report.update(quoted_folder_names_preserved=True,operator_sha256=r.operator_fingerprint(),source_fingerprint=r.fingerprint(before),rehearsal=True,native_permission_checks=len(native_before),hidden_workspace_creation_denied=True,dry_run_unchanged=True,stale_state_rejected=True,live_database_modified=False)
             (recovery/'rehearsal.json').write_text(json.dumps(report,indent=2)+'\n')
             print(json.dumps(report,indent=2))
         finally:
