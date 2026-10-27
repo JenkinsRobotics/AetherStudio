@@ -19,7 +19,9 @@ import shutil
 import ssl
 import struct
 import sys
+import tempfile
 import time
+import traceback
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -97,6 +99,20 @@ def ready(config, seconds=1200):
     raise RuntimeError('Host did not become ready within its retained-release startup window')
 
 
+def selected_http_checks(config, status):
+    # The preservation helper predates app releases. Its asset checks must use
+    # the selected indexes: obsolete unversioned asset URLs correctly return 404.
+    env = config['environment']
+    front = json.loads(Path(env['AETHER_NATIVE_FRONTENDS']).read_text())
+    for app in status['apps']:
+        if not app['current'].startswith('bundled-'):
+            front['apps'][app['app']] = str(Path(env['AETHER_NATIVE_APP_UPDATES']) / 'packages' / app['app'] / app['current'] / 'frontend')
+    with tempfile.TemporaryDirectory(prefix='aether-sidebar-http-check-') as directory:
+        manifest = Path(directory) / 'frontends.json'
+        manifest.write_bytes(encode(front))
+        return http_checks(dict(config, environment=dict(env, AETHER_NATIVE_FRONTENDS=str(manifest))))
+
+
 def stage():
     assert json.loads((EV / 'browser/result.json').read_text())['passed'] is True
     assert 'Hosted storage acceptance passed' in (EV / 'qualification.log').read_text()
@@ -157,7 +173,7 @@ def stage():
     print(json.dumps({'staged': gen.name, 'drive': new_registry['baseline']['drive'], 'installed': False}), flush=True)
 
 
-def install():
+def install(retry_restored=False):
     gen = Path(json.loads((EV / 'stage.json').read_text())['generation'])
     report = json.loads((gen / 'stage-report.json').read_text())
     raw, prior = MARKER.read_bytes(), AGENT.read_bytes()
@@ -189,7 +205,17 @@ def install():
     expected_keep = copy.deepcopy(keep)
     expected_keep['frontends']['app:drive'] = {'path': str(gen / 'drive'), 'files': report['drive']}
     assert helpers.keep(new) == expected_keep
-    ready(config, 15)
+    if retry_restored:
+        # Only resume this recorded verifier failure after its rollback restored
+        # all three original files. The previous host can still be warming up;
+        # stopping that process now avoids waiting through two full startups.
+        failure = (EV / 'host-install.log').read_text()
+        assert 'AssertionError: Asset auth boundary changed: /map/assets/app-DIvTl4qp.js (404)' in failure
+        assert raw == (gen / 'previous-installation.json').read_bytes()
+        assert prior == (gen / 'previous-server.plist').read_bytes()
+        assert old_registry == (gen / 'previous-registry.json').read_bytes()
+    else:
+        ready(config, 15)
     shape = audit.columns(config)
     pg_pid = Path(old['data']) / 'postgres/postmaster.pid'
     pg_identity = pg_pid.read_text().splitlines()[:3]
@@ -216,7 +242,7 @@ def install():
         assert helpers.keep(new) == expected_keep
         # Authenticated UI behavior is qualified in the disposable native host;
         # production checks never create an account/session or alter user data.
-        live = http_checks(new)
+        live = selected_http_checks(new, status)
         assert MARKER.read_bytes() == raw and AGENT.read_bytes() == new_plist
         atomic(MARKER, candidate)
         result = {'installed': True, 'origin': live['origin'], 'generation': gen.name,
@@ -228,6 +254,8 @@ def install():
         atomic(gen / 'deployment-report.json', encode(result))
         print(json.dumps(result, indent=2), flush=True)
     except BaseException:
+        traceback.print_exc()
+        sys.stderr.flush()
         if MARKER.read_bytes() not in (raw, candidate) or AGENT.read_bytes() not in (prior, new_plist) or registry_path.read_bytes() not in (old_registry, candidate_registry):
             raise RuntimeError('Concurrent installer: recovery must not overwrite its change')
         helpers.launch('bootout', helpers.JOB)
@@ -245,7 +273,8 @@ if __name__ == '__main__':
     os.chdir(ROOT)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--install', action='store_true')
+    parser.add_argument('--retry-restored', action='store_true')
     args = parser.parse_args()
     with (BASE / 'studio-release.lock').open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        install() if args.install else stage()
+        install(args.retry_restored) if args.install else stage()
