@@ -1,0 +1,537 @@
+--- before/drive/package-lock.json
++++ after/drive/package-lock.json
+@@ -8,9 +8,9 @@
+       "name": "aether-drive",
+       "version": "0.1.0-alpha.1",
+       "dependencies": {
+-        "@aether/assets": "file:vendor/aether-assets-0.2.0-alpha.28.tgz",
++        "@aether/assets": "file:vendor/aether-assets-0.2.0-alpha.32.tgz",
+         "@aether/session": "file:vendor/aether-session-0.2.0-alpha.190.tgz",
+-        "@aether/ui": "file:vendor/aether-ui-0.2.0-alpha.172.tgz",
++        "@aether/ui": "file:vendor/aether-ui-0.2.0-alpha.239.tgz",
+         "react": "^19.0.0",
+         "react-dom": "^19.0.0"
+       },
+@@ -24,9 +24,9 @@
+       }
+     },
+     "node_modules/@aether/assets": {
+-      "version": "0.2.0-alpha.28",
+-      "resolved": "file:vendor/aether-assets-0.2.0-alpha.28.tgz",
+-      "integrity": "sha512-IFrZmmltijZo/K6RXoW7Yilo7CzqxA1EuNHNkXsPdQPcok/pdxPWg0KDtnDk3EZ8FeFQZN2H9M86RXeiWf7m+A==",
++      "version": "0.2.0-alpha.32",
++      "resolved": "file:vendor/aether-assets-0.2.0-alpha.32.tgz",
++      "integrity": "sha512-KcXTMB5+rDxu5ECEPQv4VWgndqpMiDVikf/LeLAWs+Oa1Oup6ZiJhKrgFHtOnD4dQBdPPEQazG8as7og6wAWeA==",
+       "peer": true
+     },
+     "node_modules/@aether/session": {
+@@ -40,16 +40,17 @@
+       }
+     },
+     "node_modules/@aether/ui": {
+-      "version": "0.2.0-alpha.172",
+-      "resolved": "file:vendor/aether-ui-0.2.0-alpha.172.tgz",
+-      "integrity": "sha512-GH7lA/LnH4JeewyE9le4/Wb73x75QjVfV0ed8CTZ+Y1IgfeGOPbzB0LrakuEHAA92hPWd4hv/nJWWKqBLVy0gw==",
++      "version": "0.2.0-alpha.239",
++      "resolved": "file:vendor/aether-ui-0.2.0-alpha.239.tgz",
++      "integrity": "sha512-AoiI+h4trkPiEoGFPi9miZ+1rfaI2VMxTMeveRLqCMnAfXBZLXVnPULVLaZ7/GlwxylfSnAcgmq858VWc5JD3Q==",
+       "peer": true,
+       "dependencies": {
+-        "@aether/assets": "0.2.0-alpha.28",
++        "@aether/assets": "0.2.0-alpha.32",
+         "@types/three": "^0.180.0",
+         "three": "^0.180.0"
+       },
+       "peerDependencies": {
++        "@aether/assets": "0.2.0-alpha.32",
+         "react": ">=18",
+         "react-dom": ">=18"
+       }
+--- before/drive/package.json
++++ after/drive/package.json
+@@ -10,9 +10,9 @@
+     "test": "vitest run"
+   },
+   "dependencies": {
+-    "@aether/assets": "file:vendor/aether-assets-0.2.0-alpha.28.tgz",
++    "@aether/assets": "file:vendor/aether-assets-0.2.0-alpha.32.tgz",
+     "@aether/session": "file:vendor/aether-session-0.2.0-alpha.190.tgz",
+-    "@aether/ui": "file:vendor/aether-ui-0.2.0-alpha.172.tgz",
++    "@aether/ui": "file:vendor/aether-ui-0.2.0-alpha.239.tgz",
+     "react": "^19.0.0",
+     "react-dom": "^19.0.0"
+   },
+@@ -23,5 +23,9 @@
+     "typescript": "^5.9.2",
+     "vite": "^7.1.7",
+     "vitest": "^3.2.4"
++  },
++  "overrides": {
++    "@aether/ui": "$@aether/ui",
++    "@aether/assets": "$@aether/assets"
+   }
+ }
+--- before/drive/src/DriveHome.tsx
++++ after/drive/src/DriveHome.tsx
+@@ -17,7 +17,6 @@
+ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+ import {
+   ApplicationListHeading,
+-  AppIcon,
+   AetherIcon,
+   type AetherIconName,
+   FileIcon,
+@@ -26,7 +25,6 @@
+   Menu,
+   fileTypeFor,
+   ApplicationHomeFrame,
+-  ApplicationHomeHeader,
+   Button,
+   Breadcrumbs,
+   ApplicationSidebar,
+@@ -35,10 +33,7 @@
+   IconButton,
+   MenuButton,
+   SidebarLabel,
+-  SidebarRow,
+-  SidebarGroup,
+   WorkspaceIcon,
+-  TextField,
+ } from "@aether/ui";
+ import {
+   DriveDocument,
+@@ -607,22 +602,8 @@
+       setRowMenu(null); setWorkspaceMenu(null);
+       setBackgroundMenu({x:event.clientX,y:event.clientY});
+     }}>
+-    <ApplicationHomeFrame design="studio" className="studio library-root drive-root" layout="header">
+-      <ApplicationHomeHeader design="studio" identity onSettings={()=>setSettings(true)}
+-        app="drive"
+-        name="Aether Drive"
+-        apps={context?.apps.filter((a) => a.enabled) ?? []}
+-        className="library-top"
+-        search={
+-          <TextField
+-            aria-label="Search Drive"
+-            placeholder="Search files and folders"
+-            value={query}
+-            onChange={(e) => setQuery(e.target.value)}
+-          />
+-        }
+-      />
+-      <ApplicationSidebar brand={false} footer={<></>} userLabel={context?.user.name ?? "My files"} settings={{ onSelect: () => setSettings(true) }} id="drive-library" name="Aether Drive" icon={<AppIcon app="drive" size={32} />} homeUrl="/drive/" apps={context?.apps.filter((a) => a.enabled) ?? []} currentApp="drive" action={
++    <ApplicationHomeFrame design="studio" className="studio library-root drive-root" layout="sidebar">
++      <ApplicationSidebar variant="captioned" settings={{ onSelect: () => setSettings(true) }} id="drive-library" name="Aether Drive" app="drive" apps={context?.apps.filter((a) => a.enabled) ?? []} currentApp="drive" action={
+         <MenuButton
+           className="drive-create"
+           density="comfortable"
+@@ -638,30 +619,25 @@
+           <AetherIcon name="plus" />
+           <SidebarLabel>Create or upload</SidebarLabel>
+         </MenuButton>
+-      }>
+-        <nav aria-label="Drive locations">
+-          {views.map(([id, icon]) => <SidebarRow key={id} item={{id,label:titles[id],icon,current:view === id,onSelect:() => navigate(id)}} />)}
+-        </nav>
+-        <SidebarGroup title="Workspaces" storageKey="aether-drive-workspaces-expanded">
+-          {context?.organizations.map(org => <nav key={org.id} aria-label={`${org.name} workspaces`}>
+-            {context.organizations.length > 1 && <div className="library-section-title"><SidebarLabel>{org.name}</SidebarLabel></div>}
+-            {context.workspaces.filter(item => item.organization === org.id)
+-              .sort((a,b) => Number(!!b.is_default) - Number(!!a.is_default) || a.name.localeCompare(b.name))
+-              .map(item => <SidebarRow key={item.id} item={{
+-                id:item.id, label:item.name, current:view === 'workspace' && workspace === item.id,
+-                icon:(item as typeof item & {icon?:string}).icon
+-                  ? <AetherIcon name={(item as typeof item & {icon:string}).icon as AetherIconName}/>
+-                  : <WorkspaceIcon name={item.name}/>,
+-                onSelect:() => navigate('workspace',item.id),
+-                onContextMenu:event => {
+-                  event.preventDefault(); event.stopPropagation(); setRowMenu(null); setBackgroundMenu(null);
+-                  setWorkspaceMenu({x:event.clientX,y:event.clientY,workspace:item});
+-                },
+-              }} />)}
+-          </nav>)}
+-        </SidebarGroup>
+-        <div className="library-nav-spacer" />
+-      </ApplicationSidebar>
++      } sections={[
++        { id: "library", title: "Library", items: views.map(([id, icon]) => ({ id, label: titles[id], icon, current: view === id, onSelect: () => navigate(id) })) },
++        ...(context?.organizations ?? []).map(org => ({
++          id: org.id, title: (context?.organizations.length ?? 0) > 1 ? `Workspaces · ${org.name}` : "Workspaces",
++          items: (context?.workspaces ?? []).filter(item => item.organization === org.id)
++            .sort((a,b) => Number(!!b.is_default) - Number(!!a.is_default) || a.name.localeCompare(b.name))
++            .map(item => ({
++              id: item.id, label: item.name, current: view === "workspace" && workspace === item.id,
++              icon: (item as typeof item & {icon?:string}).icon
++                ? <AetherIcon name={(item as typeof item & {icon:string}).icon as AetherIconName}/>
++                : <WorkspaceIcon name={item.name}/>,
++              onSelect: () => navigate("workspace", item.id),
++              onContextMenu: (event: React.MouseEvent<HTMLElement>) => {
++                event.preventDefault(); event.stopPropagation(); setRowMenu(null); setBackgroundMenu(null);
++                setWorkspaceMenu({x:event.clientX,y:event.clientY,workspace:item});
++              },
++            })),
++        })),
++      ]} />
+       <main
+         className="library-main drive-main"
+         aria-label="Aether Drive files"
+--- before/studio/package-lock.json
++++ after/studio/package-lock.json
+@@ -8,9 +8,9 @@
+       "name": "aether-studio",
+       "version": "0.1.0-alpha.1",
+       "dependencies": {
+-        "@aether/assets": "file:vendor/aether-assets-0.2.0-alpha.28.tgz",
++        "@aether/assets": "file:vendor/aether-assets-0.2.0-alpha.32.tgz",
+         "@aether/session": "file:vendor/aether-session-0.2.0-alpha.183.tgz",
+-        "@aether/ui": "file:vendor/aether-ui-0.2.0-alpha.166.tgz",
++        "@aether/ui": "file:vendor/aether-ui-0.2.0-alpha.239.tgz",
+         "react": "^19.0.0",
+         "react-dom": "^19.0.0"
+       },
+@@ -24,9 +24,9 @@
+       }
+     },
+     "node_modules/@aether/assets": {
+-      "version": "0.2.0-alpha.28",
+-      "resolved": "file:vendor/aether-assets-0.2.0-alpha.28.tgz",
+-      "integrity": "sha512-IFrZmmltijZo/K6RXoW7Yilo7CzqxA1EuNHNkXsPdQPcok/pdxPWg0KDtnDk3EZ8FeFQZN2H9M86RXeiWf7m+A==",
++      "version": "0.2.0-alpha.32",
++      "resolved": "file:vendor/aether-assets-0.2.0-alpha.32.tgz",
++      "integrity": "sha512-KcXTMB5+rDxu5ECEPQv4VWgndqpMiDVikf/LeLAWs+Oa1Oup6ZiJhKrgFHtOnD4dQBdPPEQazG8as7og6wAWeA==",
+       "peer": true
+     },
+     "node_modules/@aether/session": {
+@@ -40,16 +40,17 @@
+       }
+     },
+     "node_modules/@aether/ui": {
+-      "version": "0.2.0-alpha.166",
+-      "resolved": "file:vendor/aether-ui-0.2.0-alpha.166.tgz",
+-      "integrity": "sha512-yinRBMGAK/SkS3GmK2fnNsC/zev7m/LTxox51XW2vNECU6CqXXCKFD+4BJTGmHKgi2/0NdOe+sVixma11iOeBA==",
++      "version": "0.2.0-alpha.239",
++      "resolved": "file:vendor/aether-ui-0.2.0-alpha.239.tgz",
++      "integrity": "sha512-AoiI+h4trkPiEoGFPi9miZ+1rfaI2VMxTMeveRLqCMnAfXBZLXVnPULVLaZ7/GlwxylfSnAcgmq858VWc5JD3Q==",
+       "peer": true,
+       "dependencies": {
+-        "@aether/assets": "0.2.0-alpha.28",
++        "@aether/assets": "0.2.0-alpha.32",
+         "@types/three": "^0.180.0",
+         "three": "^0.180.0"
+       },
+       "peerDependencies": {
++        "@aether/assets": "0.2.0-alpha.32",
+         "react": ">=18",
+         "react-dom": ">=18"
+       }
+--- before/studio/package.json
++++ after/studio/package.json
+@@ -11,9 +11,9 @@
+     "test": "vitest run"
+   },
+   "dependencies": {
+-    "@aether/assets": "file:vendor/aether-assets-0.2.0-alpha.28.tgz",
++    "@aether/assets": "file:vendor/aether-assets-0.2.0-alpha.32.tgz",
+     "@aether/session": "file:vendor/aether-session-0.2.0-alpha.183.tgz",
+-    "@aether/ui": "file:vendor/aether-ui-0.2.0-alpha.166.tgz",
++    "@aether/ui": "file:vendor/aether-ui-0.2.0-alpha.239.tgz",
+     "react": "^19.0.0",
+     "react-dom": "^19.0.0"
+   },
+@@ -24,5 +24,9 @@
+     "typescript": "^5.9.2",
+     "vite": "^7.1.7",
+     "vitest": "^3.2.4"
++  },
++  "overrides": {
++    "@aether/ui": "$@aether/ui",
++    "@aether/assets": "$@aether/assets"
+   }
+ }
+--- before/studio/src/LibraryHome.tsx
++++ after/studio/src/LibraryHome.tsx
+@@ -1,4 +1,3 @@
+-import { PluginWindow, PluginsIcon } from "./PluginWindow";
+ import "./library-embedded.css";
+ import { FileObjectPreview } from "./FileObjectPreview";
+ import { LibrarySettings } from "./LibrarySettings";
+@@ -17,7 +16,7 @@
+ import { CAD_DESIGN_KINDS as DESIGN_KINDS, DESIGN_UNIT_OPTIONS } from "@aether/session/library/design-kinds";
+ import { createNativeFile } from "@aether/session/library/create-native-file";
+ import { useEffect, useRef, useState } from "react";
+-import { ApplicationListHeading, ApplicationListControls, Breadcrumbs, WorkspaceIcon, FileIcon, fileTypeFor, ApplicationFileTable, ApplicationSidebar, SidebarNavigation, AppIcon, ApplicationHomeFrame, ApplicationHomeHeader, AetherIcon, Button, IconButton, Menu, TextField , type AetherIconName, type LaunchableApp } from "@aether/ui";
++import { ApplicationListHeading, ApplicationListControls, Breadcrumbs, WorkspaceIcon, FileIcon, fileTypeFor, ApplicationFileTable, ApplicationSidebar, ApplicationHomeFrame, AetherIcon, Button, IconButton, Menu, TextField , type AetherIconName, type LaunchableApp } from "@aether/ui";
+ import { api } from "@aether/session/library/api";
+ import { driveRequest, type DriveContext } from "@aether/session/library/drive-api";
+ import { useLibraryListing } from "./use-library-listing";
+@@ -96,8 +95,6 @@
+   useEffect(() => { document.title = cfg.brand; }, [cfg.brand]);
+   const [preferences, setPreferences] = useState(() => readLibraryPreferences(app));
+   const [settingsOpen, setSettingsOpen] = useState(false);
+-  const [pluginsOpen, setPluginsOpen] = useState(false);
+-  const [canManagePlugins, setCanManagePlugins] = useState(false);
+   const updatePreferences = (value: LibraryPreferences) => {
+     try { writeLibraryPreferences(app, value); setPreferences(value); setDesignUnits(value.lengthUnit); }
+     catch { setError("Your browser could not save these preferences."); }
+@@ -120,7 +117,6 @@
+       apps?: { id: string; name: string; description?: string; url: string; enabled?: boolean; coming_soon?: boolean }[];
+     }>("/api/status").then(
+       (status) => {
+-        setCanManagePlugins(status.user?.role === "admin");
+         // The host already decides what this person may open; show that.
+         setApps(
+           (status.apps ?? [])
+@@ -331,8 +327,7 @@
+       if (target.closest('input,textarea,[contenteditable="true"],[role="dialog"],[role="menu"]')) return;
+       event.preventDefault();event.stopPropagation();setMenu({x:event.clientX,y:event.clientY});
+     }}>
+-    <ApplicationHomeFrame design={embedded ? "standard" : "studio"} className={`studio library-root${embedded ? " library-embedded" : ""}`} layout="header">
+-      {pluginsOpen && <PluginWindow app={app} canManage={canManagePlugins} onClose={() => setPluginsOpen(false)}/>}
++    <ApplicationHomeFrame design={embedded ? "standard" : "studio"} className={`studio library-root${embedded ? " library-embedded" : ""}`} layout="sidebar">
+       {<LibrarySettings app={app} open={settingsOpen} name={cfg.brand} workspace={workspace} preferences={preferences} onChange={updatePreferences} onClose={() => setSettingsOpen(false)} />}
+       {choosingDesign && (
+         <NewDesignDialog
+@@ -357,10 +352,6 @@
+           }
+           await refreshCreated(created, "Created", unitsWarning);
+         }} />}
+-      <ApplicationHomeHeader design="studio" app={app} name={cfg.brand} apps={apps} className="library-top" onSettings={() => setSettingsOpen(true)} identity={!embedded} search={
+-        <TextField aria-label={"Search " + cfg.brand + " files"} placeholder="Search files and folders"
+-          value={query} onChange={(e) => setQuery(e.target.value)} />
+-      } />
+       <input
+         ref={input}
+         type="file"
+@@ -372,17 +363,16 @@
+           e.target.value = "";
+         }}
+       />
+-      {!embedded && <ApplicationSidebar id={`${app}-library`} name={cfg.brand} userLabel={directory?.user.name || directory?.user.username || "My files"} icon={<AppIcon app={app} size={32} />} homeUrl={`/${app}/`} brand={false} footer={<></>} settings={embedded ? undefined : true} apps={embedded ? undefined : apps} currentApp={app}
+-        footerTools={embedded ? null : <SidebarNavigation ariaLabel="Plugins" sections={[{id:"plugins",items:[{id:"plugins",label:"Plugins",icon:<PluginsIcon/>,onSelect:() => setPluginsOpen(true)}]}]} />}
++      {!embedded && <ApplicationSidebar variant="captioned" id={`${app}-library`} name={cfg.brand} app={app} settings={{ onSelect: () => setSettingsOpen(true) }} apps={apps} currentApp={app}
+         action={<CreateMenu disabled={busy} onChoose={startCreate} items={cfg.menu}/>}
+         sections={[
+-          { id: "library", items: (["home", "personal", "shared", "trash"] as View[]).map((id) => ({
++          { id: "library", title: "Library", items: (["home", "personal", "shared", "trash"] as View[]).map((id) => ({
+             id, label: titles[id], current: view === id, onSelect: () => navigate(id),
+             icon: (id === "home" ? "home" : id === "shared" ? "link" : id === "trash" ? "delete" : "folder") as AetherIconName,
+           })) },
+           ...(directory?.organizations ?? []).map(organization => ({
+-            id: organization.id, title: organization.name,
+-            items: (directory?.workspaces ?? []).filter(item => item.organization === organization.id).map(item => ({
++            id: organization.id, title: (directory?.organizations.length ?? 0) > 1 ? `Workspaces · ${organization.name}` : "Workspaces",
++            items: (directory?.workspaces ?? []).filter(item => item.organization === organization.id).sort((a, b) => Number(!!b.is_default) - Number(!!a.is_default) || a.name.localeCompare(b.name)).map(item => ({
+               id: item.id, label: item.name, current: view === "workspace" && workspaceID === item.id,
+               onSelect: () => { setWorkspaceID(item.id); navigate("workspace"); }, icon: <WorkspaceIcon name={item.name}/>,
+             })),
+--- before/studio/src/main.tsx
++++ after/studio/src/main.tsx
+@@ -14,14 +14,11 @@
+   AppIcon,
+   AetherIcon,
+   Button,
+-  CollapsibleSidebar,
+-  SidebarLabel,
+-  SidebarRow,
+-  SidebarToggle,
++  ApplicationSidebar,
++  SidebarNavigation,
+   SelectField,
+   StatusDot,
+   TextField,
+-  ThemeMenu,
+ } from "@aether/ui";
+ import "@aether/ui/tokens.css";
+ import "@aether/ui/widgets.css";
+@@ -241,7 +238,6 @@
+   const [error, setError] = useState("");
+   const [notice, setNotice] = useState("");
+   const [busy, setBusy] = useState(false);
+-  const [query, setQuery] = useState("");
+   const [editUser, setEditUser] = useState<User | null>(null);
+   const [network, setNetwork] = useState<Settings | null>(null);
+   const refresh = async () => {
+@@ -252,7 +248,7 @@
+   useEffect(() => {
+     const restore = () => {
+       setRoute(readStudioRoute());
+-      setQuery(""); setError(""); setNotice(""); setEditUser(null);
++      setError(""); setNotice(""); setEditUser(null);
+     };
+     window.addEventListener("popstate", restore);
+     return () => window.removeEventListener("popstate", restore);
+@@ -296,7 +292,6 @@
+     const next = { area, page: id };
+     history.pushState(null, "", studioRouteURL(next));
+     setRoute(next);
+-    setQuery("");
+     setError("");
+     setNotice("");
+     setEditUser(null);
+@@ -410,7 +405,6 @@
+     ...(!user.must_change
+       ? [
+           { id: "home", label: "Home", icon: <AetherIcon name="home" /> },
+-          { id: "plugins", label: "Plugins", icon: <AetherIcon name="items" /> },
+           {
+             id: "apps",
+             label: "Applications",
+@@ -519,61 +513,16 @@
+   );
+   return (
+     <div className="studio aether-home-theme" data-workspace={isAdministration ? "admin" : "personal"}>
+-      <CollapsibleSidebar id="studio-nav" ariaLabel="Studio sidebar" className="studio-sidebar aui-application-sidebar" toggle="custom">
+-        <div className="workspace-identity">
+-          <span className="workspace-avatar">
+-            <AppIcon app="studio" size={34} />
+-          </span>
+-          <SidebarLabel>
+-            <strong>{status.name}</strong>
+-            <small>
+-              {isAdministration ? "Administration workspace" : "Personal workspace"}
+-            </small>
+-          </SidebarLabel>
+-        </div>
+-        <div className="aui-application-sidebar-user"><SidebarLabel>{user.full_name || user.username}</SidebarLabel><SidebarToggle /></div>
+-        <div className="sidebar-search">
+-          <TextField
+-            aria-label="Search navigation"
+-            placeholder="Search…"
+-            value={query}
+-            onChange={(e) => setQuery(e.target.value)}
+-          />
+-        </div>
+-        <div className="nav-heading">
+-          <SidebarLabel>{isAdministration ? "Administration" : "Workspace"}</SidebarLabel>
+-        </div>
+-        <nav aria-label="Studio navigation">
+-          {visibleNavigation
+-            .filter((item) => item.label.toLowerCase().includes(query.toLowerCase()))
+-            .map((item) => (
+-              <SidebarRow key={item.id} item={{id:item.id,label:item.label,icon:item.icon,badge:item.badge,current:visiblePage === item.id,onSelect:()=>navigate(item.id,isAdministration ? "admin" : "personal")}}/>
+-            ))}
+-        </nav>
+-        <div className="sidebar-bottom">
+-          <ThemeMenu />
+-          {isAdmin && <Button onClick={() => navigate(isAdministration ? "home" : "overview", isAdministration ? "personal" : "admin")} title={isAdministration ? "Back to my workspace" : "Open administration"}>
+-            <AetherIcon name={isAdministration ? "home" : "settings"} />
+-            <SidebarLabel>{isAdministration ? "Back to my workspace" : "Open administration"}</SidebarLabel>
+-          </Button>}
+-          <HostLabel />
+-          <button className="profile" title={user.full_name || user.username} onClick={() => navigate("account", "personal")}>
+-            {user.avatar ? <img className="avatar" src={user.avatar} alt="" style={{objectFit:"cover"}} /> : <span className="avatar">{(user.full_name || user.username)[0].toUpperCase()}</span>}
+-            <SidebarLabel>
+-              <strong>{user.full_name || user.username}</strong>
+-              <small>
+-                {user.role === "admin" ? "Administrator" : "Member"}
+-              </small>
+-            </SidebarLabel>
+-          </button>
+-          <Button
+-            onClick={() => run("/api/logout", {}, "Signed out.")}
+-            disabled={busy}
+-          >
+-            Sign out
+-          </Button>
+-        </div>
+-      </CollapsibleSidebar>
++      <ApplicationSidebar id="studio-nav" name="Aether Studio" app="studio" variant="captioned"
++        apps={status.apps.filter(app => app.enabled)} currentApp="studio"
++        settings={{ onSelect: () => navigate(isAdmin ? "themes" : "account", isAdmin ? "admin" : "personal") }}
++        sections={[{ id: isAdministration ? "administration" : "workspace", title: isAdministration ? "Administration" : "Workspace", items: visibleNavigation.map(item => ({
++          ...item, current: visiblePage === item.id, onSelect: () => navigate(item.id, isAdministration ? "admin" : "personal"),
++        })) }]}
++        footerTools={<SidebarNavigation ariaLabel="Workspace controls" sections={[{id:"controls",items:[
++          ...(isAdmin ? [{id:"administration", label:isAdministration ? "My workspace" : "Administration", icon:isAdministration ? "home" : "settings", onSelect:()=>navigate(isAdministration ? "home" : "overview", isAdministration ? "personal" : "admin")}] : []),
++          {id:"sign-out",label:"Sign out",icon:"arrow-right",disabled:busy,onSelect:()=>{void run("/api/logout", {}, "Signed out.");}},
++        ]}]} />} />
+       <div className="studio-body">
+         <main className="studio-content">
+           {banners}
+@@ -1277,86 +1226,6 @@
+     </div>
+   );
+ }
+-type Connection = { kind: "ok" | "warn" | "error" | "busy"; label: string };
+-
+-/** How often the sidebar re-checks the server. Cheap against a local host. */
+-const CONNECTION_POLL_MS = 15000;
+-
+-/**
+- * What the dot means. Only states the host actually reports: reachable and
+- * ready, reachable but incompletely set up or unable to write its storage, or
+- * not reachable at all. Nothing here invents a health signal the server does
+- * not send.
+- */
+-function readConnection(status: Status): Connection {
+-  if (!status.ready) return { kind: "warn", label: "Connected — setup is not finished" };
+-  if (status.installation && status.installation.storage_ready === false)
+-    return { kind: "warn", label: "Connected — the server cannot write its storage" };
+-  return { kind: "ok", label: "Connected to the server" };
+-}
+-
+-/**
+- * Live server health for the Studio sidebar.
+- */
+-function useConnection(): { connection: Connection; status: Status | null } {
+-  const [status, setStatus] = useState<Status | null>(null);
+-  const [connection, setConnection] = useState<Connection>({
+-    kind: "busy",
+-    label: "Connecting to the server…",
+-  });
+-
+-  useEffect(() => {
+-    let live = true;
+-    const check = () =>
+-      api<Status>("/api/status")
+-        .then((next) => {
+-          if (!live) return;
+-          setStatus(next);
+-          setConnection(readConnection(next));
+-        })
+-        .catch(() => {
+-          if (!live) return;
+-          setConnection({ kind: "error", label: "Cannot reach the server" });
+-        });
+-
+-    void check();
+-    const timer = setInterval(check, CONNECTION_POLL_MS);
+-    // Recover promptly after a sleep or a dropped network rather than waiting
+-    // out the interval.
+-    const wake = () => void check();
+-    addEventListener("online", wake);
+-    addEventListener("offline", wake);
+-    document.addEventListener("visibilitychange", wake);
+-
+-    const sync = (event: Event) => {
+-      const user = (event as CustomEvent<User | null>).detail;
+-      setStatus((current) => (current ? { ...current, user } : current));
+-    };
+-    document.addEventListener("aether-account", sync);
+-    return () => {
+-      live = false;
+-      clearInterval(timer);
+-      removeEventListener("online", wake);
+-      removeEventListener("offline", wake);
+-      document.removeEventListener("visibilitychange", wake);
+-      document.removeEventListener("aether-account", sync);
+-    };
+-  }, []);
+-
+-  return { connection, status };
+-}
+-
+-/** The sidebar's server indicator. It used to be a hardcoded green dot that
+- *  said "connected" whether or not it was. */
+-function HostLabel() {
+-  const { connection } = useConnection();
+-  return (
+-    <div className="host-label" role="status" aria-live="polite" title={connection.label}>
+-      <StatusDot kind={connection.kind} /> {connection.label}
+-    </div>
+-  );
+-}
+-
+ const agentEmbed = new URLSearchParams(location.search).has("agent");
+ document.body.classList.toggle("studio-agent-embed", agentEmbed);
+ createRoot(document.getElementById("root")!).render(<Studio />);
