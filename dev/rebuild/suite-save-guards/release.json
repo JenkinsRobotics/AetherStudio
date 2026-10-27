@@ -1,0 +1,78 @@
+{
+  "status": "qualified, staged; activation pending",
+  "releases": [
+    {
+      "app": "ui",
+      "release": "alpha-0.1.19",
+      "sha256": "8a086243aa952c0ff232014268bc2acafd58ca7c3a718228e6f2a4de949d02f1",
+      "source_commit": "482b5669f0e7f3badd397280ca160fac68860e3b",
+      "files": 3545,
+      "activated": false
+    },
+    {
+      "app": "cad",
+      "release": "alpha-0.1.35",
+      "sha256": "60f9f3d4aaf836b8986b5e0abb506a6f6db2a297f8fc628d7a044f4f2abb484c",
+      "source_commit": "a9c2cdba31327eea11cc85e50651dac5331c202c",
+      "files": 3529,
+      "activated": false
+    },
+    {
+      "app": "io",
+      "release": "alpha-0.1.8",
+      "sha256": "cd5500a236d79a83e3f9c1905c2902ffb0d2877674e00a8818cc32355226aa44",
+      "source_commit": "4611785b960e6d3abcb4e632a4f6e123b7dcc460",
+      "files": 3480,
+      "activated": false
+    },
+    {
+      "app": "sketch",
+      "release": "alpha-0.1.6",
+      "sha256": "07c6aadd72c6e80147bfd2521d9377926766de162a5d114339939fa8e74fed42",
+      "source_commit": "bf54f9eb8140b687be0580b5c324e9bfc75e0253",
+      "files": 3478,
+      "activated": false
+    },
+    {
+      "app": "animation",
+      "release": "alpha-0.1.6",
+      "sha256": "7f9bd6fd3348a5ec622a22fd34db48c2e137dd81bbd6f4b0076dfa5b852df901",
+      "source_commit": "0d3676f9c544fae57c7a082e2bc917eb8ece2966",
+      "files": 3478,
+      "activated": false
+    }
+  ],
+  "browser": {
+    "passed": true,
+    "checks": [
+      "io: save/reopen",
+      "io: resume",
+      "io: closed-tab",
+      "io: stale-tab",
+      "sketch: save/reopen",
+      "sketch: resume",
+      "sketch: closed-tab",
+      "sketch: stale-tab",
+      "cad: save/reopen",
+      "cad: resume",
+      "cad: closed-tab",
+      "cad: stale-tab",
+      "animation: recovery download needs no server and restores through the engine",
+      "animation: resume preserves actual mate edits",
+      "animation: recovery preserves actual mate edits",
+      "animation: stale preserves actual mate edits",
+      "map: rectangle moved to Canvas 2 and new surface on Canvas 1 persist through save and reload",
+      "map: expired-session edit resumes after fresh authorized revision check",
+      "map: closed-tab draft recovered after sign-in without tab storage; saved edit survives reload",
+      "map: stale duplicate-tab save rejected; newer server bytes unchanged; local draft downloadable",
+      "map: conflicting draft saves as a separate file without changing original",
+      "map: lost save acknowledgement confirmed without duplicate revision"
+    ],
+    "liveDocumentsModified": false
+  },
+  "native_cad_tests": 319,
+  "shared_session_tests": 114,
+  "cad_engine_tests": 1189,
+  "drive_existing_operation_tests": 20,
+  "source_notes": "Scoped patch preserves changes to pre-existing untracked migration sources; new modules/tests are tracked."
+}
