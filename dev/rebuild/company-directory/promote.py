@@ -16,6 +16,9 @@ import plistlib
 import re
 import shutil
 import ssl
+import socket
+from contextlib import contextmanager
+from urllib.parse import urlsplit
 import struct
 import sys
 import tempfile
@@ -100,6 +103,33 @@ def ready(config, seconds=1200):
     raise RuntimeError('Host did not become ready within its retained-release startup window')
 
 
+@contextmanager
+def resolved_origin(origin):
+    # Cache one successful DNS resolution for this request batch, as a browser
+    # connection pool does. TLS still verifies the original hostname; there is
+    # no /etc/hosts change, insecure SSL context or replacement public URL.
+    address = urlsplit(origin)
+    resolve = socket.getaddrinfo
+    records = None
+    for attempt in range(30):
+        try:
+            records = resolve(address.hostname, address.port or 443, 0, socket.SOCK_STREAM)
+            break
+        except socket.gaierror:
+            time.sleep(2)
+    if records is None:
+        raise RuntimeError('Public hostname could not be resolved')
+    def cached(host, port, family=0, type=0, proto=0, flags=0):
+        if host == address.hostname and port == (address.port or 443):
+            return [record for record in records if not family or family == record[0]]
+        return resolve(host, port, family, type, proto, flags)
+    socket.getaddrinfo = cached
+    try:
+        yield
+    finally:
+        socket.getaddrinfo = resolve
+
+
 def selected_http_checks(config, status):
     # The preservation helper predates app releases. Its asset checks must use
     # the selected indexes: obsolete unversioned asset URLs correctly return 404.
@@ -111,7 +141,8 @@ def selected_http_checks(config, status):
     with tempfile.TemporaryDirectory(prefix='aether-sidebar-http-check-') as directory:
         manifest = Path(directory) / 'frontends.json'
         manifest.write_bytes(encode(front))
-        return http_checks(dict(config, environment=dict(env, AETHER_NATIVE_FRONTENDS=str(manifest))))
+        with resolved_origin(env['AETHER_NATIVE_PUBLIC_ORIGIN']):
+            return http_checks(dict(config, environment=dict(env, AETHER_NATIVE_FRONTENDS=str(manifest))))
 
 
 def stage():
@@ -185,7 +216,7 @@ def stage():
     print(json.dumps({'staged': gen.name, 'drive': new_registry['baseline']['drive'], 'installed': False}), flush=True)
 
 
-def install():
+def install(retry_restored=False):
     gen = Path(json.loads((EV / 'stage.json').read_text())['generation'])
     report = json.loads((gen / 'stage-report.json').read_text())
     raw, prior = MARKER.read_bytes(), AGENT.read_bytes()
@@ -219,7 +250,14 @@ def install():
     expected_keep = copy.deepcopy(keep)
     expected_keep['frontends']['app:drive'] = {'path': str(gen / 'drive'), 'files': report['drive']}
     assert helpers.keep(new) == expected_keep
-    ready(config, 15)
+    if retry_restored:
+        failure = (EV / 'host-install.log').read_text()
+        assert 'socket.gaierror' in failure and 'selected_http_checks' in failure
+        assert raw == (gen / 'previous-installation.json').read_bytes()
+        assert prior == (gen / 'previous-server.plist').read_bytes()
+        assert old_registry == (gen / 'previous-registry.json').read_bytes()
+    else:
+        ready(config, 15)
     shape = audit.columns(config)
     pg_pid = Path(old['data']) / 'postgres/postmaster.pid'
     pg_identity = pg_pid.read_text().splitlines()[:3]
@@ -277,7 +315,8 @@ if __name__ == '__main__':
     os.chdir(ROOT)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--install', action='store_true')
+    parser.add_argument('--retry-restored', action='store_true')
     args = parser.parse_args()
     with (BASE / 'studio-release.lock').open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        install() if args.install else stage()
+        install(args.retry_restored) if args.install else stage()
