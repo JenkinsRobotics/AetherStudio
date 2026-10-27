@@ -38,7 +38,7 @@ Private evidence: `.verification/suite-save-guards-2026-10-27/`. Browser qualifi
 
 ## Release
 
-Frontend-only immutable per-app updates; preserve current host, LAN/TLS config, database, other apps, workers and player downloads. Local source commits only; no remote push. See release.json for final checks and installed versions.
+Frontend-only immutable per-app updates; preserve current host, LAN/TLS config, database, other apps, workers and player downloads. Local source commits only; no remote push. Installed and verified: UI alpha-0.1.19, CAD alpha-0.1.35, IO alpha-0.1.8, Sketch and Animation alpha-0.1.6. Map alpha-0.1.14 stays installed. All frontend file hashes match the qualified builds. Document heads, host/LAN/TLS configuration, other apps, workers and downloads are unchanged. See release.json for checks and versions.
 
 ## Limits
 

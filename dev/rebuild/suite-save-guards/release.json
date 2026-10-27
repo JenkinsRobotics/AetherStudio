@@ -1,5 +1,5 @@
 {
-  "status": "qualified, staged; activation pending",
+  "status": "installed and verified",
   "releases": [
     {
       "app": "ui",
@@ -7,7 +7,7 @@
       "sha256": "8a086243aa952c0ff232014268bc2acafd58ca7c3a718228e6f2a4de949d02f1",
       "source_commit": "482b5669f0e7f3badd397280ca160fac68860e3b",
       "files": 3545,
-      "activated": false
+      "activated": true
     },
     {
       "app": "cad",
@@ -15,7 +15,7 @@
       "sha256": "60f9f3d4aaf836b8986b5e0abb506a6f6db2a297f8fc628d7a044f4f2abb484c",
       "source_commit": "a9c2cdba31327eea11cc85e50651dac5331c202c",
       "files": 3529,
-      "activated": false
+      "activated": true
     },
     {
       "app": "io",
@@ -23,7 +23,7 @@
       "sha256": "cd5500a236d79a83e3f9c1905c2902ffb0d2877674e00a8818cc32355226aa44",
       "source_commit": "4611785b960e6d3abcb4e632a4f6e123b7dcc460",
       "files": 3480,
-      "activated": false
+      "activated": true
     },
     {
       "app": "sketch",
@@ -31,7 +31,7 @@
       "sha256": "07c6aadd72c6e80147bfd2521d9377926766de162a5d114339939fa8e74fed42",
       "source_commit": "bf54f9eb8140b687be0580b5c324e9bfc75e0253",
       "files": 3478,
-      "activated": false
+      "activated": true
     },
     {
       "app": "animation",
@@ -39,7 +39,7 @@
       "sha256": "7f9bd6fd3348a5ec622a22fd34db48c2e137dd81bbd6f4b0076dfa5b852df901",
       "source_commit": "0d3676f9c544fae57c7a082e2bc917eb8ece2966",
       "files": 3478,
-      "activated": false
+      "activated": true
     }
   ],
   "browser": {
@@ -74,5 +74,34 @@
   "shared_session_tests": 114,
   "cad_engine_tests": 1189,
   "drive_existing_operation_tests": 20,
-  "source_notes": "Scoped patch preserves changes to pre-existing untracked migration sources; new modules/tests are tracked."
+  "source_notes": "Scoped patch preserves changes to pre-existing untracked migration sources; new modules/tests are tracked.",
+  "qualification_notes": {
+    "ui": "Initial heavily parallel run had 7 timeouts; all four affected files passed separately (39 tests).",
+    "cad": "Initial host tests required a snapshot fixture correction; final focused 36 pass. Final native 319 pass after completing the automation build before qualification.",
+    "browser": "12 CAD/IO/Sketch workflows passed in combined run; Animation fixture adjusted to permit valid mate removal and wait for recovery dialog before interacting; final Animation 4 and installed Map 6 pass."
+  },
+  "installed_versions": {
+    "animation": "alpha-0.1.6",
+    "cad": "alpha-0.1.35",
+    "drive": "bundled-e0f4f55494ac4aff",
+    "io": "alpha-0.1.8",
+    "map": "alpha-0.1.14",
+    "sketch": "alpha-0.1.6",
+    "ui": "alpha-0.1.19",
+    "vector": "alpha-0.1.6"
+  },
+  "preservation": {
+    "other_app_versions_unchanged": true,
+    "host_lan_tls_marker_unchanged": true,
+    "workers_downloads_unchanged": true,
+    "document_heads_unchanged": true
+  },
+  "frontend_files_verified": {
+    "ui": 3545,
+    "cad": 3529,
+    "io": 3480,
+    "sketch": 3478,
+    "animation": 3478
+  },
+  "studio_source_commit": "964639d"
 }
