@@ -1,0 +1,49 @@
+{
+  "date": "2026-10-28",
+  "release": {
+    "app": "cad",
+    "release": "alpha-0.1.36",
+    "sha256": "4f59a4ca446bdb10289fb145a1a748fb374c4752bb8bc563707ba96d67353110",
+    "source_commit": "90411c2ed6f9002fbf6abb6669592d376b99c538",
+    "files": 3529,
+    "activated": true
+  },
+  "activation": {
+    "app": "cad",
+    "current": "alpha-0.1.36",
+    "durable": true,
+    "previous": "alpha-0.1.35",
+    "restart_required": false
+  },
+  "qualification": {
+    "app_tests_passed": 2034,
+    "app_tests_existing_skipped": 1,
+    "engine_tests_passed": 1189,
+    "native_product_tests_passed": 319,
+    "assembly_browser_workflows_passed": 10,
+    "section_measure_browser_passed": true,
+    "section_pixel_cases_passed": 28,
+    "webgpu_benchmark_max_occurrences": 5000
+  },
+  "preservation": {
+    "frontend_files_verified": {
+      "cad": 3529
+    },
+    "other_app_versions_unchanged": true,
+    "host_lan_tls_marker_unchanged": true,
+    "workers_downloads_unchanged": true,
+    "document_heads_unchanged": true,
+    "versions": {
+      "animation": "alpha-0.1.6",
+      "cad": "alpha-0.1.36",
+      "drive": "bundled-e0f4f55494ac4aff",
+      "io": "alpha-0.1.8",
+      "map": "alpha-0.1.15",
+      "sketch": "alpha-0.1.6",
+      "ui": "alpha-0.1.19",
+      "vector": "alpha-0.1.6"
+    }
+  },
+  "evidence": ".verification/cad-assembly-performance-2026-10-28",
+  "scope": "Frontend only; session geometry reuse and retained occurrence meshes. No persistent cache or GPU instancing. Synthetic display measurements exclude startup, download and assembly solving."
+}
