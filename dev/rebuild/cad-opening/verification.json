@@ -1,0 +1,200 @@
+{
+  "release": {
+    "app": "cad",
+    "release": "alpha-0.1.58",
+    "sha256": "b427db25fa6df69406a468362a16203b0ed322b418cc354859f5e9349347db25",
+    "source_commit": "f4734d57981d3c8c1332498489bd0b4f161c66e9",
+    "files": 3577,
+    "activated": true
+  },
+  "activation": {
+    "app": "cad",
+    "current": "alpha-0.1.58",
+    "durable": true,
+    "previous": "alpha-0.1.57",
+    "restart_required": false
+  },
+  "timings": [
+    {
+      "example": "wrench",
+      "geometry": {
+        "bodies": "11",
+        "faces": "184",
+        "edges": "3,061",
+        "triangles": "5,886"
+      },
+      "before": {
+        "cold": {
+          "median_ms": 2881.9000005722046,
+          "samples_ms": [
+            2881.9000005722046,
+            3162.3999996185303,
+            2642.800000190735
+          ]
+        },
+        "repeat": {
+          "median_ms": 2521.0999994277954,
+          "samples_ms": [
+            2434.8999996185303,
+            3276.5,
+            2521.0999994277954
+          ]
+        }
+      },
+      "after": {
+        "cold": {
+          "median_ms": 1996.1999998092651,
+          "samples_ms": [
+            2009.1999998092651,
+            1959.7000007629395,
+            1996.1999998092651
+          ]
+        },
+        "repeat": {
+          "median_ms": 1283.9000005722046,
+          "samples_ms": [
+            1283.9000005722046,
+            1242.3000001907349,
+            1349.5
+          ]
+        }
+      }
+    },
+    {
+      "example": "artemis-sls",
+      "geometry": {
+        "bodies": "58",
+        "faces": "2,988",
+        "edges": "20,923",
+        "triangles": "53,755"
+      },
+      "before": {
+        "cold": {
+          "median_ms": 4242.5,
+          "samples_ms": [
+            3963.800000190735,
+            4962.599999427795,
+            4242.5
+          ]
+        },
+        "repeat": {
+          "median_ms": 4195.299999237061,
+          "samples_ms": [
+            3842,
+            4829.300000190735,
+            4195.299999237061
+          ]
+        }
+      },
+      "after": {
+        "cold": {
+          "median_ms": 2615.2000007629395,
+          "samples_ms": [
+            2534.699999809265,
+            2615.2000007629395,
+            2751
+          ]
+        },
+        "repeat": {
+          "median_ms": 1521.6000003814697,
+          "samples_ms": [
+            1506.5,
+            1542.3999996185303,
+            1521.6000003814697
+          ]
+        }
+      }
+    },
+    {
+      "example": "scifirobot",
+      "geometry": {
+        "bodies": "65",
+        "faces": "1,316",
+        "edges": "59,466",
+        "triangles": "145,518"
+      },
+      "before": {
+        "cold": {
+          "median_ms": 10586.900000572205,
+          "samples_ms": [
+            10586.900000572205,
+            11485.400000572205,
+            10473.199999809265
+          ]
+        },
+        "repeat": {
+          "median_ms": 10220.5,
+          "samples_ms": [
+            10220.5,
+            11933.5,
+            9803.89999961853
+          ]
+        }
+      },
+      "after": {
+        "cold": {
+          "median_ms": 9645.699999809265,
+          "samples_ms": [
+            9488.800000190735,
+            9645.699999809265,
+            9698.39999961853
+          ]
+        },
+        "repeat": {
+          "median_ms": 1555.0999994277954,
+          "samples_ms": [
+            1555.0999994277954,
+            1519.1999998092651,
+            1672.0999994277954
+          ]
+        }
+      }
+    }
+  ],
+  "live": {
+    "passed": true,
+    "releases": [
+      {
+        "app": "cad",
+        "release": "alpha-0.1.58",
+        "sha256": "b427db25fa6df69406a468362a16203b0ed322b418cc354859f5e9349347db25",
+        "source_commit": "f4734d57981d3c8c1332498489bd0b4f161c66e9",
+        "files": 3577,
+        "activated": false
+      }
+    ],
+    "frontend_files_verified": {
+      "cad": 3577
+    },
+    "concurrent_app_updates": {
+      "map": "alpha-0.1.24"
+    },
+    "other_app_versions_preserved": true,
+    "host_lan_tls_marker_unchanged": true,
+    "workers_downloads_unchanged": true,
+    "document_heads_unchanged": true,
+    "versions": {
+      "animation": "alpha-0.1.7",
+      "cad": "alpha-0.1.58",
+      "drive": "bundled-e0f4f55494ac4aff",
+      "io": "alpha-0.1.9",
+      "map": "alpha-0.1.24",
+      "sketch": "alpha-0.1.7",
+      "ui": "alpha-0.1.27",
+      "vector": "alpha-0.1.7"
+    }
+  },
+  "checks": {
+    "frontend": 2103,
+    "frontend_existing_skipped": 1,
+    "engine": 1190,
+    "native": 319,
+    "types": true,
+    "build": true,
+    "headless_and_regions": true,
+    "home_standalone_and_hosted": true,
+    "ui_agent_edit_save_reopen": true,
+    "modeling_browser_steps": 16,
+    "cache_fallback_browser": true
+  }
+}
