@@ -1,0 +1,89 @@
+{
+  "release": {
+    "app": "cad",
+    "release": "alpha-0.1.56",
+    "sha256": "d9dca0ce4aa6b5e5791986a5f913e4cb42542a81547beff954593f2de06e3400",
+    "source_commit": "9beabf408f6b7efca6a3d1e4f078a3ecc1711aac",
+    "files": 3577,
+    "activated": false
+  },
+  "activated": true,
+  "worker_retained": "alpha-0.1.51",
+  "source_changes": [
+    "3c62531",
+    "9beabf4"
+  ],
+  "archive_audit": {
+    "examples": 12,
+    "parts": 158,
+    "features": 677,
+    "imports": 0
+  },
+  "checks": {
+    "frontend": {
+      "passed": 2095,
+      "existing_skipped": 1
+    },
+    "engine": 1190,
+    "native_service": 319,
+    "focused": 25,
+    "types_and_build": true,
+    "headless_and_sketch_regions": true,
+    "browser": {
+      "native-history-edit-final": [
+        "assembly-native-history-and-source-navigation",
+        "human-sketch-dimension-agent-inspection",
+        "agent-dimension-human-history-save-reopen"
+      ],
+      "native-history-author-final": [
+        "live-author-orion-deck",
+        "live-author-orion-capsule",
+        "live-author-solar-frame"
+      ],
+      "native-history-home-final": [
+        "/cad/",
+        "/cad/index.html",
+        "draft-reload-and-editor-home",
+        "explicit-create-open-and-home",
+        "/cad/",
+        "examples-and-home"
+      ]
+    },
+    "standalone_home": true
+  },
+  "live_editor_volumes_mm3": [
+    2115.6553070775863,
+    2004.5371749203223,
+    2048.645135776433
+  ],
+  "live_authored_volumes_mm3": [
+    2115.6553070775863,
+    5108.095089851682,
+    130.38000000000005
+  ],
+  "browser_errors": [],
+  "final_fixture_binaries": {
+    "native-browser": "ed5de351e7b644568d2693f129e319cae3301d3c832fa498a5068b4f21fcd845",
+    "aether-agent": "fb8727fd099c84f92043ea048e0347d71c55d7a13e462d3e0393ac823e06cf33"
+  },
+  "preservation": {
+    "passed": true,
+    "frontend_files_verified": {
+      "cad": 3577
+    },
+    "other_app_versions_unchanged": true,
+    "host_lan_tls_marker_unchanged": true,
+    "workers_downloads_unchanged": true,
+    "document_heads_unchanged": true,
+    "versions": {
+      "animation": "alpha-0.1.7",
+      "cad": "alpha-0.1.56",
+      "drive": "bundled-e0f4f55494ac4aff",
+      "io": "alpha-0.1.9",
+      "map": "alpha-0.1.22",
+      "sketch": "alpha-0.1.7",
+      "ui": "alpha-0.1.27",
+      "vector": "alpha-0.1.7"
+    }
+  }
+}
