@@ -16,8 +16,9 @@
   "archive_audit": {
     "examples": 12,
     "parts": 158,
-    "features": 677,
-    "imports": 0
+    "features": 649,
+    "imports": 0,
+    "installed_archive_hashes_verified": true
   },
   "checks": {
     "frontend": {
