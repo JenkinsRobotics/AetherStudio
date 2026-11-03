@@ -176,6 +176,7 @@ def main():
     activate.add_argument('--release', required=True)
     activate.add_argument('--expected-current', required=True)
     activate.add_argument('--sha256', required=True)
+    activate.add_argument('--contract-change', action='store_true', help='Attest that this release intentionally changes the app wire contract (stored documents converted first); rollback across it is refused')
     rollback = sub.add_parser('rollback')
     rollback.add_argument('--app', required=True)
     rollback.add_argument('--release', required=True)
@@ -199,7 +200,10 @@ def main():
     elif args.command == 'rollback':
         result = control(root, {'action': 'rollback', 'app': args.app, 'release': args.release, 'expected_current': args.expected_current})
     else:
-        result = control(root, {'action': 'activate', 'app': args.app, 'release': args.release, 'expected_current': args.expected_current, 'sha256': args.sha256})
+        command = {'action': 'activate', 'app': args.app, 'release': args.release, 'expected_current': args.expected_current, 'sha256': args.sha256}
+        if args.contract_change:
+            command['contract_change'] = True
+        result = control(root, command)
     print(json.dumps(result, indent=2))
 
 

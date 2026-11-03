@@ -27,7 +27,12 @@ impl Products {
         }
         Ok(format!("{:x}", sha.finalize()))
     }
-    pub(crate) fn replacement(&self, app: &str, manifest_path: &Path) -> Result<Self> {
+    pub(crate) fn replacement(
+        &self,
+        app: &str,
+        manifest_path: &Path,
+        checked: bool,
+    ) -> Result<Self> {
         let manifest: Manifest = serde_json::from_slice(&read(manifest_path, 1024 * 1024)?)
             .map_err(|_| Error::Invalid)?;
         if manifest.app != app {
@@ -40,11 +45,14 @@ impl Products {
             freecad: self.0.freecad.clone(),
             manifests: vec![manifest_path.to_owned()],
         })?;
-        self.selecting(app, &candidate)
+        if checked {
+            self.compatible(app, &candidate)?;
+        }
+        Ok(self.selecting(app, &candidate))
     }
-    pub(crate) fn selecting(&self, app: &str, candidate: &Self) -> Result<Self> {
-        // Existing clients must still be able to call their existing commands.
-        // Descriptive text may change; wire schemas/encoding/write semantics may not.
+    /// Existing clients must still be able to call their existing commands.
+    /// Descriptive text may change; wire schemas/encoding/write semantics may not.
+    pub(crate) fn compatible(&self, app: &str, candidate: &Self) -> Result<()> {
         for old in self
             .0
             .commands
@@ -76,6 +84,10 @@ impl Products {
                 return Err(Error::Incompatible);
             }
         }
+        Ok(())
+    }
+    /// Swap `app`'s commands and services for the candidate's; callers check compatibility.
+    pub(crate) fn selecting(&self, app: &str, candidate: &Self) -> Self {
         let mut commands = self.0.commands.clone();
         commands.retain(|_, command| command.app != app);
         commands.extend(
@@ -96,7 +108,7 @@ impl Products {
                 .filter(|(path, _)| path.starts_with(&format!("/api/{app}/")))
                 .map(|(path, service)| (path.clone(), service.clone())),
         );
-        Ok(Self(Arc::new(Inner {
+        Self(Arc::new(Inner {
             node: self.0.node.clone(),
             python: self.0.python.clone(),
             freecad: self.0.freecad.clone(),
@@ -104,7 +116,7 @@ impl Products {
             services,
             slots: self.0.slots.clone(),
             pending: self.0.pending.clone(),
-        })))
+        }))
     }
 }
 
@@ -143,15 +155,15 @@ mod tests {
         .unwrap();
         let previous = old.get("cad.inspect").unwrap();
         let live = old
-            .replacement("map", &worker(root.path(), "map", 2))
+            .replacement("map", &worker(root.path(), "map", 2), true)
             .unwrap();
         let live = live
-            .replacement("cad", &worker(root.path(), "cad", 2))
+            .replacement("cad", &worker(root.path(), "cad", 2), true)
             .unwrap();
         assert!(Arc::ptr_eq(&old.0.slots, &live.0.slots));
         assert!(Arc::ptr_eq(&old.0.pending, &live.0.pending));
         // Restoring CAD from a baseline containing Map v1 must retain Map v2.
-        let restored = live.selecting("cad", &old).unwrap();
+        let restored = live.selecting("cad", &old);
         assert_eq!(
             restored.service("/api/map/ping", &json!({})).await.unwrap()["version"],
             2
@@ -197,7 +209,10 @@ mod tests {
             }
             std::fs::write(&source, serde_json::to_vec(&manifest).unwrap()).unwrap();
             assert!(
-                matches!(old.replacement("cad", &source), Err(Error::Incompatible)),
+                matches!(
+                    old.replacement("cad", &source, true),
+                    Err(Error::Incompatible)
+                ),
                 "{change}"
             );
         }

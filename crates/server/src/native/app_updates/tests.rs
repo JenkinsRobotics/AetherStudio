@@ -57,12 +57,12 @@ fn independent_activation_cas_retention_restart_and_rollback() {
     std::thread::scope(|scope| {
         let one = scope.spawn(|| {
             service
-                .activate("cad", "alpha-0.1.1", &versions["cad"], &cad)
+                .activate("cad", "alpha-0.1.1", &versions["cad"], &cad, false)
                 .unwrap()
         });
         let two = scope.spawn(|| {
             service
-                .activate("map", "alpha-0.1.1", &versions["map"], &map)
+                .activate("map", "alpha-0.1.1", &versions["map"], &map, false)
                 .unwrap()
         });
         one.join().unwrap();
@@ -83,17 +83,17 @@ fn independent_activation_cas_retention_restart_and_rollback() {
     );
     assert_eq!(
         service
-            .activate("cad", "alpha-0.1.1", &versions["cad"], &cad)
+            .activate("cad", "alpha-0.1.1", &versions["cad"], &cad, false)
             .unwrap()["already_applied"],
         true
     );
     let cad2 = stage(root.path(), "cad", 2);
     assert!(matches!(
-        service.activate("cad", "alpha-0.1.2", &versions["cad"], &cad2),
+        service.activate("cad", "alpha-0.1.2", &versions["cad"], &cad2, false),
         Err(Error::Conflict)
     ));
     service
-        .activate("cad", "alpha-0.1.2", "alpha-0.1.1", &cad2)
+        .activate("cad", "alpha-0.1.2", "alpha-0.1.1", &cad2, false)
         .unwrap();
     service
         .rollback("cad", "alpha-0.1.1", "alpha-0.1.2")
@@ -107,7 +107,7 @@ fn independent_activation_cas_retention_restart_and_rollback() {
         "alpha-0.1.1"
     );
     assert!(matches!(
-        restored.activate("cad", "alpha-0.1.2", "alpha-0.1.1", &cad2),
+        restored.activate("cad", "alpha-0.1.2", "alpha-0.1.1", &cad2, false),
         Err(Error::Incompatible)
     ));
     // Forward restore is explicit, not a reuse of an immutable release ID.
@@ -147,7 +147,7 @@ fn invalid_or_changed_package_never_changes_current_state() {
         fs::write(&path, &bytes).unwrap();
         assert!(
             service
-                .activate("cad", "alpha-0.1.1", &current, &hash(&bytes))
+                .activate("cad", "alpha-0.1.1", &current, &hash(&bytes), false)
                 .is_err(),
             "{key}"
         );
@@ -156,7 +156,7 @@ fn invalid_or_changed_package_never_changes_current_state() {
     }
     fs::write(&path, &good).unwrap();
     assert!(matches!(
-        service.activate("cad", "alpha-0.1.1", &current, &"0".repeat(64)),
+        service.activate("cad", "alpha-0.1.1", &current, &"0".repeat(64), false),
         Err(Error::Conflict)
     ));
     fs::write(
@@ -167,7 +167,7 @@ fn invalid_or_changed_package_never_changes_current_state() {
     .unwrap();
     assert!(
         service
-            .activate("cad", "alpha-0.1.1", &current, &digest)
+            .activate("cad", "alpha-0.1.1", &current, &digest, false)
             .is_err()
     );
     assert_eq!(service.snapshot().frontends.versions()["cad"], current);
@@ -222,13 +222,13 @@ fn symlinks_and_changed_host_baseline_are_rejected() {
     std::os::unix::fs::symlink(files.path().join("cad/index.html"), &path).unwrap();
     assert!(
         service
-            .activate("cad", "alpha-0.1.1", &current, &digest)
+            .activate("cad", "alpha-0.1.1", &current, &digest, false)
             .is_err()
     );
     fs::remove_file(&path).unwrap();
     fs::write(&path, original).unwrap();
     service
-        .activate("cad", "alpha-0.1.1", &current, &digest)
+        .activate("cad", "alpha-0.1.1", &current, &digest, false)
         .unwrap();
     drop(service);
     fs::write(files.path().join("map/index.html"), "different baseline").unwrap();
@@ -242,30 +242,31 @@ fn symlinks_and_changed_host_baseline_are_rejected() {
     ));
 }
 
-fn worker(root: &Path, version: u32) -> PathBuf {
+fn worker(root: &Path, version: u32, breaking: bool) -> PathBuf {
     fs::create_dir_all(root).unwrap();
     let script = format!(
         "for await (const c of process.stdin) {{}}; console.log(JSON.stringify({{result:{{version:{version}}}}}));"
     );
     fs::write(root.join("runner.mjs"), &script).unwrap();
-    let command = json!({"id":"cad.inspect","title":"Inspect","description":"Fixture","writes":false,"annotations":{"readOnlyHint":true,"openWorldHint":false},"inputSchema":{"type":"object","properties":{"app":{"type":"string","enum":["cad"]},"id":{"type":"string"}},"required":["app","id"],"additionalProperties":false}});
+    let mut command = json!({"id":"cad.inspect","title":"Inspect","description":"Fixture","writes":false,"annotations":{"readOnlyHint":true,"openWorldHint":false},"inputSchema":{"type":"object","properties":{"app":{"type":"string","enum":["cad"]},"id":{"type":"string"}},"required":["app","id"],"additionalProperties":false}});
+    if breaking {
+        command["inputSchema"]["properties"]["part_id"] = json!({"type":"string"});
+    }
     let path = root.join("native-worker.json");
     fs::write(&path,serde_json::to_vec(&json!({"schema":1,"app":"cad","entry":"runner.mjs","sha256":hash(script.as_bytes()),"commands":[command],"services":["/api/cad/ping"]})).unwrap()).unwrap();
     path
 }
-#[tokio::test]
-async fn frontend_only_release_inherits_exact_worker_after_rollback_and_restart() {
-    let files = tempfile::tempdir().unwrap();
-    let root = private_root();
-    let mut base = runtime(files.path());
-    let manifest = worker(&files.path().join("worker"), 0);
-    let config = files.path().join("products.json");
+fn products(files: &Path) -> Products {
+    let manifest = worker(&files.join("worker"), 0, false);
+    let config = files.join("products.json");
     fs::write(&config,serde_json::to_vec(&json!({"schema":1,"node":std::env::var("AETHER_TEST_NODE").unwrap_or("/usr/local/bin/node".into()),"manifests":[manifest]})).unwrap()).unwrap();
-    base.products = Some(Products::load(&config).unwrap());
-    let bundled = base.frontends.versions()["cad"].clone();
-    stage(root.path(), "cad", 1);
-    let directory = root.path().join("packages/cad/alpha-0.1.1");
-    worker(&directory.join("worker"), 1);
+    Products::load(&config).unwrap()
+}
+/// Stage cad alpha-0.1.{number} with its own worker reporting `version: number`.
+fn stage_worker(root: &Path, number: u64, breaking: bool) -> String {
+    stage(root, "cad", number);
+    let directory = root.join(format!("packages/cad/alpha-0.1.{number}"));
+    worker(&directory.join("worker"), number as u32, breaking);
     let path = directory.join("release.json");
     let mut release: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
     release["worker"] = json!(true);
@@ -276,13 +277,70 @@ async fn frontend_only_release_inherits_exact_worker_after_rollback_and_restart(
     }
     let data = serde_json::to_vec(&release).unwrap();
     fs::write(path, &data).unwrap();
+    hash(&data)
+}
+async fn version(updates: &Updates) -> Value {
+    updates
+        .snapshot()
+        .products
+        .unwrap()
+        .service("/api/cad/ping", &json!({}))
+        .await
+        .unwrap()["version"]
+        .clone()
+}
+#[tokio::test]
+async fn attested_contract_change_survives_restart_and_blocks_rollback_across_it() {
+    let files = tempfile::tempdir().unwrap();
+    let root = private_root();
+    let mut base = runtime(files.path());
+    base.products = Some(products(files.path()));
+    let bundled = base.frontends.versions()["cad"].clone();
+    let breaking = stage_worker(root.path(), 1, true);
+    let updates = Updates::open(root.path(), base.clone()).unwrap();
+    assert!(matches!(
+        updates.activate("cad", "alpha-0.1.1", &bundled, &breaking, false),
+        Err(Error::Incompatible)
+    ));
+    assert_eq!(version(&updates).await, 0);
+    updates
+        .activate("cad", "alpha-0.1.1", &bundled, &breaking, true)
+        .unwrap();
+    assert_eq!(version(&updates).await, 1);
+    // Later compatible releases compare against the active worker, not the baseline.
+    let next = stage(root.path(), "cad", 2);
+    updates
+        .activate("cad", "alpha-0.1.2", "alpha-0.1.1", &next, false)
+        .unwrap();
+    let registry = fs::read_to_string(root.path().join("active.json")).unwrap();
+    assert!(registry.contains("\"contract_change\": true"));
+    drop(updates);
+    let restored = Updates::open(root.path(), base).unwrap();
+    assert_eq!(version(&restored).await, 1);
+    assert!(matches!(
+        restored.rollback("cad", &bundled, "alpha-0.1.2"),
+        Err(Error::Incompatible)
+    ));
+    restored
+        .rollback("cad", "alpha-0.1.1", "alpha-0.1.2")
+        .unwrap();
+    assert_eq!(version(&restored).await, 1);
+}
+#[tokio::test]
+async fn frontend_only_release_inherits_exact_worker_after_rollback_and_restart() {
+    let files = tempfile::tempdir().unwrap();
+    let root = private_root();
+    let mut base = runtime(files.path());
+    base.products = Some(products(files.path()));
+    let bundled = base.frontends.versions()["cad"].clone();
+    let data = stage_worker(root.path(), 1, false);
     let updates = Updates::open(root.path(), base.clone()).unwrap();
     updates
-        .activate("cad", "alpha-0.1.1", &bundled, &hash(&data))
+        .activate("cad", "alpha-0.1.1", &bundled, &data, false)
         .unwrap();
     let second = stage(root.path(), "cad", 2);
     updates
-        .activate("cad", "alpha-0.1.2", "alpha-0.1.1", &second)
+        .activate("cad", "alpha-0.1.2", "alpha-0.1.1", &second, false)
         .unwrap();
     assert_eq!(
         updates
@@ -297,7 +355,7 @@ async fn frontend_only_release_inherits_exact_worker_after_rollback_and_restart(
     updates.rollback("cad", &bundled, "alpha-0.1.2").unwrap();
     let third = stage(root.path(), "cad", 3);
     updates
-        .activate("cad", "alpha-0.1.3", &bundled, &third)
+        .activate("cad", "alpha-0.1.3", &bundled, &third, false)
         .unwrap();
     assert_eq!(
         updates

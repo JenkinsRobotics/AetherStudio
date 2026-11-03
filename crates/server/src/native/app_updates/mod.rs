@@ -32,6 +32,9 @@ struct Installed {
     // Effective component releases, including inheritance after a rollback.
     worker: Option<String>,
     downloads: Option<String>,
+    // Operator-attested wire contract change; rollback cannot cross it.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    contract_change: bool,
 }
 #[derive(Default, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -122,7 +125,8 @@ impl Updates {
                     .frontends
                     .selecting(app, release)
                     .map_err(|_| Error::Invalid)?;
-                select_services(&mut runtime, &initial, root, &registry, app, release)?;
+                // Packages are hash-verified; contracts were checked when each was activated.
+                select_services(&mut runtime, &initial, root, &registry, app, release, false)?;
             }
             registry
         } else {
@@ -188,6 +192,7 @@ impl Updates {
         release: &str,
         expected: &str,
         expected_hash: &str,
+        contract_change: bool,
     ) -> Result<Value> {
         // Disk verification/loading can be slow; serialize only publishers, never readers.
         let _activation = self.0.activation.lock().map_err(|_| Error::Unavailable)?;
@@ -235,7 +240,7 @@ impl Updates {
             .frontends
             .replacing(app, release, build)
             .map_err(|_| Error::Invalid)?;
-        apply_services(&mut runtime, &p)?;
+        apply_services(&mut runtime, &p, !contract_change)?;
         registry.active.insert(app.to_owned(), release.to_owned());
         let previous = registry
             .installed
@@ -257,6 +262,7 @@ impl Updates {
             sha256: p.hash,
             worker,
             downloads,
+            contract_change,
         });
         if registry.installed.len() > 512 {
             return Err(Error::TooLarge);
@@ -295,6 +301,7 @@ impl Updates {
             &registry,
             app,
             release,
+            true,
         )?;
         registry.active.insert(app.to_owned(), release.to_owned());
         registry.sequence += 1;
@@ -319,7 +326,7 @@ impl Updates {
         control::start(self.clone())
     }
 }
-fn apply_services(runtime: &mut Runtime, p: &package::Package) -> Result<()> {
+fn apply_services(runtime: &mut Runtime, p: &package::Package, checked: bool) -> Result<()> {
     if p.manifest.worker {
         runtime.products = Some(
             runtime
@@ -329,6 +336,7 @@ fn apply_services(runtime: &mut Runtime, p: &package::Package) -> Result<()> {
                 .replacement(
                     &p.manifest.app,
                     &p.root.path().join("worker/native-worker.json"),
+                    checked,
                 )?,
         );
     }
@@ -347,6 +355,8 @@ fn select_services(
     registry: &Registry,
     app: &str,
     release: &str,
+    // Rollback keeps the current client contract; startup replay trusts activation.
+    checked: bool,
 ) -> Result<()> {
     let selected = registry
         .installed
@@ -369,15 +379,17 @@ fn select_services(
         if !package.manifest.worker {
             return Err(Error::Invalid);
         }
-        target = Some(
-            target
-                .as_ref()
-                .ok_or(Error::Unavailable)?
-                .replacement(app, &package.root.path().join("worker/native-worker.json"))?,
-        );
+        target = Some(target.as_ref().ok_or(Error::Unavailable)?.replacement(
+            app,
+            &package.root.path().join("worker/native-worker.json"),
+            false,
+        )?);
     }
     if let (Some(current), Some(target)) = (runtime.products.as_ref(), target.as_ref()) {
-        runtime.products = Some(current.selecting(app, target)?);
+        if checked {
+            current.compatible(app, target)?;
+        }
+        runtime.products = Some(current.selecting(app, target));
     }
     if app == "map" {
         runtime.downloads = baseline.downloads.clone();

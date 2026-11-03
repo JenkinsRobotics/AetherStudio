@@ -79,8 +79,12 @@ in-flight worker bundles alive and retains the same process admission limits.
 Later API calls use the active compatible worker: changed existing command
 schemas/encoding/write semantics or removed services are refused. The operator's
 compatibility attestation also covers saved formats and semantic behavior that
-cannot be inferred from a wire schema. Breaking changes need a coordinated host
-release; they are not safe hot updates.
+cannot be inferred from a wire schema. Breaking changes are not safe hot updates.
+For an intentional contract change (for example CAD's `.aethercad` format),
+convert stored documents first with the host stopped, restart, then activate
+with `--contract-change` on the operator control socket only (never the browser
+route). The registry records it; restarts trust activated packages after hash
+verification, and rollback to a release before the change is refused.
 
 ## Restore
 

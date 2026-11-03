@@ -14,6 +14,9 @@ enum Command {
         release: String,
         expected_current: String,
         sha256: String,
+        // Operator-only: this release intentionally changes the app's wire contract.
+        #[serde(default)]
+        contract_change: bool,
     },
 }
 #[cfg(unix)]
@@ -68,7 +71,14 @@ pub(super) fn start(service: Updates) -> Result<()> {
                             release,
                             expected_current,
                             sha256,
-                        } => service.activate(&app, &release, &expected_current, &sha256),
+                            contract_change,
+                        } => service.activate(
+                            &app,
+                            &release,
+                            &expected_current,
+                            &sha256,
+                            contract_change,
+                        ),
                     })
                     .await
                     .unwrap_or(Err(Error::Unavailable)),

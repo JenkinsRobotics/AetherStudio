@@ -53,6 +53,7 @@ pub(crate) async fn activate(
             &input.release,
             &input.expected_current,
             &input.sha256,
+            false,
         )
     })
     .await
