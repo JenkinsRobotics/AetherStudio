@@ -1,0 +1,202 @@
+--- a/crates/server/src/native/status.rs
++++ b/crates/server/src/native/status.rs
+@@ -139,8 +139,7 @@
+                 "animation",
+                 "ui",
+                 "map",
+-                "sketch",
+-                "vector"
++                "sketch"
+             ]
+         );
+         assert!(
+--- a/crates/server/src/native/presentation.rs
++++ b/crates/server/src/native/presentation.rs
+@@ -1,7 +1,7 @@
+ //! Validated server display metadata and operator seed. No credentials or paths.
+ use serde::{Deserialize, Serialize};
+ use std::{collections::BTreeMap, io::Read, path::Path};
+-const APPS: [&str; 9] = [
++const APPS: [&str; 8] = [
+     "studio",
+     "drive",
+     "io",
+@@ -10,7 +10,6 @@
+     "ui",
+     "map",
+     "sketch",
+-    "vector",
+ ];
+ 
+ #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+--- a/crates/server/src/documents/automation.rs
++++ b/crates/server/src/documents/automation.rs
+@@ -13,7 +13,7 @@
+ use std::sync::Arc;
+ use zeroize::Zeroizing;
+ 
+-pub const APPS: &[&str] = &["cad", "map", "animation", "sketch", "io", "vector", "drive"];
++pub const APPS: &[&str] = &["cad", "map", "animation", "sketch", "io", "drive"];
+ #[derive(Clone)]
+ pub(super) struct Delegation {
+     pub token: Arc<Zeroizing<String>>,
+@@ -179,7 +179,7 @@
+         } else {
+             let connections = self.identity.agent_connections_in(&tx, session).await?;
+             let limits = self.agent_limits_for(&tx, &user.id).await?;
+-            json!({"limits":limits,"bridge":"aether-agent","saved_content_editing_available":self.products.as_ref().is_some_and(|p|p.commands().any(|c|c.descriptor.writes && apps.contains(&c.app))),"connections":connections,"apps":apps.iter().map(|app|json!({"id":app,"name":format!("Aether {}",match app.as_str(){"cad"=>"CAD","map"=>"Map","io"=>"IO","drive"=>"Drive","animation"=>"Animation","sketch"=>"Sketch",_=>"Vector"})})).collect::<Vec<_>>()})
++            json!({"limits":limits,"bridge":"aether-agent","saved_content_editing_available":self.products.as_ref().is_some_and(|p|p.commands().any(|c|c.descriptor.writes && apps.contains(&c.app))),"connections":connections,"apps":apps.iter().map(|app|json!({"id":app,"name":format!("Aether {}",match app.as_str(){"cad"=>"CAD","map"=>"Map","io"=>"IO","drive"=>"Drive","animation"=>"Animation",_=>"Sketch"})})).collect::<Vec<_>>()})
+         };
+         commit(tx).await?;
+         Ok(result)
+--- a/crates/server/src/native/frontends/serving.rs
++++ b/crates/server/src/native/frontends/serving.rs
+@@ -73,6 +73,11 @@
+     let Some(path) = decoded(request.uri().path()) else {
+         return Ok(routes::not_found().await);
+     };
++    // Aether Vector merged into Sketch (2026-11-12): its home bookmark opens
++    // Sketch's Vector workspace. Sketch still applies sign-in and app access.
++    if matches!(path.as_str(), "/vector" | "/vector/") {
++        return redirect("/sketch/?workspace=vector");
++    }
+     if host.app_updates.is_some()
+         && !path.contains("/_releases/")
+         && !path.ends_with(".html")
+--- a/crates/server/NATIVE_AUTOMATION.md
++++ b/crates/server/NATIVE_AUTOMATION.md
+@@ -32,7 +32,7 @@
+ - `document.rename`: current revision guard and recoverable canonical mutation.
+ - `document.version.create`: named checkpoint using the existing version service.
+ 
+-Supported app scopes are CAD, Map, Animation, Sketch, IO and Vector. Drive remains
++Supported app scopes are CAD, Map, Animation, Sketch and IO. Drive remains
+ the owner of its separate file-service UI; UI is a component gallery. Catalogs
+ reflect current grant/app permissions; they do not advertise missing product tools.
+ The qualified installed Map/CAD workers add their14/17 product commands and
+--- a/studio/src/ApplicationCard.tsx
++++ b/studio/src/ApplicationCard.tsx
+@@ -5,7 +5,6 @@
+ import uiHero from "@aether/assets/branding/new-aether-2026-09/aether-ui-hero.webp";
+ import mapHero from "@aether/assets/branding/new-aether-2026-09/aether-map-hero-v2.webp";
+ import sketchHero from "@aether/assets/branding/new-aether-2026-09/aether-sketch-hero.webp";
+-import vectorHero from "@aether/assets/branding/new-aether-2026-09/aether-vector-hero.webp";
+ import ioHero from "@aether/assets/branding/new-aether-2026-09/aether-io-hero.webp";
+ import driveHero from "@aether/assets/branding/new-aether-2026-09/aether-drive-hero.webp";
+ import "./ApplicationCard.css";
+@@ -18,7 +17,6 @@
+   ui: uiHero,
+   map: mapHero,
+   sketch: sketchHero,
+-  vector: vectorHero,
+ };
+ 
+ /** Shared launcher presentation for the public and signed-in Studio home. */
+--- a/studio/src/AgentConsent.tsx
++++ b/studio/src/AgentConsent.tsx
+@@ -3,7 +3,7 @@
+ import './AgentConnections.css';
+ 
+ type Consent = { request: { client_name: string; redirect_uri: string; resource: string }; apps: string[] };
+-const names: Record<string, string> = { cad: 'CAD', map: 'Map', animation: 'Animation', sketch: 'Sketch', io: 'IO', vector: 'Vector', drive: 'Drive' };
++const names: Record<string, string> = { cad: 'CAD', map: 'Map', animation: 'Animation', sketch: 'Sketch', io: 'IO', drive: 'Drive' };
+ async function call<T>(action: string, request: string, access?: object): Promise<T> {
+   const response = await fetch(`/api/automation/authorization/${action}`, {
+     method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+--- a/dev/rebuild/test_editor_transport_legacy.py
++++ b/dev/rebuild/test_editor_transport_legacy.py
+@@ -122,9 +122,9 @@
+     from core.host.server import APPLICATION_CATALOG, COMING_SOON_APPS, PACKAGES, REPO
+ 
+     ids = [app["id"] for app in APPLICATION_CATALOG]
+-    assert ids == ["drive", "io", "cad", "animation", "ui", "map", "sketch", "vector"]
++    assert ids == ["drive", "io", "cad", "animation", "ui", "map", "sketch"]
+     assert len(set(ids)) == len(ids)
+-    assert COMING_SOON_APPS == {"sketch", "vector"}
++    assert COMING_SOON_APPS == {"sketch"}
+     assert [app["id"] for app in APPLICATION_CATALOG if app["admin_only"]] == ["ui"]
+     for app in APPLICATION_CATALOG:
+         name, description, path = PACKAGES[app["id"]]
+--- a/core/host/tests/test_suite_applications.py
++++ b/core/host/tests/test_suite_applications.py
+@@ -22,7 +22,7 @@
+     studio.mkdir(parents=True)
+     (studio / "index.html").write_text("<title>Aether Studio</title></head>Library home")
+     packages = {}
+-    for app in ("cad", "animation", "ui", "map", "sketch", "vector", "future"):
++    for app in ("cad", "animation", "ui", "map", "sketch", "future"):
+         bundle = tmp_path / app / "dist"
+         (bundle / "assets").mkdir(parents=True)
+         (bundle / "index.html").write_text(
+@@ -40,7 +40,7 @@
+     instance.store.db.close()
+ 
+ 
+-@pytest.mark.parametrize("app", ["map", "sketch", "vector", "future"])
++@pytest.mark.parametrize("app", ["map", "sketch", "future"])
+ def test_registered_apps_support_access_teams_services_and_themes(suite, app):
+     host, _, token, member_id, member_token = suite
+ 
+@@ -97,7 +97,7 @@
+                 urljoin(origin, path), headers={"Cookie": cookie} if authenticated else {},
+             ))
+ 
+-        for app in ("map", "sketch", "vector"):
++        for app in ("map", "sketch"):
+             with get(f"/{app}/", authenticated=False) as response:
+                 assert "next=" in response.url
+             with get(f"/{app}/") as response:
+--- a/dev/rebuild/stage_native_runtime.py
++++ b/dev/rebuild/stage_native_runtime.py
+@@ -135,7 +135,7 @@
+         front[key] = str(root / "frontends" / key)
+     for app, source in front["apps"].items():
+         require(
+-            app in {"cad", "map", "io", "animation", "sketch", "vector", "drive", "ui"},
++            app in {"cad", "map", "io", "animation", "sketch", "drive", "ui"},
+             "Unknown frontend app.",
+         )
+         tree(front_path.parent / source, Path("frontends/apps") / app)
+--- a/dev/rebuild/frontends.example.json
++++ b/dev/rebuild/frontends.example.json
+@@ -11,7 +11,6 @@
+     "animation": "../../../Aether-Animation/web/dist",
+     "ui": "../../core/ui/dist",
+     "map": "../../../Aether-Map/dist",
+-    "sketch": "../../../Aether-Sketch/dist",
+-    "vector": "../../../Aether-Vector/dist"
++    "sketch": "../../../Aether-Sketch/dist"
+   }
+ }
+--- a/TASKS.md
++++ b/TASKS.md
+@@ -8,7 +8,8 @@
+ does not replace it.
+ 
+ **Priority (Jonathan, 2026-10-19):** Studio framework, PDM and Drive first, then
+-CAD and Map. Animation, Sketch and IO are *coming soon*; Vector is home-only.
++CAD and Map. Animation, Sketch and IO are *coming soon*. Vector is retired as an
++app (2026-11-12): it is Sketch's Vector workspace.
+ Claude's lane is continued development of Studio: server, PDM, Drive.
+ 
+ ## 1. Repository and migration — now
+@@ -228,7 +229,8 @@
+ - [ ] Animation: engine clip editing (timeline is read-only), Assets workspace
+   import, Hardware/Show workspaces ([archived snapshot](dev/docs/history/monorepo/WHERE_WE_ARE.md)).
+ - [ ] IO: bottom Signals panel sits under the floating command/tool trays.
+-- [ ] Sketch, Vector: no open items beyond layout upkeep; Vector has no editor.
++- [ ] Sketch: no open items beyond layout upkeep. Vector is its Vector workspace,
++  not a separate app (retired 2026-11-12; `/vector/` redirects to `/sketch/?workspace=vector`).
+ 
+ ## 9. R&D
+ 
+--- a/core/host/build-browser-launcher.py
++++ b/core/host/build-browser-launcher.py
+@@ -25,7 +25,6 @@
+     "ui": "Aether UI",
+     "map": "Aether Map",
+     "sketch": "Aether Sketch",
+-    "vector": "Aether Vector",
+     "io": "Aether IO",
+     "drive": "Aether Drive",
+ }

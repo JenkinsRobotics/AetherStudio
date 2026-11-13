@@ -1,0 +1,52 @@
+{
+  "date": "2026-11-13",
+  "decision": "Jonathan, 2026-11-12: Aether Vector merges into Aether Sketch as its Vector workspace",
+  "deployment": {
+    "installed": true,
+    "generation": "vector-retirement-20261113-083542",
+    "retired": "vector",
+    "removed_installed_releases": 7,
+    "apps": {
+      "animation": "alpha-0.1.10",
+      "cad": "alpha-0.1.130",
+      "drive": "bundled-6aadd7429c759be9",
+      "io": "alpha-0.1.24",
+      "map": "alpha-0.1.50",
+      "sketch": "alpha-0.1.22",
+      "ui": "alpha-0.1.45"
+    },
+    "binary_sha256": "45609142bf38b00c452725aa8b04d063e87629ba488b5977dde33c5852731990",
+    "previous_binary_sha256": "8adff26141495c626dc7f9de966cf23e05752bbd0b50e0d01064555cae2b6fba",
+    "products_unchanged": true,
+    "database_restarted": false,
+    "offline_seconds": 560
+  },
+  "live_checks_unauthenticated": {
+    "/vector": "302 /sketch/?workspace=vector",
+    "/vector/": "302 /sketch/?workspace=vector",
+    "/vector/index.html": 404,
+    "/vector/manifest.webmanifest": 404,
+    "/vector/?x=1": "400 (the host refuses a query string on a route that is not a frontend path)",
+    "app homes drive io cad animation ui map sketch": "302 to sign-in (installed)",
+    "/healthz": 200
+  },
+  "tests": {
+    "cargo test -p aether-server --lib native::status native::presentation native::frontends": "8 passed",
+    "pytest core/host/tests/test_suite_applications.py test_projects.py test_browser_launcher.py + legacy catalog test": "25 passed"
+  },
+  "first_attempt": {
+    "generation": "vector-retirement-20261113-082133",
+    "result": "not installed; previous host restored automatically",
+    "cause": "old host took 32 s to exit after bootout; the shared start() retries bootstrap for 30 s",
+    "offline": "08:21-08:34",
+    "fix": "release.py stop() waits for launchd to remove the job"
+  },
+  "left_in_place": [
+    "app-updates/packages/vector (immutable, unreferenced)",
+    "~/Applications/Aether Vector.app shortcut (now lands on Sketch Vector workspace)",
+    "core/assets/branding Vector artwork",
+    "../Aether-Vector repository",
+    "core/session name maps"
+  ],
+  "source_changes_not_in_git": "dev/rebuild/vector-retirement/source-changes.patch (files untracked in alpha-0.1, or tracked with other sessions' uncommitted changes)"
+}

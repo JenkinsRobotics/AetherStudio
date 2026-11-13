@@ -4,7 +4,7 @@ import { api } from "@aether/session/library/api";
 import "./ApplicationReleases.css";
 
 import { nextRelease, type AppRelease, type Catalog } from "./application-releases";
-const names: Record<string, string> = { cad: "Aether CAD", map: "Aether Map", animation: "Aether Animation", sketch: "Aether Sketch", io: "Aether IO", vector: "Aether Vector", ui: "Aether UI" };
+const names: Record<string, string> = { cad: "Aether CAD", map: "Aether Map", animation: "Aether Animation", sketch: "Aether Sketch", io: "Aether IO", ui: "Aether UI" };
 export function ApplicationReleases() {
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [error, setError] = useState("");

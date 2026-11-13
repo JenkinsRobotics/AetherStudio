@@ -1,3 +1,12 @@
+## Aether Vector is retired — Jonathan, 2026-11-12
+
+Aether Vector merged into Aether Sketch as its Vector workspace
+(`/sketch/?workspace=vector`); the name stays "Aether Sketch". Vector is no longer
+in `core/host/application-catalog.json`, the agent scopes, `projects.json` or the
+installed frontends, and `/vector/` redirects to Sketch. Do not re-add it as an
+app. Mentions of Vector as an app below are historical. `../Aether-Vector` and
+the archived Vector artwork in `core/assets/branding/` stay as they are.
+
 ## App source repositories — Jonathan, 2026-10-24
 
 CAD, Map, Animation, Sketch, IO, Vector and UI each own their source in sibling
