@@ -312,7 +312,7 @@ async fn schema21_upgrade_preserves_documents_and_is_repeatable() {
         hash.update(std::fs::read(file).unwrap());
     }
     let checksum = format!("{:x}", hash.finalize());
-    f.sql(&format!("DROP TABLE aether_access.map_device_commands; ALTER TABLE aether_access.map_devices DROP COLUMN status, DROP COLUMN status_at; ALTER TABLE aether_access.organizations DROP COLUMN storage_quota_bytes; DROP TABLE aether_access.agent_limits; DROP TABLE aether_access.live_editor_calls,aether_access.live_editors; UPDATE aether_access.schema_state SET version=21,checksum='{checksum}'")).await;
+    f.sql(&format!("ALTER TABLE aether_access.uploads DROP COLUMN branch; DROP TABLE aether_access.map_device_commands; ALTER TABLE aether_access.map_devices DROP COLUMN status, DROP COLUMN status_at; ALTER TABLE aether_access.organizations DROP COLUMN storage_quota_bytes; DROP TABLE aether_access.agent_limits; DROP TABLE aether_access.live_editor_calls,aether_access.live_editors; UPDATE aether_access.schema_state SET version=21,checksum='{checksum}'")).await;
     f.sql("ALTER TABLE aether_access.map_devices DROP COLUMN kind CASCADE")
         .await;
     assert!(f.docs.check_schema().await.is_err());

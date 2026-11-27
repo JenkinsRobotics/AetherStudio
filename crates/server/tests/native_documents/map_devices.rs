@@ -420,7 +420,7 @@ async fn additive_schema18_upgrade_preserves_content_and_requires_explicit_migra
         hash.update(std::fs::read(path).unwrap());
     }
     let checksum = format!("{:x}", hash.finalize());
-    f.sql("DROP TABLE aether_access.map_device_commands; ALTER TABLE aether_access.organizations DROP COLUMN storage_quota_bytes; DROP TABLE aether_access.agent_limits; DROP TABLE aether_access.live_editor_calls,aether_access.live_editors,aether_access.workspace_files, aether_access.team_labels, aether_access.map_media_refs, aether_access.map_media, aether_access.map_cast, aether_access.map_devices,aether_access.map_device_limits")
+    f.sql("ALTER TABLE aether_access.uploads DROP COLUMN branch; DROP TABLE aether_access.map_device_commands; ALTER TABLE aether_access.organizations DROP COLUMN storage_quota_bytes; DROP TABLE aether_access.agent_limits; DROP TABLE aether_access.live_editor_calls,aether_access.live_editors,aether_access.workspace_files, aether_access.team_labels, aether_access.map_media_refs, aether_access.map_media, aether_access.map_cast, aether_access.map_devices,aether_access.map_device_limits")
         .await;
     f.pool
         .get()
@@ -931,7 +931,7 @@ async fn schema22_upgrade_preserves_deployed_player_and_requires_explicit_migrat
     for p in sources {
         hash.update(std::fs::read(p).unwrap());
     }
-    f.sql("DROP TABLE aether_access.map_device_commands; ALTER TABLE aether_access.map_devices DROP COLUMN status, DROP COLUMN status_at; ALTER TABLE aether_access.organizations DROP COLUMN storage_quota_bytes; DROP TABLE aether_access.agent_limits; ALTER TABLE aether_access.map_devices DROP COLUMN kind CASCADE")
+    f.sql("ALTER TABLE aether_access.uploads DROP COLUMN branch; DROP TABLE aether_access.map_device_commands; ALTER TABLE aether_access.map_devices DROP COLUMN status, DROP COLUMN status_at; ALTER TABLE aether_access.organizations DROP COLUMN storage_quota_bytes; DROP TABLE aether_access.agent_limits; ALTER TABLE aether_access.map_devices DROP COLUMN kind CASCADE")
         .await;
     f.pool
         .get()

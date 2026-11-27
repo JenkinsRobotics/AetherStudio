@@ -7,6 +7,7 @@ const V2: &str = include_str!("002-directory.sql");
 const V3: &str = include_str!("003-folders.sql");
 const V4: &str = include_str!("004-resource-lifecycle.sql");
 const V5: &str = include_str!("005-library-recents.sql");
+const V28: &str = include_str!("028-upload-branch.sql");
 const V27: &str = include_str!("027-map-device-commands.sql");
 const V26: &str = include_str!("026-storage-quotas.sql");
 const V25: &str = include_str!("025-agent-limits.sql");
@@ -110,6 +111,9 @@ fn checksum(version: i32) -> String {
     if version >= 27 {
         hash.update(V27.as_bytes());
     }
+    if version >= 28 {
+        hash.update(V28.as_bytes());
+    }
     format!("{:x}", hash.finalize())
 }
 async fn version(tx: &Transaction<'_>) -> Result<i32> {
@@ -135,7 +139,7 @@ async fn version(tx: &Transaction<'_>) -> Result<i32> {
         return Err(Error::Incompatible);
     }
     let version: i32 = rows[0].get(0);
-    if !matches!(version, 1..=27) || rows[0].get::<_, String>(1) != checksum(version) {
+    if !matches!(version, 1..=28) || rows[0].get::<_, String>(1) != checksum(version) {
         return Err(Error::Incompatible);
     }
     Ok(version)
@@ -408,6 +412,15 @@ impl Documents {
             .await
             .map_err(db)?;
         }
+        if current <= 27 {
+            tx.batch_execute(V28).await.map_err(db)?;
+            tx.execute(
+                "UPDATE aether_access.schema_state SET version=28,checksum=$1",
+                &[&checksum(28)],
+            )
+            .await
+            .map_err(db)?;
+        }
         commit(tx).await
     }
     pub async fn check_schema(&self) -> Result<()> {
@@ -423,7 +436,7 @@ impl Documents {
         tx.batch_execute("SET LOCAL statement_timeout='5s'")
             .await
             .map_err(db)?;
-        if version(&tx).await? != 27 {
+        if version(&tx).await? != 28 {
             return Err(Error::Incompatible);
         }
         commit(tx).await

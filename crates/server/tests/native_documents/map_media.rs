@@ -407,7 +407,7 @@ async fn additive_schema19_upgrade_keeps_existing_documents() {
         hash.update(std::fs::read(path).unwrap());
     }
     let checksum = format!("{:x}", hash.finalize());
-    f.sql("DROP TABLE aether_access.map_device_commands; ALTER TABLE aether_access.map_devices DROP COLUMN status, DROP COLUMN status_at; ALTER TABLE aether_access.organizations DROP COLUMN storage_quota_bytes; DROP TABLE aether_access.agent_limits,aether_access.live_editor_calls,aether_access.live_editors,aether_access.workspace_files, aether_access.team_labels, aether_access.map_media_refs,aether_access.map_media")
+    f.sql("ALTER TABLE aether_access.uploads DROP COLUMN branch; DROP TABLE aether_access.map_device_commands; ALTER TABLE aether_access.map_devices DROP COLUMN status, DROP COLUMN status_at; ALTER TABLE aether_access.organizations DROP COLUMN storage_quota_bytes; DROP TABLE aether_access.agent_limits,aether_access.live_editor_calls,aether_access.live_editors,aether_access.workspace_files, aether_access.team_labels, aether_access.map_media_refs,aether_access.map_media")
         .await;
     f.pool
         .get()

@@ -121,10 +121,13 @@ pub struct Mutation {
     pub location: Option<Location>,
 }
 // Internal capabilities; a caller cannot mark unverified Drive bytes as uploaded.
+// The two Verified* authorities are constructed only by `uploads::upload_finish`
+// after hashing the bytes in this transaction.
 enum ContentAuthority<'a> {
     Ordinary,
     VerifiedUpload,
     Branch(&'a str),
+    VerifiedBranchUpload(&'a str),
 }
 impl Documents {
     /// Pool, identity and store must use the same PostgreSQL database. The content
@@ -274,30 +277,8 @@ impl Documents {
         input: &Mutation,
         requested_app: Option<&str>,
     ) -> Result<MutationReceipt> {
-        self.mutate_authorized_in(tx, user, input, requested_app, false)
+        self.mutate_target_authorized_in(tx, user, input, requested_app, ContentAuthority::Ordinary)
             .await
-    }
-    // Private capability used only after upload bytes were verified in this transaction.
-    async fn mutate_authorized_in(
-        &self,
-        tx: &Transaction<'_>,
-        user: &User,
-        input: &Mutation,
-        requested_app: Option<&str>,
-        verified_upload: bool,
-    ) -> Result<MutationReceipt> {
-        self.mutate_target_authorized_in(
-            tx,
-            user,
-            input,
-            requested_app,
-            if verified_upload {
-                ContentAuthority::VerifiedUpload
-            } else {
-                ContentAuthority::Ordinary
-            },
-        )
-        .await
     }
     async fn mutate_target_authorized_in(
         &self,
@@ -307,10 +288,11 @@ impl Documents {
         requested_app: Option<&str>,
         authority: ContentAuthority<'_>,
     ) -> Result<MutationReceipt> {
-        let branch = if let ContentAuthority::Branch(branch) = authority {
-            Some(branch)
-        } else {
-            None
+        let branch = match authority {
+            ContentAuthority::Branch(branch) | ContentAuthority::VerifiedBranchUpload(branch) => {
+                Some(branch)
+            }
+            ContentAuthority::Ordinary | ContentAuthority::VerifiedUpload => None,
         };
         if branch.is_some()
             && !matches!(
@@ -357,7 +339,12 @@ impl Documents {
         if requested_app.is_some_and(|app| app != expected_app) {
             return Err(Error::Denied);
         }
-        if expected_app == "drive" && !matches!(authority, ContentAuthority::VerifiedUpload) {
+        if expected_app == "drive"
+            && !matches!(
+                authority,
+                ContentAuthority::VerifiedUpload | ContentAuthority::VerifiedBranchUpload(_)
+            )
+        {
             download::validate_public_change(&input.change)?;
         }
         let request = DocumentMutation {

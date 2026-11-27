@@ -142,10 +142,6 @@ impl Documents {
         if resource.app != *app || resource.kind != "document" {
             return Err(Error::Denied);
         }
-        // Drive upload descriptors are not editable document contents.
-        if app == "drive" {
-            return Err(Error::Unsupported);
-        }
         let scope = AuthorizedScope::new(self.tenant(), &user.id)?;
         let document = self.store.metadata_in(&tx, &scope, id).await?;
         if document.app != *app || document.document_id != *id {

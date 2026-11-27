@@ -288,7 +288,7 @@ impl Fixture {
     // Test-only rollback of the additive schema17/16 shapes; all fixtures here have
     // Main-only checkpoints. Production downgrades are not supported.
     async fn access_before_branch_metadata(&self) {
-        self.sql("DROP TABLE aether_access.map_device_commands; DROP TABLE aether_access.agent_limits,aether_access.live_editor_calls,aether_access.live_editors,aether_access.workspace_files, aether_access.team_labels, aether_access.map_media_refs, aether_access.map_media, aether_access.map_cast, aether_access.map_devices, aether_access.map_device_limits, aether_access.automation_receipts; ALTER TABLE aether_access.organizations DROP COLUMN storage_quota_bytes")
+        self.sql("ALTER TABLE aether_access.uploads DROP COLUMN branch; DROP TABLE aether_access.map_device_commands; DROP TABLE aether_access.agent_limits,aether_access.live_editor_calls,aether_access.live_editors,aether_access.workspace_files, aether_access.team_labels, aether_access.map_media_refs, aether_access.map_media, aether_access.map_cast, aether_access.map_devices, aether_access.map_device_limits, aether_access.automation_receipts; ALTER TABLE aether_access.organizations DROP COLUMN storage_quota_bytes")
             .await;
         self.sql("ALTER TABLE aether_access.named_versions DROP CONSTRAINT named_versions_branch_identity; ALTER TABLE aether_access.named_versions DROP CONSTRAINT named_versions_branch_check; ALTER TABLE aether_access.named_versions DROP COLUMN branch_id; ALTER TABLE aether_access.named_versions ADD CONSTRAINT named_versions_branch_check CHECK(branch='Main')").await;
     }

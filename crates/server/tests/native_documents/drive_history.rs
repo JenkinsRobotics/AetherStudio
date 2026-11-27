@@ -275,3 +275,282 @@ async fn inline_drive_files_report_the_digest_of_their_raw_bytes() {
     );
     assert_eq!(compare["same_content"], false);
 }
+
+async fn drive_call(f: &Fixture, action: &str, input: Value) -> reqwest::Response {
+    f.client
+        .post(format!("{}/api/drive/{action}", f.url))
+        .header("origin", &f.url)
+        .header("cookie", format!("{COOKIE}={}", token("alice")))
+        .json(&input)
+        .send()
+        .await
+        .unwrap()
+}
+/// Begin an upload and send its single chunk; finishing is left to the test.
+async fn staged(f: &Fixture, mut begin: Value, bytes: &[u8]) -> String {
+    begin["size"] = json!(bytes.len());
+    let upload = drive(f, "upload_begin", begin).await["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    drive(
+        f,
+        "upload_chunk",
+        json!({"upload":upload,"offset":0,"data_base64":STANDARD.encode(bytes)}),
+    )
+    .await;
+    upload
+}
+async fn finish(f: &Fixture, upload: &str) -> reqwest::Response {
+    drive_call(f, "upload_finish", json!({"upload":upload})).await
+}
+async fn branch_head(f: &Fixture, app: &str, id: &str, branch: &str) -> u64 {
+    lib(f, "alice", "history", json!({"app":app,"id":id})).await["branches"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|b| b["id"] == branch)
+        .unwrap()["head_revision"]
+        .as_u64()
+        .unwrap()
+}
+async fn fork(f: &Fixture, app: &str, id: &str, op: &str, revision: u64, name: &str) -> String {
+    lib(
+        f,
+        "alice",
+        "branch_create",
+        json!({"app":app,"id":id,"operation_id":op,"from_revision":revision,"expected_revision":revision,"name":name}),
+    )
+    .await["branch_id"]
+        .as_str()
+        .unwrap()
+        .to_string()
+}
+async fn current(f: &Fixture, id: &str) -> Vec<u8> {
+    fetch(f, "alice", &format!("/api/drive/download?id={id}"))
+        .await
+        .bytes()
+        .await
+        .unwrap()
+        .to_vec()
+}
+async fn revision_count(f: &Fixture, app: &str, id: &str) -> usize {
+    lib(f, "alice", "history", json!({"app":app,"id":id})).await["revisions"]
+        .as_array()
+        .unwrap()
+        .len()
+}
+
+#[tokio::test]
+#[ignore = "disposable PostgreSQL runner"]
+async fn drive_file_branches_upload_merge_and_conflict() {
+    let f = Fixture::new().await;
+    let upload_id = staged(
+        &f,
+        json!({"operation_id":"base","name":"plan.pdf"}),
+        b"base",
+    )
+    .await;
+    let file: Value = finish(&f, &upload_id).await.json().await.unwrap();
+    let id = file["id"].as_str().unwrap();
+    let b = fork(
+        &f,
+        "drive",
+        id,
+        "fork-b",
+        1,
+        "Jonathan offline 2026-11-26 laptop",
+    )
+    .await;
+
+    let offline = staged(
+        &f,
+        json!({"operation_id":"offline","name":"plan.pdf","id":id,"expected_revision":1,"branch":b}),
+        b"offline",
+    )
+    .await;
+    let r = finish(&f, &offline).await;
+    assert_eq!(r.status(), 200, "{}", r.text().await.unwrap());
+    let head = branch_head(&f, "drive", id, &b).await;
+    assert_eq!(head, 2);
+    let read = lib(
+        &f,
+        "alice",
+        "read_revision",
+        json!({"app":"drive","id":id,"revision":head}),
+    )
+    .await;
+    assert_eq!(read["sha256"], sha(b"offline"));
+    assert_eq!(current(&f, id).await, b"base");
+
+    let merged = lib(
+        &f,
+        "alice",
+        "merge",
+        json!({"app":"drive","id":id,"operation_id":"merge-b","source":b,"target":"Main","expected_source_revision":head,"expected_revision":1}),
+    )
+    .await;
+    assert_eq!(merged["fast_forward"], true);
+    assert_eq!(current(&f, id).await, b"offline");
+    let main = merged["revision"].as_u64().unwrap();
+
+    let c = fork(&f, "drive", id, "fork-c", main, "Second laptop").await;
+    let c_edit = staged(
+        &f,
+        json!({"operation_id":"c-edit","name":"plan.pdf","id":id,"expected_revision":main,"branch":c}),
+        b"c-edit",
+    )
+    .await;
+    // Main moving while a branch upload is open does not stale the branch upload.
+    upload(&f, "main-edit", b"main-edit", Some((id, main as u32))).await;
+    let main = lib(&f, "alice", "history", json!({"app":"drive","id":id})).await["branches"][0]
+        ["head_revision"]
+        .as_u64()
+        .unwrap();
+    assert_eq!(finish(&f, &c_edit).await.status(), 200);
+    let c_head = branch_head(&f, "drive", id, &c).await;
+    let mut request = json!({"app":"drive","id":id,"operation_id":"merge-c","source":c,"target":"Main","expected_source_revision":c_head,"expected_revision":main});
+    let conflict = f.library("alice", "merge", request.clone()).await;
+    assert_eq!(conflict.status(), 409);
+    assert_eq!(
+        conflict.json::<Value>().await.unwrap()["code"],
+        "merge_conflict"
+    );
+    assert_eq!(current(&f, id).await, b"main-edit");
+    request["operation_id"] = json!("merge-c-source");
+    request["resolution"] = json!("source");
+    lib(&f, "alice", "merge", request).await;
+    assert_eq!(current(&f, id).await, b"c-edit");
+}
+
+#[tokio::test]
+#[ignore = "disposable PostgreSQL runner"]
+async fn stale_branch_upload_conflicts_without_a_revision() {
+    let f = Fixture::new().await;
+    let file = upload(&f, "base", b"base", None).await;
+    let id = file["id"].as_str().unwrap();
+    let b = fork(&f, "drive", id, "fork-b", 1, "Offline").await;
+    // A branch is only a target for a replacement.
+    assert_eq!(
+        drive_call(
+            &f,
+            "upload_begin",
+            json!({"operation_id":"orphan","name":"x.bin","size":1,"branch":b})
+        )
+        .await
+        .status(),
+        400
+    );
+    let begin = |op: &str| json!({"operation_id":op,"name":"photo.png","id":id,"expected_revision":1,"branch":b});
+    let first = staged(&f, begin("first"), b"first").await;
+    let second = staged(&f, begin("second"), b"second").await;
+    assert_eq!(finish(&f, &first).await.status(), 200);
+    assert_eq!(finish(&f, &second).await.status(), 409);
+    assert_eq!(revision_count(&f, "drive", id).await, 2);
+    assert_eq!(branch_head(&f, "drive", id, &b).await, 2);
+    // A begin against a stale branch head is refused up front.
+    assert_eq!(
+        drive_call(&f, "upload_begin", {
+            let mut v = begin("stale");
+            v["size"] = json!(5);
+            v
+        })
+        .await
+        .status(),
+        409
+    );
+
+    let mut late = begin("late");
+    late["expected_revision"] = json!(2);
+    let late = staged(&f, late, b"late").await;
+    lib(
+        &f,
+        "alice",
+        "branch_delete",
+        json!({"app":"drive","id":id,"operation_id":"delete-b","branch":b,"expected_revision":2,"expected_main_revision":1,"force":true}),
+    )
+    .await;
+    assert!(!finish(&f, &late).await.status().is_success());
+    assert_eq!(revision_count(&f, "drive", id).await, 2);
+    assert_eq!(current(&f, id).await, b"base");
+}
+
+#[tokio::test]
+#[ignore = "disposable PostgreSQL runner"]
+async fn native_document_replaced_on_a_branch_by_upload() {
+    let f = Fixture::new().await;
+    f.docs
+        .configure_app(&token("admin"), "cad", true, false)
+        .await
+        .unwrap();
+    let created = staged(
+        &f,
+        json!({"operation_id":"part","name":"part.aethercad"}),
+        br#"{"v":1}"#,
+    )
+    .await;
+    let entry: Value = finish(&f, &created).await.json().await.unwrap();
+    assert_eq!(entry["app"], "cad");
+    let id = entry["id"].as_str().unwrap();
+    let b = fork(&f, "cad", id, "fork", 1, "Rework").await;
+    let replaced = staged(
+        &f,
+        json!({"operation_id":"rework","name":"part.aethercad","id":id,"expected_revision":1,"branch":b}),
+        br#"{"v":2}"#,
+    )
+    .await;
+    let r = finish(&f, &replaced).await;
+    assert_eq!(r.status(), 200, "{}", r.text().await.unwrap());
+    let head = branch_head(&f, "cad", id, &b).await;
+    let read = f
+        .docs
+        .read(&token("alice"), id, Some(head as u32))
+        .await
+        .unwrap();
+    assert_eq!(read.document.app, "cad");
+    assert_eq!(STANDARD.decode(read.content_base64).unwrap(), br#"{"v":2}"#);
+    let main = f.docs.read(&token("alice"), id, None).await.unwrap();
+    assert_eq!(main.document.revision, 1);
+    assert_eq!(STANDARD.decode(main.content_base64).unwrap(), br#"{"v":1}"#);
+    // The same upload path replaces a native document on Main.
+    let on_main = staged(
+        &f,
+        json!({"operation_id":"main","name":"part.aethercad","id":id,"expected_revision":1}),
+        br#"{"v":3}"#,
+    )
+    .await;
+    assert_eq!(finish(&f, &on_main).await.status(), 200);
+    let main = f.docs.read(&token("alice"), id, None).await.unwrap();
+    assert_eq!(main.document.app, "cad");
+    assert_eq!(STANDARD.decode(main.content_base64).unwrap(), br#"{"v":3}"#);
+}
+
+#[tokio::test]
+#[ignore = "disposable PostgreSQL runner"]
+async fn branch_save_cannot_forge_a_drive_descriptor() {
+    let f = Fixture::new().await;
+    let file = upload(&f, "base", b"base", None).await;
+    let id = file["id"].as_str().unwrap();
+    let secret = staged(
+        &f,
+        json!({"operation_id":"secret","name":"secret.bin"}),
+        b"secret",
+    )
+    .await;
+    assert_eq!(finish(&f, &secret).await.status(), 200);
+    let b = fork(&f, "drive", id, "fork", 1, "Forge").await;
+    let forged = STANDARD.encode(format!(
+        r#"{{"aether_drive_blob":"{}","size":6}}"#,
+        sha(b"secret")
+    ));
+    let save = f
+        .library(
+            "alice",
+            "save",
+            json!({"app":"drive","id":id,"operation_id":"forge","branch":b,"expected_revision":1,"data_base64":forged}),
+        )
+        .await;
+    assert!(!save.status().is_success(), "{}", save.status());
+    assert_eq!(branch_head(&f, "drive", id, &b).await, 1);
+    assert_eq!(revision_count(&f, "drive", id).await, 1);
+}
