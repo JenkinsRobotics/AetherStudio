@@ -352,6 +352,7 @@ struct Pulled {
     first_reset: bool,
     items: Vec<Value>,
     removed: Vec<(String, String)>,
+    unavailable: Vec<String>,
     cursor: String,
     raw: String,
 }
@@ -391,6 +392,9 @@ async fn pull(f: &Fixture, token: &str, cursor: Option<&str>, limit: u32) -> Pul
         }
         out.raw.push_str(&body.to_string());
         out.items.extend(body["items"].as_array().unwrap().clone());
+        for u in body["unavailable"].as_array().unwrap() {
+            out.unavailable.push(u.as_str().unwrap().into());
+        }
         for r in body["removed"].as_array().unwrap() {
             out.removed.push((
                 r["id"].as_str().unwrap().into(),
@@ -560,9 +564,10 @@ async fn bad_cursors_are_rejected() {
         "c.1.2",
         "c.+1",
         "r.1",
-        "r.x.",
-        "r.1.bad id",
-        "r.99999999.",
+        "r.x",
+        "r.1.",
+        "r.1.mine",
+        "r.99999999",
         too_far.as_str(),
     ] {
         assert_eq!(
@@ -602,4 +607,76 @@ async fn two_devices_track_their_own_sets() {
     assert!(!fresh.raw.contains("bobs"));
     assert!(fresh.removed.is_empty());
     assert_eq!(fresh.ids(), set(&["fold", "inf", "mine", "wf"]));
+}
+
+#[tokio::test]
+#[ignore = "disposable PostgreSQL runner"]
+async fn resync_cursor_never_names_an_invisible_id() {
+    let (f, d) = seeded().await;
+    for n in 0..2100 {
+        f.docs
+            .mutate(&token("bob"), &create(&format!("bobpriv-{n}")))
+            .await
+            .unwrap();
+    }
+    let all = pull(&f, &d, None, 1).await;
+    assert!(
+        !all.raw.contains("bobpriv-"),
+        "a private id left the server"
+    );
+    assert_eq!(all.ids(), set(&["fold", "inf", "mine", "wf", "bobs"]));
+    // A cursor that carries an id is not a cursor.
+    let first = page(&f, &d, None, 1).await;
+    let at = first["cursor"]
+        .as_str()
+        .unwrap()
+        .strip_prefix("r.")
+        .unwrap();
+    for forged in [format!("r.{at}.bobpriv-5"), format!("r.{at}.")] {
+        assert_eq!(
+            changes_raw(&f, &d, Some(&forged), Some(1)).await.status(),
+            400
+        );
+    }
+    // A position of another resync (or none) is refused.
+    let other = changes_raw(&f, &d, Some("r.1"), Some(1)).await;
+    assert_eq!(other.status(), 400);
+}
+
+#[tokio::test]
+#[ignore = "disposable PostgreSQL runner"]
+async fn an_unreadable_item_is_listed_and_does_not_stop_the_feed() {
+    let (f, d) = seeded().await;
+    let begun = drive(
+        &f,
+        "upload_begin",
+        json!({"operation_id":"up","name":"up.bin","size":3}),
+    )
+    .await;
+    let upload = begun["id"].as_str().unwrap();
+    drive(
+        &f,
+        "upload_chunk",
+        json!({"upload":upload,"offset":0,"data_base64":STANDARD.encode(b"abc")}),
+    )
+    .await;
+    let done = drive(&f, "upload_finish", json!({"upload":upload})).await;
+    let bad = done["id"].as_str().unwrap().to_owned();
+    f.sql(&format!(
+        "UPDATE aether_access.resources SET app='map' WHERE id='{bad}'"
+    ))
+    .await;
+    let all = pull(&f, &d, None, 2).await;
+    assert_eq!(all.unavailable, [bad.clone()]);
+    assert_eq!(all.ids(), set(&["fold", "inf", "mine", "wf", "bobs"]));
+    assert!(all.cursor.starts_with("c."));
+    bob_saves(&f, "bobs", "s1", 1, "eyJuIjoyfQ==").await;
+    f.sql(&format!(
+        "UPDATE aether_access.resources SET structure_revision=structure_revision+1 WHERE id='{bad}'"
+    ))
+    .await;
+    let inc = pull(&f, &d, Some(&all.cursor), 50).await;
+    assert_eq!(inc.unavailable, [bad]);
+    assert_eq!(inc.item("bobs")["revision"], 2);
+    assert!(inc.cursor.starts_with("c."));
 }

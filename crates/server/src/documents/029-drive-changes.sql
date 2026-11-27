@@ -17,6 +17,11 @@ CREATE TABLE aether_access.drive_sync_items(
     tenant text NOT NULL, device text NOT NULL, resource text NOT NULL, seen bigint NOT NULL,
     PRIMARY KEY(tenant,device,resource)
 );
+-- Resync scan position, kept on the server so no cursor ever carries a resource id.
+CREATE TABLE aether_access.drive_sync_positions(
+    tenant text NOT NULL, device text NOT NULL, at bigint NOT NULL, after text NOT NULL,
+    PRIMARY KEY(tenant,device)
+);
 CREATE FUNCTION aether_access.drive_next_seq(t text) RETURNS bigint LANGUAGE plpgsql AS $$
 DECLARE n bigint;
 BEGIN

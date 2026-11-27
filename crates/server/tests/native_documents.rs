@@ -151,7 +151,7 @@ mod workspace_assets;
 #[path = "native_documents/workspace_preferences.rs"]
 mod workspace_preferences;
 // Test-only rewind of the schema 29 objects (triggers go with their functions).
-const DROP_DRIVE_CHANGES: &str = "DROP FUNCTION aether_access.drive_trg_document, aether_access.drive_trg_resource, aether_access.drive_trg_subtree, aether_access.drive_trg_user, aether_access.drive_trg_all_new, aether_access.drive_trg_all_old CASCADE; DROP FUNCTION aether_access.drive_log, aether_access.drive_reset, aether_access.drive_next_seq; DROP TABLE aether_access.drive_sync_items, aether_access.drive_access_resets, aether_access.drive_changes, aether_access.drive_change_cursors;";
+const DROP_DRIVE_CHANGES: &str = "DROP FUNCTION aether_access.drive_trg_document, aether_access.drive_trg_resource, aether_access.drive_trg_subtree, aether_access.drive_trg_user, aether_access.drive_trg_all_new, aether_access.drive_trg_all_old CASCADE; DROP FUNCTION aether_access.drive_log, aether_access.drive_reset, aether_access.drive_next_seq; DROP TABLE aether_access.drive_sync_positions, aether_access.drive_sync_items, aether_access.drive_access_resets, aether_access.drive_changes, aether_access.drive_change_cursors;";
 struct Fixture {
     pool: Pool,
     pg_config: Config,
