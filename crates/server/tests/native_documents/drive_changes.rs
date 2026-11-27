@@ -713,3 +713,142 @@ async fn an_unreadable_item_is_listed_and_does_not_stop_the_feed() {
     assert_eq!(inc.item("bobs")["revision"], 2);
     assert!(inc.cursor.starts_with("c."));
 }
+
+fn bearer(
+    f: &Fixture,
+    method: reqwest::Method,
+    path: &str,
+    token: &str,
+) -> reqwest::RequestBuilder {
+    f.client
+        .request(method, format!("{}{path}", f.url))
+        .header("authorization", format!("Bearer {token}"))
+}
+
+struct Live {
+    response: reqwest::Response,
+    buffer: String,
+}
+impl Live {
+    async fn open(f: &Fixture, token: &str) -> Self {
+        // The fixture client has a 15 s total timeout; a stream outlives it.
+        let client = reqwest::Client::builder().no_proxy().build().unwrap();
+        let response = client
+            .get(format!("{}/api/drive/changes/stream", f.url))
+            .header("authorization", format!("Bearer {token}"))
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(response.status(), 200);
+        assert!(
+            response.headers()["content-type"]
+                .to_str()
+                .unwrap()
+                .starts_with("text/event-stream")
+        );
+        assert_eq!(response.headers()["x-accel-buffering"], "no");
+        Self {
+            response,
+            buffer: String::new(),
+        }
+    }
+    /// The next frame (comments included), or None once the stream closed.
+    async fn frame(&mut self, within: Duration) -> Option<String> {
+        tokio::time::timeout(within, async {
+            loop {
+                if let Some(end) = self.buffer.find("\n\n") {
+                    return Some(self.buffer.drain(..end + 2).collect());
+                }
+                let bytes = self.response.chunk().await.unwrap()?;
+                self.buffer.push_str(std::str::from_utf8(&bytes).unwrap());
+            }
+        })
+        .await
+        .expect("a frame or a close in time")
+    }
+    async fn changed(&mut self, within: Duration) {
+        let frame = self.frame(within).await.expect("stream stays open");
+        assert_eq!(frame, "event: changed\ndata: {}\n\n");
+    }
+}
+
+#[tokio::test]
+#[ignore = "disposable PostgreSQL runner"]
+async fn drive_stream_pings_on_change_and_heartbeats() {
+    let (f, d) = seeded().await;
+    let mut live = Live::open(&f, &d).await;
+    // Connect pings at once; nothing else is pending.
+    live.changed(Duration::from_secs(5)).await;
+    // The real LISTEN path: the SQL NOTIFY payload must equal the Rust key.
+    bob_saves(&f, "bobs", "s1", 1, "eyJuIjoyfQ==").await;
+    live.changed(Duration::from_secs(5)).await;
+    // A burst coalesces: several commits, then at most the pings already queued.
+    for (n, rev) in [(2, 2), (3, 3), (4, 4)] {
+        bob_saves(&f, "bobs", &format!("s{n}"), rev, "eyJuIjoyfQ==").await;
+    }
+    live.changed(Duration::from_secs(5)).await;
+    // Idle: a heartbeat comment within one interval (after any pending coalesced ping).
+    loop {
+        let frame = live.frame(Duration::from_secs(30)).await.unwrap();
+        if frame == ": ok\n\n" {
+            break;
+        }
+        assert_eq!(frame, "event: changed\ndata: {}\n\n");
+    }
+}
+
+#[tokio::test]
+#[ignore = "disposable PostgreSQL runner"]
+async fn drive_stream_ends_when_the_device_is_revoked() {
+    let f = Fixture::new().await;
+    let d = device(&f, "Laptop").await;
+    let mut live = Live::open(&f, &d).await;
+    live.changed(Duration::from_secs(5)).await;
+    f.sql("UPDATE aether_identity.sync_devices SET revoked=true")
+        .await;
+    let frame = live.frame(Duration::from_secs(30)).await.unwrap();
+    assert_eq!(frame, "event: unavailable\ndata: {\"reconnect\":true}\n\n");
+    assert!(live.frame(Duration::from_secs(5)).await.is_none());
+}
+
+#[tokio::test]
+#[ignore = "disposable PostgreSQL runner"]
+async fn drive_stream_needs_a_device_token() {
+    let f = Fixture::new().await;
+    let url = format!("{}/api/drive/changes/stream", f.url);
+    let cookie = f
+        .client
+        .get(&url)
+        .header("cookie", format!("{COOKIE}={}", token("alice")))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(cookie.status(), 403);
+    assert_eq!(f.client.get(&url).send().await.unwrap().status(), 401);
+}
+
+#[tokio::test]
+#[ignore = "disposable PostgreSQL runner"]
+async fn drive_stream_capacity_is_bounded_and_released_on_disconnect() {
+    let f = Fixture::with_stream_capacity(1).await;
+    let d = device(&f, "Laptop").await;
+    let mut first = Live::open(&f, &d).await;
+    first.changed(Duration::from_secs(5)).await;
+    let second = bearer(&f, reqwest::Method::GET, "/api/drive/changes/stream", &d)
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(second.status(), 429);
+    drop(first);
+    for _ in 0..50 {
+        let again = bearer(&f, reqwest::Method::GET, "/api/drive/changes/stream", &d)
+            .send()
+            .await
+            .unwrap();
+        if again.status() == 200 {
+            return;
+        }
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    panic!("the permit was never released");
+}

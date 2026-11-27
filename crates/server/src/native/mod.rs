@@ -14,6 +14,7 @@ pub mod configuration;
 mod documents;
 mod download;
 mod drive;
+pub mod drive_changes_stream;
 pub mod frontends;
 pub mod installation;
 mod library;
@@ -394,6 +395,10 @@ pub fn router(host: NativeHost) -> Router {
         )
         .route("/api/status", get(status::status))
         .route("/api/library/changes", get(changes::changes))
+        .route(
+            "/api/drive/changes/stream",
+            get(drive_changes_stream::stream),
+        )
         .route(
             "/api/v1/server/presentation",
             get(settings::read).post(settings::change),
