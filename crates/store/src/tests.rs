@@ -350,6 +350,13 @@ fn bounded_content_and_strict_command_shape() {
     assert!(serde_json::from_value::<DocumentMutation>(value).is_err());
 }
 
+#[test]
+fn native_content_cap_matches_local_documents() {
+    assert_eq!(MAX_CONTENT_BYTES, 64 * 1024 * 1024);
+    assert!(decode(&STANDARD.encode(vec![0u8; MAX_CONTENT_BYTES])).is_ok());
+    assert!(decode(&STANDARD.encode(vec![0u8; MAX_CONTENT_BYTES + 1])).is_err());
+}
+
 // Invoked in a child process so the transaction gets no Rust Drop/rollback.
 #[test]
 fn crash_worker() {

@@ -18,7 +18,7 @@ use std::path::Path;
 #[cfg(any(feature = "hosted", feature = "sqlite-reference"))]
 use std::time::Duration;
 
-pub const MAX_CONTENT_BYTES: usize = 16 * 1024 * 1024;
+pub const MAX_CONTENT_BYTES: usize = 64 * 1024 * 1024;
 #[cfg(feature = "sqlite-reference")]
 const APPLICATION_ID: i64 = 0x41455448;
 #[cfg(feature = "sqlite-reference")]
