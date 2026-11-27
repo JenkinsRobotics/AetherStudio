@@ -32,11 +32,14 @@ async fn last(f: &Fixture) -> i64 {
         .map_or(0, |r| r.get(0))
 }
 async fn drive(f: &Fixture, action: &str, input: Value) -> Value {
+    drive_as(f, "alice", action, input).await
+}
+async fn drive_as(f: &Fixture, user: &str, action: &str, input: Value) -> Value {
     let r = f
         .client
         .post(format!("{}/api/drive/{action}", f.url))
         .header("origin", &f.url)
-        .header("cookie", format!("{COOKIE}={}", token("alice")))
+        .header("cookie", format!("{COOKIE}={}", token(user)))
         .json(&input)
         .send()
         .await
@@ -202,16 +205,59 @@ async fn sharing_and_membership_changes_reset_the_affected_user() {
         .await;
     let renamed = reset(&f, "*").await;
     assert!(renamed > before);
+    // An unvisited link grants nothing; the visit resets the visitor.
     let link = drive(&f, "link_create", json!({"id":"shared","role":"viewer","days":7,"token":"A".repeat(43),"operation_id":"issue"})).await;
-    let issued = reset(&f, "*").await;
-    assert!(issued > renamed);
+    assert_eq!(reset(&f, "*").await, renamed, "issuing a link resets no one");
+    let bob_before = reset(&f, "bob").await;
+    drive_as(&f, "bob", "redeem", json!({"token":"A".repeat(43)})).await;
+    let visited = reset(&f, "bob").await;
+    assert!(visited > bob_before);
+    let eve_before = reset(&f, "eve").await;
     drive(
         &f,
         "link_revoke",
         json!({"id":"shared","link":link["id"],"operation_id":"revoke"}),
     )
     .await;
-    assert!(reset(&f, "*").await > issued);
+    assert!(reset(&f, "bob").await > visited, "revoking resets its visitors");
+    assert_eq!(reset(&f, "eve").await, eve_before);
+    assert_eq!(reset(&f, "*").await, renamed, "and no one else");
+}
+
+#[tokio::test]
+#[ignore = "disposable PostgreSQL runner"]
+async fn drive_seq_is_allocated_at_commit_after_content_io() {
+    let f = Fixture::new().await;
+    file(&f, "x", None).await;
+    let before = last(&f).await;
+    assert!(before > 0);
+    let mut writer = f.pool.get().await.unwrap();
+    let tx = writer.transaction().await.unwrap();
+    // insert_resource runs before the store writes content.
+    tx.execute("INSERT INTO aether_access.resources(tenant,id,organization,owner,kind,app) SELECT tenant,'probe',organization,owner,kind,app FROM aether_access.resources WHERE tenant='company' AND id='x'", &[]).await.unwrap();
+    // While that content IO would run, another writer can still take the drive cursor.
+    let mut other = f.pool.get().await.unwrap();
+    let probe = other.transaction().await.unwrap();
+    probe
+        .batch_execute("SET LOCAL lock_timeout='500ms'; UPDATE aether_access.drive_change_cursors SET last=last WHERE tenant='company'")
+        .await
+        .expect("the drive cursor row is not held before commit");
+    probe.rollback().await.unwrap();
+    tx.commit().await.unwrap();
+    assert!(seq(&f, "probe").await > before);
+    let c = f.pool.get().await.unwrap();
+    let triggers: Vec<(String, bool)> = c
+        .query("SELECT tgname::text, tgdeferrable AND tginitdeferred FROM pg_trigger WHERE tgname::text LIKE 'drive\\_%' ORDER BY 1", &[])
+        .await
+        .unwrap()
+        .iter()
+        .map(|r| (r.get(0), r.get(1)))
+        .collect();
+    assert!(triggers.len() >= 10, "{triggers:?}");
+    assert!(
+        triggers.iter().all(|(_, deferred)| *deferred),
+        "every drive trigger fires at commit: {triggers:?}"
+    );
 }
 
 #[tokio::test]
@@ -350,6 +396,7 @@ async fn changes_raw(
 #[derive(Default)]
 struct Pulled {
     first_reset: bool,
+    resets: Vec<bool>,
     items: Vec<Value>,
     removed: Vec<(String, String)>,
     unavailable: Vec<String>,
@@ -390,6 +437,7 @@ async fn pull(f: &Fixture, token: &str, cursor: Option<&str>, limit: u32) -> Pul
         if n == 0 {
             out.first_reset = body["reset"] == true;
         }
+        out.resets.push(body["reset"] == true);
         out.raw.push_str(&body.to_string());
         out.items.extend(body["items"].as_array().unwrap().clone());
         for u in body["unavailable"].as_array().unwrap() {
@@ -451,6 +499,12 @@ async fn first_call_resyncs_everything_visible_then_goes_incremental() {
     let (f, d) = seeded().await;
     let all = pull(&f, &d, None, 2).await;
     assert!(all.first_reset);
+    assert!(all.resets.len() >= 3, "{:?}", all.resets);
+    assert!(
+        all.resets[1..].iter().all(|r| !r),
+        "only the page that starts a resync is a reset: {:?}",
+        all.resets
+    );
     assert_eq!(all.ids(), set(&["fold", "inf", "mine", "wf", "bobs"]));
     assert_eq!(all.items.len(), 5, "no id twice");
     assert!(!all.raw.contains("bobprivate"));
@@ -714,6 +768,97 @@ async fn an_unreadable_item_is_listed_and_does_not_stop_the_feed() {
     assert!(inc.cursor.starts_with("c."));
 }
 
+#[tokio::test]
+#[ignore = "disposable PostgreSQL runner"]
+async fn the_final_sweep_is_paged_by_limit() {
+    let (f, d) = seeded().await;
+    let mut shared = vec!["bobs".to_owned()];
+    for n in 0..4 {
+        let id = format!("bobshare{n}");
+        bob_file(&f, &id, true).await;
+        shared.push(id);
+    }
+    let synced = pull(&f, &d, None, 100).await;
+    for id in &shared {
+        assert!(synced.ids().contains(id));
+        f.docs
+            .grant(&token("bob"), id, "alice", None)
+            .await
+            .unwrap();
+    }
+    let mut cursor = synced.cursor.clone();
+    let mut removed = BTreeSet::new();
+    let mut sweeping = 0;
+    for _ in 0..100 {
+        let body = page(&f, &d, Some(&cursor), 2).await;
+        let gone = body["removed"].as_array().unwrap();
+        assert!(gone.len() <= 2, "{body}");
+        if !gone.is_empty() {
+            sweeping += 1;
+        }
+        for r in gone {
+            assert_eq!(r["reason"], "gone");
+            assert!(removed.insert(r["id"].as_str().unwrap().to_owned()), "{r}");
+        }
+        cursor = body["cursor"].as_str().unwrap().to_owned();
+        if body["has_more"] != true {
+            break;
+        }
+        assert!(cursor.starts_with("r."), "{cursor}");
+    }
+    assert!(cursor.starts_with("c."), "{cursor}");
+    assert_eq!(removed, shared.iter().cloned().collect::<BTreeSet<_>>());
+    assert!(sweeping >= 3, "{sweeping}");
+    let rows: i64 = f
+        .pool
+        .get()
+        .await
+        .unwrap()
+        .query_one("SELECT count(*) FROM aether_access.drive_sync_positions", &[])
+        .await
+        .unwrap()
+        .get(0);
+    assert_eq!(rows, 0, "the position goes once the stale set is empty");
+}
+
+#[tokio::test]
+#[ignore = "disposable PostgreSQL runner"]
+async fn revoking_a_device_drops_its_resync_position() {
+    use super::drive_sync_access::{devices, revoke};
+    let (f, d) = seeded().await;
+    let first = page(&f, &d, None, 1).await;
+    assert_eq!(first["has_more"], true);
+    let count = |sql: &'static str| {
+        let pool = f.pool.clone();
+        async move {
+            pool.get()
+                .await
+                .unwrap()
+                .query_one(sql, &[])
+                .await
+                .unwrap()
+                .get::<_, i64>(0)
+        }
+    };
+    assert_eq!(
+        count("SELECT count(*) FROM aether_access.drive_sync_positions").await,
+        1
+    );
+    let id = devices(&f, "alice", false).await[0]["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    assert_eq!(revoke(&f, "alice", &id).await.status(), 200);
+    assert_eq!(
+        count("SELECT count(*) FROM aether_access.drive_sync_positions").await,
+        0
+    );
+    assert_eq!(
+        count("SELECT count(*) FROM aether_access.drive_sync_items").await,
+        0
+    );
+}
+
 fn bearer(
     f: &Fixture,
     method: reqwest::Method,
@@ -779,14 +924,24 @@ async fn drive_stream_pings_on_change_and_heartbeats() {
     let mut live = Live::open(&f, &d).await;
     // Connect pings at once; nothing else is pending.
     live.changed(Duration::from_secs(5)).await;
+    let mut at = std::time::Instant::now();
+    // Received pings are at least 2 s apart (less a little delivery jitter).
+    let spaced = |at: std::time::Instant| {
+        let gap = at.elapsed();
+        assert!(gap >= Duration::from_millis(1800), "pinged again after {gap:?}");
+    };
     // The real LISTEN path: the SQL NOTIFY payload must equal the Rust key.
     bob_saves(&f, "bobs", "s1", 1, "eyJuIjoyfQ==").await;
     live.changed(Duration::from_secs(5)).await;
-    // A burst coalesces: several commits, then at most the pings already queued.
+    spaced(at);
+    at = std::time::Instant::now();
+    // A burst coalesces into one ping per 2 s.
     for (n, rev) in [(2, 2), (3, 3), (4, 4)] {
         bob_saves(&f, "bobs", &format!("s{n}"), rev, "eyJuIjoyfQ==").await;
     }
     live.changed(Duration::from_secs(5)).await;
+    spaced(at);
+    at = std::time::Instant::now();
     // Idle: a heartbeat comment within one interval (after any pending coalesced ping).
     loop {
         let frame = live.frame(Duration::from_secs(30)).await.unwrap();
@@ -794,6 +949,8 @@ async fn drive_stream_pings_on_change_and_heartbeats() {
             break;
         }
         assert_eq!(frame, "event: changed\ndata: {}\n\n");
+        spaced(at);
+        at = std::time::Instant::now();
     }
 }
 

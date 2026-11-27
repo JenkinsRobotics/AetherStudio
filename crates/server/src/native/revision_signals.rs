@@ -42,6 +42,10 @@ impl Subscription {
             pending::<()>().await;
         }
     }
+    /// Absorb signals already delivered, e.g. into a ping about to be sent.
+    pub(super) fn mark_seen(&mut self) {
+        self.receiver.borrow_and_update();
+    }
 }
 
 impl RevisionSignals {

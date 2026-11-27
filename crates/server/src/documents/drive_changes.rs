@@ -2,7 +2,7 @@
 //! The device's sent-set (`drive_sync_items`) makes removal reports exact: an id the
 //! device was never sent is never mentioned, whether or not the user can see it.
 use super::{
-    Documents, Error, Result, Role, commit, db, drive_listing::MAX_DESCRIPTOR_BYTES, valid_id,
+    Documents, Error, Result, Role, commit, db, drive_listing::MAX_DESCRIPTOR_BYTES,
 };
 use aether_identity::User;
 use serde::Deserialize;
@@ -131,8 +131,13 @@ impl Documents {
                 )
                 .await
                 .map_err(db)?;
-                self.resync_page(&tx, &user, &device, at, 0, limit, &mut page)
-                    .await?
+                // Only the page that starts a resync is a reset.
+                Outcome {
+                    reset: true,
+                    ..self
+                        .resync_page(&tx, &user, &device, at, 0, limit, &mut page)
+                        .await?
+                }
             }
             Cursor::Resync(at, n) => {
                 self.resync_page(&tx, &user, &device, at, n, limit, &mut page)
@@ -224,7 +229,8 @@ impl Documents {
                 break;
             }
         }
-        if stopped || rows.len() as i64 >= MAX_SCAN {
+        // The next page continues after `done`; `from` stays retryable.
+        let next = async {
             let moved = tx
                 .execute(
                     "UPDATE aether_access.drive_sync_positions SET prev_after=$4,after=$5,page=$6 WHERE tenant=$1 AND device=$2 AND at=$3",
@@ -235,25 +241,33 @@ impl Documents {
             if moved != 1 {
                 return Err(Error::Invalid);
             }
-            return Ok(Outcome {
-                reset: true,
+            Ok(Outcome {
+                reset: false,
                 cursor: format!("r.{at}.{}", n + 1),
                 more: true,
-            });
+            })
+        };
+        if stopped || rows.len() as i64 >= MAX_SCAN {
+            return next.await;
         }
         // The scan is complete: whatever this device was sent before and the scan
-        // did not see again is no longer visible to the user.
+        // did not see again is no longer visible to the user. At most `limit`
+        // removals per call; the position stays until none are left.
         let stale = tx
             .query(
-                "SELECT resource FROM aether_access.drive_sync_items WHERE tenant=$1 AND device=$2 AND seen<>$3 ORDER BY resource",
-                &[&self.tenant(), &device, &at],
+                "SELECT resource FROM aether_access.drive_sync_items WHERE tenant=$1 AND device=$2 AND seen<>$3 ORDER BY resource LIMIT $4",
+                &[&self.tenant(), &device, &at, &(limit as i64 + 1)],
             )
             .await
             .map_err(db)?;
-        for row in &stale {
+        for row in stale.iter().take(limit) {
             let id: String = row.get(0);
             self.removal(tx, user, device, &id, page).await?;
         }
+        if stale.len() > limit {
+            return next.await;
+        }
+        drop(next);
         let finished = tx
             .execute(
                 "DELETE FROM aether_access.drive_sync_positions WHERE tenant=$1 AND device=$2 AND at=$3",
@@ -265,7 +279,7 @@ impl Documents {
             return Err(Error::Invalid);
         }
         Ok(Outcome {
-            reset: true,
+            reset: false,
             cursor: format!("c.{at}"),
             more: false,
         })
