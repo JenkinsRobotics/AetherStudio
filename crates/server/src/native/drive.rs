@@ -70,6 +70,7 @@ pub(super) async fn drive(
             | "favorite"
             | "workspace_open"
             | "workspace_favorite"
+            | "changes"
             | "sync_devices"
             | "sync_device_revoke"
     ) {
@@ -97,6 +98,9 @@ pub(super) async fn drive(
     ) {
         let input = serde_json::from_value(value).map_err(|_| Error::Invalid)?;
         return Ok(Json(documents.upload(&session, &action, &input).await?));
+    }
+    if action == "changes" {
+        return Ok(Json(documents.drive_changes(&session, value).await?));
     }
     if action == "sync_devices" {
         #[derive(Deserialize)]

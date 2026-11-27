@@ -402,12 +402,12 @@ async fn sync_post(f: &Fixture, token: &str, path: &str, body: Value) -> reqwest
         .await
         .unwrap()
 }
-async fn sync_token(f: &Fixture, name: &str) -> (String, Value) {
+pub(super) async fn sync_token(f: &Fixture, name: &str) -> (String, Value) {
     let client = register(f, name).await;
     let tokens = grant(f, &client).await;
     (client, tokens)
 }
-fn access(tokens: &Value) -> String {
+pub(super) fn access(tokens: &Value) -> String {
     tokens["access_token"].as_str().unwrap().into()
 }
 

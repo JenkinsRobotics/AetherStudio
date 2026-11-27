@@ -15,6 +15,7 @@ mod collaboration_model;
 mod directory;
 mod download;
 pub mod drive_activity;
+mod drive_changes;
 mod drive_context;
 pub mod drive_copy;
 pub mod drive_create;

@@ -36,7 +36,7 @@ const DEFAULT_PAGE: usize = 250;
 /// request's work stays bounded even when most rows are not visible to the caller.
 // ponytail: fixed batch budget; a server-side cursor table if huge mostly-hidden orgs appear.
 const MAX_PAGE_BATCHES: usize = 8;
-const MAX_DESCRIPTOR_BYTES: usize = 16 * 1024 * 1024;
+pub(super) const MAX_DESCRIPTOR_BYTES: usize = 16 * 1024 * 1024;
 impl Documents {
     pub async fn drive_list(&self, token: &str, input: &Request) -> Result<Value> {
         let organization = input.organization.as_deref().unwrap_or("default");

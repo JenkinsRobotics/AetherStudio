@@ -321,3 +321,285 @@ async fn documents_upgrade_from_28_adds_drive_change_log() {
         .unwrap();
     assert!(reset(&f, "bob").await > 0);
 }
+
+// --- `changes`: the feed a sync device reads ---
+use super::drive_sync_access::{access, sync_token};
+use std::collections::BTreeSet;
+
+async fn device(f: &Fixture, name: &str) -> String {
+    access(&sync_token(f, name).await.1)
+}
+async fn changes_raw(
+    f: &Fixture,
+    token: &str,
+    cursor: Option<&str>,
+    limit: Option<u32>,
+) -> reqwest::Response {
+    let mut body = json!({"cursor":cursor});
+    if let Some(limit) = limit {
+        body["limit"] = json!(limit);
+    }
+    f.client
+        .post(format!("{}/api/drive/changes", f.url))
+        .header("authorization", format!("Bearer {token}"))
+        .json(&body)
+        .send()
+        .await
+        .unwrap()
+}
+#[derive(Default)]
+struct Pulled {
+    first_reset: bool,
+    items: Vec<Value>,
+    removed: Vec<(String, String)>,
+    cursor: String,
+    raw: String,
+}
+impl Pulled {
+    fn ids(&self) -> BTreeSet<String> {
+        self.items
+            .iter()
+            .map(|i| i["id"].as_str().unwrap().to_owned())
+            .collect()
+    }
+    fn item(&self, id: &str) -> &Value {
+        self.items.iter().find(|i| i["id"] == id).unwrap()
+    }
+    fn removed(&self, id: &str) -> Option<&str> {
+        self.removed
+            .iter()
+            .find(|(i, _)| i == id)
+            .map(|(_, r)| r.as_str())
+    }
+}
+/// One page.
+async fn page(f: &Fixture, token: &str, cursor: Option<&str>, limit: u32) -> Value {
+    let r = changes_raw(f, token, cursor, Some(limit)).await;
+    let status = r.status();
+    let body: Value = r.json().await.unwrap();
+    assert_eq!(status, 200, "{body}");
+    body
+}
+/// Follow `has_more` to the end.
+async fn pull(f: &Fixture, token: &str, cursor: Option<&str>, limit: u32) -> Pulled {
+    let mut out = Pulled::default();
+    let mut cursor = cursor.map(str::to_owned);
+    for n in 0..1000 {
+        let body = page(f, token, cursor.as_deref(), limit).await;
+        if n == 0 {
+            out.first_reset = body["reset"] == true;
+        }
+        out.raw.push_str(&body.to_string());
+        out.items.extend(body["items"].as_array().unwrap().clone());
+        for r in body["removed"].as_array().unwrap() {
+            out.removed.push((
+                r["id"].as_str().unwrap().into(),
+                r["reason"].as_str().unwrap().into(),
+            ));
+        }
+        out.cursor = body["cursor"].as_str().unwrap().into();
+        cursor = Some(out.cursor.clone());
+        if body["has_more"] != true {
+            return out;
+        }
+    }
+    panic!("has_more never ended");
+}
+fn set(ids: &[&str]) -> BTreeSet<String> {
+    ids.iter().map(|s| (*s).to_owned()).collect()
+}
+async fn bob_file(f: &Fixture, id: &str, shared: bool) {
+    f.docs.mutate(&token("bob"), &create(id)).await.unwrap();
+    if shared {
+        f.docs
+            .grant(&token("bob"), id, "alice", Some(Role::Viewer))
+            .await
+            .unwrap();
+    }
+}
+async fn bob_saves(f: &Fixture, id: &str, op: &str, revision: u32, data: &str) {
+    let r = f.library("bob", "save", json!({"app":"map","id":id,"operation_id":op,"expected_revision":revision,"branch":"Main","data_base64":data})).await;
+    let status = r.status();
+    assert_eq!(status, 200, "{}", r.text().await.unwrap());
+}
+/// Alice: folder `fold` holding `inf`, root file `mine`, workspace file `wf`.
+/// Bob: `bobs` (shared with alice, rev 1) and `bobprivate`.
+async fn seeded() -> (Fixture, String) {
+    let f = Fixture::new().await;
+    folder(&f, "fold", None).await;
+    file(&f, "inf", Some("fold")).await;
+    file(&f, "mine", None).await;
+    let mut input = create("wf");
+    input.location = Some(Location {
+        workspace: Some("shared".into()),
+        ..Location::default()
+    });
+    f.docs.mutate(&token("alice"), &input).await.unwrap();
+    bob_file(&f, "bobs", true).await;
+    bob_file(&f, "bobprivate", false).await;
+    let d = device(&f, "Laptop").await;
+    (f, d)
+}
+
+#[tokio::test]
+#[ignore = "disposable PostgreSQL runner"]
+async fn first_call_resyncs_everything_visible_then_goes_incremental() {
+    let (f, d) = seeded().await;
+    let all = pull(&f, &d, None, 2).await;
+    assert!(all.first_reset);
+    assert_eq!(all.ids(), set(&["fold", "inf", "mine", "wf", "bobs"]));
+    assert_eq!(all.items.len(), 5, "no id twice");
+    assert!(!all.raw.contains("bobprivate"));
+    assert!(all.removed.is_empty());
+    assert!(all.cursor.starts_with("c."), "{}", all.cursor);
+    assert_eq!(all.item("fold")["kind"], "folder");
+    assert_eq!(all.item("bobs")["revision"], 1);
+    assert!(all.item("bobs")["sha256"].is_string());
+    let next = page(&f, &d, Some(&all.cursor), 50).await;
+    assert_eq!(next["reset"], false);
+    assert_eq!(next["items"], json!([]));
+    assert_eq!(next["removed"], json!([]));
+    assert_eq!(next["has_more"], false);
+}
+
+#[tokio::test]
+#[ignore = "disposable PostgreSQL runner"]
+async fn incremental_reports_new_changed_and_trashed_items() {
+    let (f, d) = seeded().await;
+    let synced = pull(&f, &d, None, 100).await;
+    let before = synced.item("bobs")["sha256"].clone();
+    bob_saves(&f, "bobs", "s1", 1, "eyJuIjoyfQ==").await;
+    drive(&f, "rename", json!({"id":"fold","kind":"folder","name":"Renamed","expected_revision":1,"operation_id":"rn"})).await;
+    change(&f, "mine", 1, "trash-mine", json!({"kind":"trash"})).await;
+    let inc = pull(&f, &d, Some(&synced.cursor), 100).await;
+    assert!(!inc.first_reset);
+    assert_eq!(inc.item("bobs")["revision"], 2);
+    assert_ne!(inc.item("bobs")["sha256"], before);
+    assert_eq!(inc.item("fold")["name"], "Renamed");
+    assert!(!inc.ids().contains("mine"));
+    assert_eq!(inc.removed("mine"), Some("trashed"));
+    assert!(!inc.raw.contains("bobprivate"));
+}
+
+#[tokio::test]
+#[ignore = "disposable PostgreSQL runner"]
+async fn revoked_share_reports_gone_only_for_ids_this_device_had() {
+    let (f, d) = seeded().await;
+    let synced = pull(&f, &d, None, 100).await;
+    f.docs
+        .grant(&token("bob"), "bobs", "alice", None)
+        .await
+        .unwrap();
+    bob_saves(&f, "bobprivate", "p1", 1, "eyJuIjoyfQ==").await;
+    let after = pull(&f, &d, Some(&synced.cursor), 2).await;
+    assert!(after.first_reset);
+    assert_eq!(after.removed("bobs"), Some("gone"));
+    assert_eq!(after.removed.len(), 1);
+    assert!(!after.ids().contains("bobs"));
+    assert!(!after.raw.contains("bobprivate"));
+    assert!(after.cursor.starts_with("c."));
+    let again = page(&f, &d, Some(&after.cursor), 50).await;
+    assert_eq!(again["removed"], json!([]), "reported once");
+    assert_eq!(again["reset"], false);
+}
+
+#[tokio::test]
+#[ignore = "disposable PostgreSQL runner"]
+async fn restored_folder_returns_with_its_contents() {
+    let f = Fixture::new().await;
+    folder(&f, "a", None).await;
+    folder(&f, "b", Some("a")).await;
+    file(&f, "f", Some("b")).await;
+    let d = device(&f, "Laptop").await;
+    let synced = pull(&f, &d, None, 100).await;
+    assert_eq!(synced.ids(), set(&["a", "b", "f"]));
+    change(&f, "a", 1, "trash-a", json!({"kind":"trash"})).await;
+    let trashed = pull(&f, &d, Some(&synced.cursor), 100).await;
+    assert!(trashed.items.is_empty());
+    for id in ["a", "b", "f"] {
+        assert_eq!(trashed.removed(id), Some("trashed"), "{id}");
+    }
+    change(&f, "a", 2, "restore-a", json!({"kind":"restore"})).await;
+    let restored = pull(&f, &d, Some(&trashed.cursor), 100).await;
+    assert_eq!(restored.ids(), set(&["a", "b", "f"]));
+    assert!(restored.removed.is_empty());
+}
+
+#[tokio::test]
+#[ignore = "disposable PostgreSQL runner"]
+async fn edits_during_a_resync_arrive_afterwards() {
+    let (f, d) = seeded().await;
+    let first = page(&f, &d, None, 1).await;
+    assert_eq!(first["has_more"], true);
+    assert!(first["cursor"].as_str().unwrap().starts_with("r."));
+    bob_saves(&f, "bobs", "s1", 1, "eyJuIjoyfQ==").await;
+    let rest = pull(&f, &d, first["cursor"].as_str(), 1).await;
+    assert!(rest.cursor.starts_with("c."));
+    let inc = page(&f, &d, Some(&rest.cursor), 50).await;
+    let bobs = inc["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|i| i["id"] == "bobs")
+        .expect("the edit arrives after the resync");
+    assert_eq!(bobs["revision"], 2);
+}
+
+#[tokio::test]
+#[ignore = "disposable PostgreSQL runner"]
+async fn bad_cursors_are_rejected() {
+    let (f, d) = seeded().await;
+    let last = last(&f).await;
+    let too_far = format!("c.{}", last + 1000);
+    for bad in [
+        "x",
+        "",
+        "c.-1",
+        "c.",
+        "c.01",
+        "c.1.2",
+        "c.+1",
+        "r.1",
+        "r.x.",
+        "r.1.bad id",
+        "r.99999999.",
+        too_far.as_str(),
+    ] {
+        assert_eq!(
+            changes_raw(&f, &d, Some(bad), None).await.status(),
+            400,
+            "{bad:?}"
+        );
+    }
+    for limit in [0, 501] {
+        assert_eq!(changes_raw(&f, &d, None, Some(limit)).await.status(), 400);
+    }
+    let cookie = f
+        .client
+        .post(format!("{}/api/drive/changes", f.url))
+        .header("origin", &f.url)
+        .header("cookie", format!("{COOKIE}={}", token("alice")))
+        .json(&json!({"cursor":null}))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(cookie.status(), 403);
+}
+
+#[tokio::test]
+#[ignore = "disposable PostgreSQL runner"]
+async fn two_devices_track_their_own_sets() {
+    let (f, one) = seeded().await;
+    let two = device(&f, "Desktop").await;
+    let synced = pull(&f, &one, None, 100).await;
+    f.docs
+        .grant(&token("bob"), "bobs", "alice", None)
+        .await
+        .unwrap();
+    let after = pull(&f, &one, Some(&synced.cursor), 100).await;
+    assert_eq!(after.removed("bobs"), Some("gone"));
+    let fresh = pull(&f, &two, None, 100).await;
+    assert!(!fresh.raw.contains("bobs"));
+    assert!(fresh.removed.is_empty());
+    assert_eq!(fresh.ids(), set(&["fold", "inf", "mine", "wf"]));
+}
