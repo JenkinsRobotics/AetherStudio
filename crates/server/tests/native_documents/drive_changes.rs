@@ -627,20 +627,53 @@ async fn resync_cursor_never_names_an_invisible_id() {
     assert_eq!(all.ids(), set(&["fold", "inf", "mine", "wf", "bobs"]));
     // A cursor that carries an id is not a cursor.
     let first = page(&f, &d, None, 1).await;
-    let at = first["cursor"]
-        .as_str()
-        .unwrap()
-        .strip_prefix("r.")
-        .unwrap();
-    for forged in [format!("r.{at}.bobpriv-5"), format!("r.{at}.")] {
+    let cursor = first["cursor"].as_str().unwrap().to_owned();
+    assert!(cursor.starts_with("r."));
+    for forged in [
+        format!("{cursor}.bobpriv-5"),
+        format!("{cursor}."),
+        "r.1.7".to_owned(),
+        format!("r.{}.9", cursor.split('.').nth(1).unwrap()),
+    ] {
         assert_eq!(
             changes_raw(&f, &d, Some(&forged), Some(1)).await.status(),
-            400
+            400,
+            "{forged}"
         );
     }
-    // A position of another resync (or none) is refused.
-    let other = changes_raw(&f, &d, Some("r.1"), Some(1)).await;
-    assert_eq!(other.status(), 400);
+}
+
+#[tokio::test]
+#[ignore = "disposable PostgreSQL runner"]
+async fn a_resync_page_can_be_retried_after_a_lost_response() {
+    let (f, d) = seeded().await;
+    let p0 = page(&f, &d, None, 1).await;
+    let c0 = p0["cursor"].as_str().unwrap().to_owned();
+    let p1 = page(&f, &d, Some(&c0), 1).await;
+    // The response was lost: the client sends the same cursor again.
+    let again = page(&f, &d, Some(&c0), 1).await;
+    assert_eq!(again["items"], p1["items"]);
+    assert_eq!(again["cursor"], p1["cursor"]);
+    let mut ids = BTreeSet::new();
+    for p in [&p0, &again] {
+        for i in p["items"].as_array().unwrap() {
+            ids.insert(i["id"].as_str().unwrap().to_owned());
+        }
+    }
+    let rest = pull(&f, &d, again["cursor"].as_str(), 1).await;
+    ids.extend(rest.ids());
+    assert_eq!(ids, set(&["fold", "inf", "mine", "wf", "bobs"]));
+    assert!(rest.removed.is_empty(), "{:?}", rest.removed);
+    // Two pages back is neither the current page nor a retry of it.
+    let old = page(&f, &d, None, 1).await;
+    let c = old["cursor"].as_str().unwrap().to_owned();
+    page(&f, &d, Some(&c), 1).await;
+    let c2 = page(&f, &d, Some(&c), 1).await["cursor"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    page(&f, &d, Some(&c2), 1).await;
+    assert_eq!(changes_raw(&f, &d, Some(&c), Some(1)).await.status(), 400);
 }
 
 #[tokio::test]

@@ -25,7 +25,7 @@ struct Input {
 }
 enum Cursor {
     Start,
-    Resync(i64),
+    Resync(i64, i64),
     /// Internal: a resync starting now.
     Begin(i64),
     Incremental(i64),
@@ -48,9 +48,11 @@ fn parse(cursor: Option<&str>) -> Result<Cursor> {
         return Ok(Cursor::Incremental(number(seq)?));
     }
     // The scan position lives on the server; a cursor never carries a resource id.
-    Ok(Cursor::Resync(number(
-        cursor.strip_prefix("r.").ok_or(Error::Invalid)?,
-    )?))
+    let (at, page) = cursor
+        .strip_prefix("r.")
+        .and_then(|rest| rest.split_once('.'))
+        .ok_or(Error::Invalid)?;
+    Ok(Cursor::Resync(number(at)?, number(page)?))
 }
 
 impl Documents {
@@ -103,7 +105,7 @@ impl Documents {
         let cursor = match cursor {
             Cursor::Start => Cursor::Begin(last),
             Cursor::Incremental(seq) if seq > last => return Err(Error::Invalid),
-            Cursor::Resync(at) if at > last => return Err(Error::Invalid),
+            Cursor::Resync(at, _) if at > last => return Err(Error::Invalid),
             Cursor::Incremental(seq) => {
                 let reset = tx
                     .query_opt(
@@ -124,16 +126,16 @@ impl Documents {
         let result = match cursor {
             Cursor::Begin(at) => {
                 tx.execute(
-                    "INSERT INTO aether_access.drive_sync_positions(tenant,device,at,after) VALUES($1,$2,$3,'') ON CONFLICT(tenant,device) DO UPDATE SET at=EXCLUDED.at,after=''",
+                    "INSERT INTO aether_access.drive_sync_positions(tenant,device,at,page,after,prev_after) VALUES($1,$2,$3,0,'','') ON CONFLICT(tenant,device) DO UPDATE SET at=EXCLUDED.at,page=0,after='',prev_after=''",
                     &[&self.tenant(), &device, &at],
                 )
                 .await
                 .map_err(db)?;
-                self.resync_page(&tx, &user, &device, at, limit, &mut page)
+                self.resync_page(&tx, &user, &device, at, 0, limit, &mut page)
                     .await?
             }
-            Cursor::Resync(at) => {
-                self.resync_page(&tx, &user, &device, at, limit, &mut page)
+            Cursor::Resync(at, n) => {
+                self.resync_page(&tx, &user, &device, at, n, limit, &mut page)
                     .await?
             }
             Cursor::Incremental(seq) => {
@@ -154,19 +156,30 @@ impl Documents {
         user: &User,
         device: &str,
         at: i64,
+        n: i64,
         limit: usize,
         page: &mut Page,
     ) -> Result<Outcome> {
-        // A cursor naming another resync (or none) is refused.
-        let after: String = tx
+        // The row lock serialises this device's calls. A cursor naming another
+        // resync (or none) is refused.
+        let row = tx
             .query_opt(
-                "SELECT after FROM aether_access.drive_sync_positions WHERE tenant=$1 AND device=$2 AND at=$3",
+                "SELECT page,after,prev_after FROM aether_access.drive_sync_positions WHERE tenant=$1 AND device=$2 AND at=$3 FOR UPDATE",
                 &[&self.tenant(), &device, &at],
             )
             .await
             .map_err(db)?
-            .ok_or(Error::Invalid)?
-            .get(0);
+            .ok_or(Error::Invalid)?;
+        let current: i64 = row.get(0);
+        // The current page, or the one before it when its response was lost.
+        let after: String = if n == current {
+            row.get(1)
+        } else if n + 1 == current {
+            row.get(2)
+        } else {
+            return Err(Error::Invalid);
+        };
+        let from = after.clone();
         // ponytail: resync scans every tenant resource and re-authorizes each row; add a per-user candidate index if a tenant grows past ~100k resources.
         let rows = tx
             .query(
@@ -212,15 +225,19 @@ impl Documents {
             }
         }
         if stopped || rows.len() as i64 >= MAX_SCAN {
-            tx.execute(
-                "UPDATE aether_access.drive_sync_positions SET after=$3 WHERE tenant=$1 AND device=$2",
-                &[&self.tenant(), &device, &done],
-            )
-            .await
-            .map_err(db)?;
+            let moved = tx
+                .execute(
+                    "UPDATE aether_access.drive_sync_positions SET prev_after=$4,after=$5,page=$6 WHERE tenant=$1 AND device=$2 AND at=$3",
+                    &[&self.tenant(), &device, &at, &from, &done, &(n + 1)],
+                )
+                .await
+                .map_err(db)?;
+            if moved != 1 {
+                return Err(Error::Invalid);
+            }
             return Ok(Outcome {
                 reset: true,
-                cursor: format!("r.{at}"),
+                cursor: format!("r.{at}.{}", n + 1),
                 more: true,
             });
         }
@@ -237,12 +254,16 @@ impl Documents {
             let id: String = row.get(0);
             self.removal(tx, user, device, &id, page).await?;
         }
-        tx.execute(
-            "DELETE FROM aether_access.drive_sync_positions WHERE tenant=$1 AND device=$2",
-            &[&self.tenant(), &device],
-        )
-        .await
-        .map_err(db)?;
+        let finished = tx
+            .execute(
+                "DELETE FROM aether_access.drive_sync_positions WHERE tenant=$1 AND device=$2 AND at=$3",
+                &[&self.tenant(), &device, &at],
+            )
+            .await
+            .map_err(db)?;
+        if finished != 1 {
+            return Err(Error::Invalid);
+        }
         Ok(Outcome {
             reset: true,
             cursor: format!("c.{at}"),
@@ -331,8 +352,7 @@ impl Documents {
         {
             Ok(entry) => entry,
             Err(Error::Denied) => return Ok(Seen::No),
-            // Database trouble ends the call; anything else is this item's problem.
-            Err(e @ (Error::Unavailable | Error::OutcomeUnknown)) => return Err(e),
+            Err(e) if !deterministic(&e) => return Err(e),
             Err(_) => return Ok(Seen::Broken),
         };
         // Descriptor budget spent: the caller ends the page before this id.
@@ -408,4 +428,49 @@ enum Seen {
     Yes(Value),
     Full,
     Broken,
+}
+
+/// Faults of the item itself. Anything else (database, identity, timeouts) may have
+/// aborted the transaction, so it must end the whole call, never reach a commit.
+fn deterministic(e: &Error) -> bool {
+    use aether_protocol_core::storage::StoreErrorCode as Code;
+    match e {
+        Error::Incompatible | Error::Unsupported => true,
+        Error::Storage(s) => matches!(
+            s.code,
+            Code::CorruptStore | Code::IncompatibleStore | Code::NotFound
+        ),
+        _ => false,
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use aether_protocol_core::storage::StoreErrorCode;
+    fn store(code: StoreErrorCode) -> Error {
+        Error::Storage(aether_store::StoreError {
+            code,
+            message: String::new(),
+        })
+    }
+    #[test]
+    fn only_content_faults_make_an_item_unavailable() {
+        for e in [
+            Error::Incompatible,
+            Error::Unsupported,
+            store(StoreErrorCode::CorruptStore),
+            store(StoreErrorCode::NotFound),
+        ] {
+            assert!(deterministic(&e), "{e:?}");
+        }
+        for e in [
+            store(StoreErrorCode::StorageFailure),
+            store(StoreErrorCode::Busy),
+            Error::Identity(aether_identity::Error::Unavailable),
+            Error::Unavailable,
+            Error::OutcomeUnknown,
+        ] {
+            assert!(!deterministic(&e), "{e:?}");
+        }
+    }
 }

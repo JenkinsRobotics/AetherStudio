@@ -18,8 +18,10 @@ CREATE TABLE aether_access.drive_sync_items(
     PRIMARY KEY(tenant,device,resource)
 );
 -- Resync scan position, kept on the server so no cursor ever carries a resource id.
+-- prev_after lets a client retry the page whose response it lost.
 CREATE TABLE aether_access.drive_sync_positions(
-    tenant text NOT NULL, device text NOT NULL, at bigint NOT NULL, after text NOT NULL,
+    tenant text NOT NULL, device text NOT NULL, at bigint NOT NULL, page bigint NOT NULL,
+    after text NOT NULL, prev_after text NOT NULL,
     PRIMARY KEY(tenant,device)
 );
 CREATE FUNCTION aether_access.drive_next_seq(t text) RETURNS bigint LANGUAGE plpgsql AS $$
