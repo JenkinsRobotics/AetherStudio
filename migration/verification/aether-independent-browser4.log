@@ -1,0 +1,92 @@
+
+Running 2 tests using 1 worker
+
+(node:6365) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 e2e/drive.spec.ts:9:1 › Drive files, previews, folders, sharing and recovery (1.0m)
+(node:6508) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 e2e/drive.spec.ts:133:1 › My files keeps folders first and exposes real metadata and header sorting (1.7s)
+
+
+  1) e2e/drive.spec.ts:9:1 › Drive files, previews, folders, sharing and recovery ──────────────────
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Browser logs:
+
+    <launching> /Applications/Google Chrome.app/Contents/MacOS/Google Chrome --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/var/folders/sw/9gk79bcn0r30dr3vk76whpxc0000gn/T/playwright_chromiumdev_profile-8g6Z2j --remote-debugging-pipe --no-startup-window
+    <launched> pid=6366
+    [pid=6366][err] Trying to load the allocator multiple times. This is *not* supported.
+    [pid=6366][err] [6372:51756860:1009/113944.121796:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=6366][err] [6372:51756905:1009/113944.122154:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=6366][err] [6372:51756860:1009/113944.125129:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=6366][err] [6372:51756905:1009/113944.125214:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=6366][err] [6372:51756860:1009/113944.132223:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=6366][err] [6372:51756905:1009/113944.132276:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=6366][err] [6372:51756860:1009/113944.133066:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=6366][err] [6372:51756905:1009/113944.133110:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=6366][err] [6372:51756860:1009/113944.133222:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=6366][err] [6372:51756905:1009/113944.133263:ERROR:ui/display/mac/cv_display_link_mac.mm:188] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+    [pid=6366][err] [6366:51756844:1009/113946.417810:ERROR:google_apis/gcm/engine/registration_request.cc:291] Registration response error message: PHONE_REGISTRATION_ERROR
+    [pid=6366][err] [6366:51756844:1009/113946.452529:ERROR:google_apis/gcm/engine/registration_request.cc:291] Registration response error message: PHONE_REGISTRATION_ERROR
+    [pid=6366][err] [6366:51756844:1009/113946.498594:ERROR:google_apis/gcm/engine/mcs_client.cc:702]   Error code: 401  Error message: Authentication Failed: wrong_secret
+    [pid=6366][err] [6366:51756844:1009/113946.498608:ERROR:google_apis/gcm/engine/mcs_client.cc:704] Failed to log in to GCM, resetting connection.
+    [pid=6366][err] [6366:51756844:1009/114010.313156:ERROR:google_apis/gcm/engine/registration_request.cc:291] Registration response error message: DEPRECATED_ENDPOINT
+    [pid=6366] <gracefully close start>
+    Call log:
+      - waiting for getByRole('button', { name: 'Edit text', exact: true })
+        - locator resolved to <button type="button" class="aui-button">Edit text</button>
+      - attempting click action
+        2 × waiting for element to be visible, enabled and stable
+          - element is not stable
+        - retrying click action
+        - waiting 20ms
+        - waiting for element to be visible, enabled and stable
+        - element is not stable
+      2 × retrying click action
+          - waiting 100ms
+          - waiting for element to be visible, enabled and stable
+          - element is visible, enabled and stable
+          - scrolling into view if needed
+          - done scrolling
+          - <pre>Engineering review notes</pre> from <div role="dialog" aria-modal="true" class="aui-file-preview-scrim" aria-label="Preview of Review.txt">…</div> subtree intercepts pointer events
+      110 × retrying click action
+            - waiting 500ms
+            - waiting for element to be visible, enabled and stable
+            - element is visible, enabled and stable
+            - scrolling into view if needed
+            - done scrolling
+            - <pre>Engineering review notes</pre> from <div role="dialog" aria-modal="true" class="aui-file-preview-scrim" aria-label="Preview of Review.txt">…</div> subtree intercepts pointer events
+      - retrying click action
+        - waiting 500ms
+        - waiting for element to be visible, enabled and stable
+
+
+      11 |   await create(page,'Folder','Train cart');await create(page,'Text document','Review.txt','Engineering review notes');
+      12 |   await expect(page.locator('[data-icon-missing]')).toHaveCount(0);
+    > 13 |   await action(page,'Review.txt','Open');await expect(page.getByRole('dialog',{name:'Review.txt',exact:true})).toContainText('Engineering review notes');await page.getByRole('button',{name:'Edit text',exact:true}).click();await page.getByLabel('File contents').fill('Engineering review notes updated');await page.getByRole('button',{name:'Save changes',exact:true}).click();await expect(page.getByRole('dialog')).toContainText('Engineering review notes updated');await page.getByRole('dialog').last().getByRole('button',{name:'Close',exact:true}).last().click();
+         |                                                                                                                                                                                                                       ^
+      14 |   await action(page,'Review.txt','Versions and history');
+      15 |   await page.getByRole('region',{name:'Versions and history',exact:true}).getByRole('button',{name:'Create branch',exact:true}).click();
+      16 |   const branchDialog=page.getByRole('dialog',{name:'Create branch from Main',exact:true});
+        at /private/tmp/aether-project-migration-20261009/aether-map/e2e/drive.spec.ts:13:215
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/9393/drive-Drive-files-previews-folders-sharing-and-recovery/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/9393/drive-Drive-files-previews-folders-sharing-and-recovery/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/9393/drive-Drive-files-previews-folders-sharing-and-recovery/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/9393/drive-Drive-files-previews-folders-sharing-and-recovery/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    e2e/drive.spec.ts:9:1 › Drive files, previews, folders, sharing and recovery ───────────────────
+  1 passed (1.1m)

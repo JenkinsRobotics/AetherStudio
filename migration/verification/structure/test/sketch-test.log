@@ -1,0 +1,17 @@
+
+> aether-sketch@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /Users/jonathanjenkins/GITHUB/aether-sketch
+
+ ✓ src/recovery.test.ts (1 test) 2ms
+ ✓ src/document.test.ts (4 tests) 3ms
+ ✓ src/structure.test.ts (4 tests) 4ms
+ ✓ src/paint.test.ts (3 tests) 4ms
+
+ Test Files  4 passed (4)
+      Tests  12 passed (12)
+   Start at  13:12:28
+   Duration  319ms (transform 117ms, setup 0ms, collect 446ms, tests 13ms, environment 0ms, prepare 192ms)
+

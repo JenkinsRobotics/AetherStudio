@@ -6,6 +6,7 @@
     "animation": "../Aether-Animation",
     "sketch": "../Aether-Sketch",
     "io": "../Aether-IO",
+    "lab": "../Aether-Lab",
     "drive": "drive",
     "ui": "../Aether-UI"
   }

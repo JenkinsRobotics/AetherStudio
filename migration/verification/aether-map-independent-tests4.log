@@ -1,0 +1,107 @@
+
+> aether-map@0.0.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /private/tmp/aether-project-migration-20261009/aether-map
+
+ ✓ src/AppErrorBoundary.test.tsx (1 test) 50ms
+ ✓ src/output-session.test.tsx (8 tests) 23ms
+ ✓ src/svg-import.test.ts (11 tests) 20ms
+ ✓ src/features/VisualEffects.test.tsx (2 tests) 17ms
+ ✓ src/video-sync.test.ts (9 tests) 15ms
+ ✓ src/live/output-live.test.tsx (2 tests) 13ms
+ ✓ src/autosave.test.ts (7 tests) 12ms
+ ✓ src/location-history.test.ts (2 tests) 9ms
+ ✓ src/live/audio.test.ts (2 tests) 5ms
+ ✓ src/open-show-tabs.test.ts (3 tests) 3ms
+ ✓ src/mapping-preferences.test.ts (2 tests) 2ms
+ ✓ src/features/shader-motion.test.ts (13 tests) 356ms
+   ✓ a shader's motion survives a save and reopen  349ms
+ ✓ src/output-schedule.test.ts (11 tests) 76ms
+ ✓ src/show-file.test.ts (20 tests) 9ms
+ ✓ src/features/features.test.ts (11 tests) 12ms
+ ✓ src/timelines.test.ts (6 tests) 9ms
+ ✓ src/surface-timelines.test.ts (4 tests) 9ms
+ ✓ src/mask/regions.test.ts (4 tests) 9ms
+ ✓ src/mask/bend.test.ts (2 tests) 11ms
+ ✓ src/timeline-edit.test.ts (8 tests) 8ms
+ ✓ src/features/scene-presets.test.ts (5 tests) 10ms
+ ✓ src/mask/tools.test.ts (14 tests) 8ms
+ ✓ src/visual-placement.test.ts (3 tests) 8ms
+ ✓ src/features/shader-defaults.test.ts (2 tests) 12ms
+ ✓ src/projection-export/geometry.test.ts (5 tests) 8ms
+ ✓ src/features/audio-response.test.ts (31 tests) 8ms
+ ✓ src/deployed-layout.test.ts (1 test) 7ms
+ ✓ src/layer-transform.test.ts (7 tests) 7ms
+ ✓ src/features/shape-groups.test.ts (8 tests) 7ms
+ ✓ src/scene-tree.test.ts (31 tests) 8ms
+ ✓ src/visual-document.test.ts (5 tests) 7ms
+ ✓ src/surface-assets.test.ts (12 tests) 19ms
+ ✓ src/assets/openverse.test.ts (13 tests) 6ms
+ ✓ src/outputs.test.ts (12 tests) 7ms
+ ✓ src/media-pool.test.ts (3 tests) 6ms
+ ✓ src/mask/curves.test.ts (7 tests) 6ms
+ ✓ src/layer-tree-commands.test.ts (7 tests) 6ms
+ ✓ src/visual-commands.test.ts (4 tests) 5ms
+ ✓ src/content-placement.test.ts (4 tests) 5ms
+ ✓ src/content-bounds.test.ts (4 tests) 7ms
+ ✓ src/playback.test.ts (20 tests) 4ms
+ ✓ src/layer-folders.test.ts (5 tests) 4ms
+ ✓ src/mask/shape-surface.test.ts (8 tests) 5ms
+ ✓ src/source-picture.test.ts (3 tests) 4ms
+ ✓ src/mask/polygon-surface.test.ts (4 tests) 4ms
+ ✓ src/features/drawn.test.ts (3 tests) 5ms
+ ✓ src/mask/geometry.test.ts (13 tests) 4ms
+ ✓ src/homography.test.ts (7 tests) 3ms
+ ✓ src/corner-welds.test.ts (3 tests) 4ms
+ ✓ src/masks.test.ts (10 tests) 4ms
+ ✓ src/scene-size.test.ts (3 tests) 4ms
+ ✓ src/panels/map-ribbon-layout.test.ts (2 tests) 4ms
+ ✓ src/features/shader-looks.test.ts (2 tests) 4ms
+ ✓ src/scene-mix.test.ts (3 tests) 3ms
+ ✓ src/create-document.test.ts (2 tests) 4ms
+ ✓ src/screens.test.ts (9 tests) 4ms
+ ✓ src/surface-interaction.test.ts (5 tests) 13ms
+ ✓ src/assets/sources.test.ts (5 tests) 3ms
+ ✓ src/group-interaction.test.ts (4 tests) 3ms
+ ✓ src/viewport.test.ts (16 tests) 3ms
+ ✓ src/history.test.ts (11 tests) 3ms
+ ✓ src/output-view.test.ts (3 tests) 3ms
+ ✓ src/projection-workflow.test.ts (3 tests) 3ms
+ ✓ src/live/timeline-audio-engine.test.ts (3 tests) 3ms
+ ✓ src/artboards.test.ts (14 tests) 11ms
+ ✓ src/crop-snap.test.ts (4 tests) 3ms
+ ✓ src/clips.test.ts (13 tests) 3ms
+ ✓ src/visual-targets.test.ts (2 tests) 5ms
+ ✓ src/output-connection.test.ts (5 tests) 5ms
+ ✓ src/features/transparent-png.test.ts (1 test) 9ms
+ ✓ src/deployment-readiness.test.ts (2 tests) 2ms
+ ✓ src/live/audio-analysis.test.ts (2 tests) 3ms
+ ✓ src/features/drawing-replay.test.ts (2 tests) 3ms
+ ✓ src/deployed-playback.test.ts (2 tests) 2ms
+ ✓ src/live/audio-beat.test.ts (2 tests) 2ms
+ ✓ src/features/shader-parameter-controls.test.ts (1 test) 3ms
+ ✓ src/format.test.ts (2 tests) 1ms
+ ✓ src/panels/ProgramPanel.test.tsx (5 tests) 84ms
+ ✓ src/panels/AssetBrowser.test.tsx (6 tests) 223ms
+ ✓ src/features/VectorFill.test.tsx (4 tests) 50ms
+ ✓ src/MappingControls.test.tsx (2 tests) 80ms
+ ✓ src/output-surface.test.tsx (9 tests) 90ms
+ ✓ src/SurfaceCanvas.test.tsx (44 tests) 472ms
+ ✓ src/App.test.tsx (30 tests) 7581ms
+   ✓ Aether Map > Properties follows the selection > creating a surface after selecting an output or scene reveals the new surface properties  602ms
+   ✓ Aether Map > undoes the surface it just added  356ms
+   ✓ Aether Map > keeps each scene's surfaces separate, and shows whose they are  421ms
+   ✓ Aether Map > opens independent bottom panels and keeps export in the document menu  467ms
+   ✓ Aether Map > switches rooms from sidebar navigation and keeps the document with a Mapping-only toolbar  658ms
+   ✓ Aether Map > defaults Main to one layer per surface and gives each surface V1/A1  355ms
+   ✓ component deletion > deletes a selected cube through the Layers footer, preserves both scenes, and undoes all faces together  688ms
+   ✓ component deletion > deletes a whole cube from the toolbar, then only one face when a face is selected  355ms
+   ✓ deletes the last output from the toolbar without deleting a previously selected cube, and undoes it  435ms
+
+ Test Files  84 passed (84)
+      Tests  605 passed (605)
+   Start at  11:37:15
+   Duration  25.63s (transform 9.25s, setup 0ms, collect 120.64s, tests 9.55s, environment 6.36s, prepare 3.60s)
+

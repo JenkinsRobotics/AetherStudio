@@ -189,7 +189,7 @@ def test_pdm_branches_and_commits(library):
     created = call(
         "create",
         {
-            "name": "part.acpart",
+            "name": "part.aethercad",
             "scope": "personal",
             "parent": None,
             "data_base64": base64.b64encode(b'{"v":1}').decode(),

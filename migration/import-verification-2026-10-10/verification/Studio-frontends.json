@@ -1,0 +1,146 @@
+[
+  {
+    "folder": "core/sketch",
+    "steps": [
+      {
+        "command": [
+          "npm",
+          "ci",
+          "--no-audit",
+          "--no-fund"
+        ],
+        "exit_code": 0,
+        "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/Studio-core-sketch-0.log"
+      }
+    ]
+  },
+  {
+    "folder": "core/session",
+    "steps": [
+      {
+        "command": [
+          "npm",
+          "ci",
+          "--no-audit",
+          "--no-fund"
+        ],
+        "exit_code": 0,
+        "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/Studio-core-session-0.log"
+      },
+      {
+        "command": [
+          "npm",
+          "run",
+          "build:library"
+        ],
+        "exit_code": 0,
+        "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/Studio-core-session-1.log"
+      }
+    ]
+  },
+  {
+    "folder": "core/ui",
+    "steps": [
+      {
+        "command": [
+          "npm",
+          "ci",
+          "--no-audit",
+          "--no-fund"
+        ],
+        "exit_code": 0,
+        "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/Studio-core-ui-0.log"
+      },
+      {
+        "command": [
+          "npm",
+          "run",
+          "build:package"
+        ],
+        "exit_code": 0,
+        "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/Studio-core-ui-1.log"
+      },
+      {
+        "command": [
+          "npm",
+          "run",
+          "build"
+        ],
+        "exit_code": 0,
+        "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/Studio-core-ui-2.log"
+      }
+    ]
+  },
+  {
+    "folder": "studio",
+    "steps": [
+      {
+        "command": [
+          "npm",
+          "ci",
+          "--no-audit",
+          "--no-fund"
+        ],
+        "exit_code": 0,
+        "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/Studio-studio-0.log"
+      },
+      {
+        "command": [
+          "npm",
+          "run",
+          "build"
+        ],
+        "exit_code": 0,
+        "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/Studio-studio-1.log"
+      }
+    ]
+  },
+  {
+    "folder": "drive",
+    "steps": [
+      {
+        "command": [
+          "npm",
+          "ci",
+          "--no-audit",
+          "--no-fund"
+        ],
+        "exit_code": 0,
+        "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/Studio-drive-0.log"
+      },
+      {
+        "command": [
+          "npm",
+          "run",
+          "build"
+        ],
+        "exit_code": 0,
+        "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/Studio-drive-1.log"
+      }
+    ]
+  },
+  {
+    "folder": "core/protocol",
+    "steps": [
+      {
+        "command": [
+          "npm",
+          "ci",
+          "--no-audit",
+          "--no-fund"
+        ],
+        "exit_code": 0,
+        "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/Studio-core-protocol-0.log"
+      },
+      {
+        "command": [
+          "npm",
+          "run",
+          "build"
+        ],
+        "exit_code": 0,
+        "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/Studio-core-protocol-1.log"
+      }
+    ]
+  }
+]

@@ -42,6 +42,12 @@
       "repository": "Aether-UI",
       "branch": "alpha-0.1",
       "frontend": "dist"
+    },
+    {
+      "app": "lab",
+      "repository": "Aether-Lab",
+      "branch": "alpha-0.1",
+      "frontend": "dist"
     }
   ]
 }

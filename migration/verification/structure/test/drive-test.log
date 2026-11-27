@@ -1,0 +1,14 @@
+
+> aether-drive@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /Users/jonathanjenkins/GITHUB/aether-drive
+
+ ✓ src/drive-listing.test.ts (4 tests) 3ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  13:12:30
+   Duration  232ms (transform 22ms, setup 0ms, collect 22ms, tests 3ms, environment 0ms, prepare 49ms)
+

@@ -1,0 +1,35 @@
+{
+  "date": "2026-10-09",
+  "status": "candidate only",
+  "tests": {
+    "platform": [
+      236,
+      10
+    ],
+    "animationAndCadContract": [
+      1208,
+      3
+    ],
+    "studio": [
+      10,
+      0
+    ],
+    "drive": [
+      4,
+      0
+    ],
+    "session": [
+      6,
+      0
+    ],
+    "browser": [
+      8,
+      0
+    ]
+  },
+  "testCounts": "[passed, skipped]",
+  "originalProductSourceDrift": [],
+  "productionCutover": false,
+  "desktopImplemented": false,
+  "logs": "verification/phase2/"
+}

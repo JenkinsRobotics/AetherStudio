@@ -1,0 +1,15 @@
+
+ RUN  v3.2.7 /private/tmp/aether-project-migration-20261009/aether-cad
+
+ ✓ src/modeling/feature-errors.test.ts (7 tests | 1 skipped) 8ms
+ ✓ src/sketch/text-panel.dom.test.jsx (2 tests) 5318ms
+ ✓ src/sketch/text-retained.dom.test.jsx (2 tests) 5590ms
+   ✓ creates retained text, edits after native reopening, and keeps undo/redo fields in sync  485ms
+ ✓ src/sketch/text-fonts.dom.test.jsx (1 test) 6182ms
+   ✓ loads real bundled styles and preserves a style change in retained text  1145ms
+
+ Test Files  4 passed (4)
+      Tests  11 passed | 1 skipped (12)
+   Start at  11:39:39
+   Duration  7.21s (transform 2.66s, setup 0ms, collect 3.34s, tests 17.10s, environment 0ms, prepare 147ms)
+

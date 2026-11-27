@@ -1,0 +1,41 @@
+{
+  "app": "Map",
+  "steps": [
+    {
+      "command": [
+        "npm",
+        "ci",
+        "--no-audit",
+        "--no-fund"
+      ],
+      "cwd": "/Users/jonathanjenkins/GITHUB/Aether-Map",
+      "exit_code": 0,
+      "seconds": 6.9,
+      "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/Map-0.log"
+    },
+    {
+      "command": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "cwd": "/Users/jonathanjenkins/GITHUB/Aether-Map",
+      "exit_code": 0,
+      "seconds": 8.1,
+      "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/Map-1.log"
+    },
+    {
+      "command": [
+        "npm",
+        "test",
+        "--",
+        "--maxWorkers=2",
+        "--minWorkers=1"
+      ],
+      "cwd": "/Users/jonathanjenkins/GITHUB/Aether-Map",
+      "exit_code": 0,
+      "seconds": 29.8,
+      "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/Map-2.log"
+    }
+  ]
+}

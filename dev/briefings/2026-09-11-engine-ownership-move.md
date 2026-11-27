@@ -24,7 +24,7 @@ move exists to prevent — code reaching *out* of the package by relative path:
 
 1. `engine/src/units.ts` imported `../../assets/cad/units.json`
    (`core/assets/`). Repointed. The catalog stays in `core/assets/` because it
-   is genuinely shared — `animacore/cad_document.py` reads the same file.
+   is genuinely shared — `aether_animation/cad_document.py` reads the same file.
 2. Six engine **test** files read Noto Sans from `../../assets/fonts/`, and
    three app files hardcoded `core/engine/...` paths (two `createRequire`
    URLs for `opentype.js`, one deep `import()` of a curves module). All
@@ -58,7 +58,7 @@ and the paths work as they are.
 | `@aether/core` (444 files) | **Aether CAD only** (104 files) + 2 `core/ui/gallery` demos | product code in a shared folder |
 
 `aether-animation/web/package.json` depends on `@aether/ui`, react, three —
-never the engine. The animation lane has its own engine (`animacore/`,
+never the engine. The animation lane has its own engine (`aether_animation/`,
 Python). `core/engine` has never been suite-shared; the `@aether/core` name
 implies otherwise and has actively misled contributors.
 
@@ -81,7 +81,7 @@ Resulting suite shape, which is the target Jonathan described:
 
 ```
 Aether CAD/        the Onshape-shaped product: engine + features + UI
-aether-animation/  the other product (animacore, Python engine)
+aether-animation/  the other product (aether_animation, Python engine)
 core/ui/           shared design system
 core/assets/       shared artwork
 core/host/         Aether Studio = the server: documents, users, sessions

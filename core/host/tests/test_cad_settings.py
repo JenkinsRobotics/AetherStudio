@@ -1,22 +1,32 @@
 import base64
 import json
-from pathlib import Path
+
 import pytest
+from aether_cad_service.document import CADDocument, defaults
+from aether_cad_service.part_format import PART_DOCUMENT_VERSION
+
+from core.host.projects import project_path
 from core.host.state import Problem
 
-from animacore.cad_document import CADDocument, defaults
+def part_archive(document):
+    """A saved document holding exactly this Part Studio (the one CAD file type)."""
+    from aether_animation.aether_project import edit_project, new_project
+
+    workspace = new_project(document.get("name") or "Part")
+    edit_project(workspace, "add_part", {"name": document.get("name") or "Part", "document": document})
+    return workspace.to_bytes()[0]
+
 
 pytest_plugins = ("core.host.tests.test_library",)
 
 
 def native(call):
     content = (
-        Path(__file__).resolve().parents[3]
-        / "Aether CAD/examples/Train-Cart-Wheel.acpart"
+        project_path("cad") / "examples/Train-Cart-Wheel.aethercad"
     ).read_bytes()
     return call(
         "create",
-        {"name": "Wheel.acpart", "data_base64": base64.b64encode(content).decode()},
+        {"name": "Wheel.aethercad", "data_base64": base64.b64encode(content).decode()},
     )
 
 
@@ -44,11 +54,7 @@ def test_settings_are_portable_revisioned_and_authorized(library):
     meta = call("cad_metadata", {"id": file["id"]})
     assert meta["settings"]["description"] == "Wheel specification"
     assert meta["settings"]["units"]["length"]["unit"] == "in"
-    with pytest.raises(Problem):
-        call(
-            "version",
-            {"id": file["id"], "expected_revision": file["revision"], "name": "V1"},
-        )
+    call("version", {"id": file["id"], "expected_revision": file["revision"], "name": "V1"})
     assert len(call("history", {"id": file["id"]})["revisions"]) == 3
     old = call("cad_metadata", {"id": file["id"], "revision": 1})
     assert old["settings"]["description"] == "" and not old["writable"]
@@ -93,7 +99,7 @@ def test_move_copy_rename_and_body_properties(library):
     file = edit(call, file, "move", parent=folder["id"])
     assert file["parent"] == folder["id"]
     file = edit(call, file, "rename", name="Train wheel")
-    assert file["name"] == "Train wheel.acpart"
+    assert file["name"] == "Train wheel.aethercad"
     meta = call("cad_metadata", {"id": file["id"]})
     body = next(i for i in meta["items"] if i["kind"] == "body")
     file = edit(
@@ -164,7 +170,7 @@ def test_upgrade_legacy_feature_version(library):
     _, _, _, _, call = library
     data = {
         "format": "aether-part",
-        "formatVersion": 1,
+        "formatVersion": 2,
         "documentId": "legacy",
         "name": "Legacy",
         "units": "millimeter",
@@ -173,17 +179,18 @@ def test_upgrade_legacy_feature_version(library):
     file = call(
         "create",
         {
-            "name": "Legacy.acpart",
-            "data_base64": base64.b64encode(json.dumps(data).encode()).decode(),
+            "name": "Legacy.aethercad",
+            "data_base64": base64.b64encode(part_archive(data)).decode(),
         },
     )
     assert call("cad_metadata", {"id": file["id"]})["upgradeNeeded"]
+    part_id = call("project_read", {"id": file["id"]})["project"]["parts"][0]["id"]
     file = edit(
         call,
         file,
         "update",
         parts=[],
-        upgraded_documents={"part": {**data, "formatVersion": 3}},
+        upgraded_documents={part_id: {**data, "documentId": part_id, "formatVersion": PART_DOCUMENT_VERSION}},
     )
     assert not call("cad_metadata", {"id": file["id"]})["upgradeNeeded"]
 
@@ -205,11 +212,12 @@ def test_link_updates_are_explicit_and_deleted_dependencies_are_rejected(library
     part_id = next(
         p["id"] for p in project["project"]["parts"] if p["source"]["kind"] == "linked"
     )
+    source_part = call("project_read", {"id": source["id"]})["project"]["parts"][0]["id"]
     source = edit(
         call,
         source,
         "properties",
-        item_id="part",
+        item_id=source_part,
         name="Updated wheel",
         description="New source",
         category="Part",
@@ -245,7 +253,7 @@ def test_link_updates_are_explicit_and_deleted_dependencies_are_rejected(library
     )
     assert (
         call("cad_metadata", {"id": source["id"]})["settings"]["itemQuantities"][
-            "part"
+            source_part
         ]["mass"]
         == 0.45359237
     )
@@ -262,3 +270,18 @@ def test_move_does_not_bypass_folder_permissions_or_sharing_scope(library):
         with pytest.raises(Problem):
             edit(call, file, "move", parent=folder["id"])
     assert call("cad_metadata", {"id": file["id"]})["parent"] is None
+
+
+def test_legacy_settings_do_not_apply_a_branch_request_to_main(library):
+    _, _, _, _, call = library
+    file = native(call)
+    for branch in ("Design", "branch-" + "a" * 64):
+        for action in ("cad_metadata", "cad_operation"):
+            with pytest.raises(Problem) as failure:
+                call(action, {"id": file["id"], "branch": branch,
+                              "operation": "rename", "name": "Wrong branch",
+                              "expected_revision": file["revision"]})
+            assert failure.value.status == 501
+    current = call("read", {"id": file["id"]})
+    assert current["name"] == file["name"]
+    assert current["revision"] == file["revision"]

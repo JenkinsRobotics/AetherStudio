@@ -1,0 +1,700 @@
+--- a/Aether CAD/freecad-engine/aether_freecad/engine.py	
++++ b/Aether CAD/freecad-engine/aether_freecad/engine.py	
+@@ -12,6 +12,7 @@
+ 
+ from __future__ import annotations
+ 
++import queue
+ import json
+ import os
+ import shutil
+@@ -110,23 +111,45 @@
+     def _exchange(self, payload: dict[str, Any]) -> dict[str, Any]:
+         with self._lock:
+             process = self._worker()
++            # Bound both pipe writes and reads: a stopped reader must not hang
++            # a large sketch payload before the response timeout starts.
++            answer = queue.Queue(maxsize=1)
++
++            def read_result():
++                try:
++                    process.stdin.write(json.dumps(payload) + "\n")
++                    process.stdin.flush()
++                    while True:
++                        line = process.stdout.readline()
++                        if not line:
++                            raise FreeCADUnavailable(
++                                "The FreeCAD worker exited without answering."
++                            )
++                        if line.startswith(RESULT_PREFIX):
++                            answer.put(json.loads(line[len(RESULT_PREFIX) :]))
++                            return
++                except Exception as error:
++                    answer.put(error)
++
++            reader = threading.Thread(target=read_result, daemon=True)
++            reader.start()
+             try:
+-                process.stdin.write(json.dumps(payload) + "\n")  # type: ignore[union-attr]
+-                process.stdin.flush()  # type: ignore[union-attr]
+-            except (BrokenPipeError, ValueError):
++                result = answer.get(timeout=self.timeout_seconds)
++            except queue.Empty:
++                process.kill()
++                process.wait(timeout=5)
+                 self._process = None
+-                raise FreeCADUnavailable("The FreeCAD worker stopped.") from None
+-            # FreeCAD writes its own banner and progress to stdout; ours is the
+-            # prefixed line.
+-            while True:
+-                line = process.stdout.readline()  # type: ignore[union-attr]
+-                if line == "":
+-                    self._process = None
+-                    raise FreeCADUnavailable(
+-                        "The FreeCAD worker exited without answering."
+-                    )
+-                if line.startswith(RESULT_PREFIX):
+-                    return json.loads(line[len(RESULT_PREFIX) :])
++                reader.join(timeout=1)
++                raise FreeCADUnavailable(
++                    "FreeCAD rebuild timed out. Simplify the operation and retry; the next request starts a fresh worker."
++                ) from None
++            if isinstance(result, Exception):
++                self._process = None
++                if process.poll() is None:
++                    process.kill()
++                process.wait(timeout=5)
++                raise result
++            return result
+ 
+     def describe(self) -> dict[str, Any]:
+         answer = self._exchange({"request": "describe"})
+--- /dev/null
++++ b/Aether CAD/freecad-engine/aether_freecad/modeling.py	
+@@ -0,0 +1,126 @@
++"""Aether feature adapters; evaluated by FreeCAD, never by the browser."""
++
++import FreeCAD
++import Part
++
++
++def apply_frame(sketch, frame):
++    if not frame:
++        return
++    origin = FreeCAD.Vector(*frame["originMillimeters"])
++    x = FreeCAD.Vector(*frame["xDirection"])
++    normal = FreeCAD.Vector(*frame["normal"])
++    y = normal.cross(x)
++    sketch.Placement = FreeCAD.Placement(origin, FreeCAD.Rotation(x, y, normal, "ZXY"))
++
++
++def wire_sketch(document, parameters, place):
++    sketch = document.addObject("Sketcher::SketchObject", "WireSketch")
++    sketch.Placement = place(
++        parameters.get("plane", "XY"), parameters.get("offset_mm", 0)
++    )
++    apply_frame(sketch, parameters.get("frame"))
++    start = parameters["start_mm"]
++
++    def vector(point):
++        return FreeCAD.Vector(float(point[0]), float(point[1]), 0)
++
++    for segment in parameters["segments"]:
++        end = segment["end"]
++        if segment["type"] == "line":
++            geometry = Part.LineSegment(vector(start), vector(end))
++        elif segment["type"] == "arc":
++            geometry = Part.Arc(vector(start), vector(segment["middle"]), vector(end))
++        elif segment["type"] == "bezier":
++            curve = Part.BezierCurve()
++            curve.setPoles(
++                [vector(start), *[vector(p) for p in segment["controls"]], vector(end)]
++            )
++            geometry = curve.toBSpline()
++        else:
++            raise ValueError(f"Unsupported curve {segment['type']}")
++        sketch.addGeometry(geometry, False)
++        start = end
++    return sketch
++
++
++def body_sketch(document, body, source):
++    """A profile can be reused by several bodies without moving its source."""
++    tip = body.Tip
++    sketch = document.copyObject(source, False)
++    body.addObject(sketch)
++    if tip:
++        body.Tip = tip
++    return sketch
++
++
++def sweep(document, body, parameters, sketches):
++    profile = sketches.get(parameters.get("profile"))
++    path = sketches.get(parameters.get("path"))
++    if profile is None or path is None:
++        raise ValueError("Sweep requires a profile and a path.")
++    document.recompute()
++    feature = document.addObject(
++        "PartDesign::SubtractivePipe"
++        if parameters.get("cut")
++        else "PartDesign::AdditivePipe",
++        "Sweep",
++    )
++    body.addObject(feature)
++    feature.Profile = profile
++    feature.Spine = (path, [f"Edge{i + 1}" for i in range(len(path.Shape.Edges))])
++    body.Tip = feature
++    return feature
++
++
++def faces_in_plane(shape, plane, offset):
++    axis = {"XY": 2, "XZ": 1, "YZ": 0}.get(plane)
++    if axis is None:
++        raise ValueError("Unknown removed-face plane.")
++    result = []
++    for index, face in enumerate(shape.Faces):
++        # Vertices alone also match curved faces with a single seam vertex.
++        if not isinstance(face.Surface, Part.Plane):
++            continue
++        box = face.BoundBox
++        bounds = [(box.XMin, box.XMax), (box.YMin, box.YMax), (box.ZMin, box.ZMax)][
++            axis
++        ]
++        if all(abs(value - offset) < 1e-6 for value in bounds):
++            result.append(f"Face{index + 1}")
++    return result
++
++
++def shell(document, body, parameters):
++    document.recompute()
++    tip = body.Tip
++    if tip is None or tip.Shape.isNull():
++        raise ValueError("Shell requires a solid.")
++    thickness = float(parameters.get("thickness_mm", 0))
++    if thickness <= 0:
++        raise ValueError("Shell thickness must be positive.")
++    plane = parameters.get("removed_plane")
++    if not plane:
++        # A closed shell removes an inward offset solid from the original.
++        inside = tip.Shape.makeOffsetShape(-thickness, 0.0001)
++        result = tip.Shape.cut(inside)
++        if inside.isNull() or result.isNull() or result.Volume >= tip.Shape.Volume:
++            raise ValueError("Thickness does not leave a valid inner cavity.")
++        feature = document.addObject("PartDesign::Feature", "ClosedShell")
++        body.addObject(feature)
++        feature.Shape = result
++    else:
++        faces = faces_in_plane(
++            tip.Shape, plane, float(parameters.get("removed_offset_mm", 0))
++        )
++        if not faces:
++            raise ValueError("No planar face matches the removal plane.")
++        feature = document.addObject("PartDesign::Thickness", "Shell")
++        body.addObject(feature)
++        feature.Base = (tip, faces)
++        feature.Value = thickness
++        feature.Reversed = True
++        feature.Mode = 0
++        feature.Join = 0
++    body.Tip = feature
++    return feature
+--- a/Aether CAD/freecad-engine/aether_freecad/protocol.py	
++++ b/Aether CAD/freecad-engine/aether_freecad/protocol.py	
+@@ -70,6 +70,7 @@
+     face_ranges: list[dict[str, int]]
+     topology: list[dict[str, Any]]
+     face_names: list[str]
++    id: str | None = None
+ 
+ 
+ @dataclass(frozen=True)
+@@ -134,6 +135,7 @@
+         status="ok" if payload.get("status") == "ok" else "error",
+         bodies=[
+             Body(
++                id=body.get("id"),
+                 volume_mm3=float(body["volume_mm3"]),
+                 face_count=int(body["face_count"]),
+                 edge_count=int(body["edge_count"]),
+--- a/Aether CAD/freecad-engine/aether_freecad/worker.py	
++++ b/Aether CAD/freecad-engine/aether_freecad/worker.py	
+@@ -32,6 +32,7 @@
+ import FreeCAD  # noqa: E402
+ import Part  # noqa: E402
+ import Sketcher  # noqa: E402
++from aether_freecad.modeling import apply_frame, wire_sketch, body_sketch, sweep, shell  # noqa: E402
+ 
+ 
+ def _engine_name() -> str:
+@@ -72,10 +73,12 @@
+ 
+ def _sketch_on_plane(document, body, parameters, name="Sketch"):
+     sketch = document.addObject("Sketcher::SketchObject", name)
+-    body.addObject(sketch)
++    if body is not None:
++        body.addObject(sketch)
+     sketch.Placement = _placement(
+         parameters.get("plane", "XY"), parameters.get("offset_mm", 0.0)
+     )
++    apply_frame(sketch, parameters.get("frame"))
+     return sketch
+ 
+ 
+@@ -107,6 +110,7 @@
+         sketch.addConstraint(
+             Sketcher.Constraint("Coincident", index, 2, (index + 1) % count, 1)
+         )
++    apply_frame(sketch, parameters.get("frame"))
+     return sketch
+ 
+ 
+@@ -124,6 +128,7 @@
+         ),
+         False,
+     )
++    apply_frame(sketch, parameters.get("frame"))
+     return sketch
+ 
+ 
+@@ -139,17 +144,19 @@
+     if width <= 0 or height <= 0:
+         raise ValueError("a sketch rectangle needs positive width and height")
+     sketch = document.addObject("Sketcher::SketchObject", "Sketch")
+-    body.addObject(sketch)
++    if body is not None:
++        body.addObject(sketch)
+     vector = FreeCAD.Vector
+     corners = [
+-        (0.0, 0.0), (width, 0.0), (width, height), (0.0, height),
++        (0.0, 0.0),
++        (width, 0.0),
++        (width, height),
++        (0.0, height),
+     ]
+     for index in range(4):
+         start = corners[index]
+         end = corners[(index + 1) % 4]
+-        sketch.addGeometry(
+-            Part.LineSegment(vector(*start, 0), vector(*end, 0)), False
+-        )
++        sketch.addGeometry(Part.LineSegment(vector(*start, 0), vector(*end, 0)), False)
+     for index in range(4):
+         sketch.addConstraint(
+             Sketcher.Constraint("Coincident", index, 2, (index + 1) % 4, 1)
+@@ -158,6 +165,7 @@
+     sketch.addConstraint(Sketcher.Constraint("Vertical", 1))
+     sketch.addConstraint(Sketcher.Constraint("DistanceX", 0, 1, 0, 2, width))
+     sketch.addConstraint(Sketcher.Constraint("DistanceY", 1, 1, 1, 2, height))
++    apply_frame(sketch, parameters.get("frame"))
+     return sketch
+ 
+ 
+@@ -239,8 +247,7 @@
+     for name, edge in zip(names, shape.Edges):
+         points = [vertex.Point for vertex in edge.Vertexes]
+         if points and all(
+-            abs((point.x, point.y, point.z)[pinned] - offset) < 1e-6
+-            for point in points
++            abs((point.x, point.y, point.z)[pinned] - offset) < 1e-6 for point in points
+         ):
+             selected.append(name)
+     return selected
+@@ -325,6 +332,7 @@
+     body.addObject(pocket)
+     pocket.Profile = sketch
+     pocket.Length = depth
++    pocket.Reversed = bool(parameters.get("reversed"))
+     if parameters.get("through_all"):
+         pocket.Type = 1
+     return pocket
+@@ -407,52 +415,96 @@
+     document = FreeCAD.newDocument("aether")
+     try:
+         started = time.time()
+-        body = document.addObject("PartDesign::Body", "Body")
+-        sketches: dict[str, object] = {}
+-        #: Solid features by id, for the features that refer back to one.
+-        built: dict[str, object] = {}
+-        diagnostics: list[dict[str, object]] = []
+-        features = job.features
+-        if job.rollback is not None:
+-            features = features[: max(0, int(job.rollback))]
++        bodies_by_id = {}
++        sketches = {}
++        built = {}
++        diagnostics = []
++        features = (
++            job.features
++            if job.rollback is None
++            else job.features[: max(0, int(job.rollback))]
++        )
+         for feature in features:
+             try:
+-                if feature.kind == "sketch-rectangle":
+-                    sketches[feature.id] = _rectangle_sketch(
+-                        document, body, feature.parameters
++                parameters = feature.parameters
++                if feature.kind.startswith("sketch-"):
++                    if feature.kind == "sketch-wire":
++                        sketch = wire_sketch(document, parameters, _placement)
++                    else:
++                        builder = {
++                            "sketch-rectangle": _rectangle_sketch,
++                            "sketch-polygon": _polygon_sketch,
++                            "sketch-circle": _circle_sketch,
++                        }.get(feature.kind)
++                        if builder is None:
++                            raise ValueError(
++                                f"unsupported feature kind {feature.kind!r}"
++                            )
++                        sketch = builder(document, None, parameters)
++                    sketches[feature.id] = sketch
++                    document.recompute()
++                    continue
++                body_id = parameters.get("body_id") or "default"
++                if body_id not in bodies_by_id:
++                    if parameters.get("operation") in ("add", "cut"):
++                        raise ValueError("The selected target body is unavailable.")
++                    bodies_by_id[body_id] = document.addObject(
++                        "PartDesign::Body", "Body"
+                     )
+-                elif feature.kind == "sketch-polygon":
+-                    sketches[feature.id] = _polygon_sketch(
+-                        document, body, feature.parameters
+-                    )
+-                elif feature.kind == "sketch-circle":
+-                    sketches[feature.id] = _circle_sketch(
+-                        document, body, feature.parameters
+-                    )
+-                elif feature.kind == "pad":
+-                    built[feature.id] = _pad(
+-                        document, body, feature.parameters, sketches
+-                    )
++                body = bodies_by_id[body_id]
++                previous_volume = body.Shape.Volume if not body.Shape.isNull() else 0
++                local_sketches = dict(sketches)
++                for key in ("profile", "path"):
++                    source_id = parameters.get(key)
++                    if source_id in sketches:
++                        local_sketches[source_id] = body_sketch(
++                            document, body, sketches[source_id]
++                        )
++                document.recompute()
++                if feature.kind == "pad":
++                    result = _pad(document, body, parameters, local_sketches)
+                 elif feature.kind == "pocket":
+-                    built[feature.id] = _pocket(
+-                        document, body, feature.parameters, sketches
+-                    )
++                    result = _pocket(document, body, parameters, local_sketches)
+                 elif feature.kind == "revolve":
+-                    built[feature.id] = _revolve(
+-                        document, body, feature.parameters, sketches
+-                    )
++                    result = _revolve(document, body, parameters, local_sketches)
+                 elif feature.kind == "mirror":
+-                    built[feature.id] = _mirror(
+-                        document, body, feature.parameters, built
+-                    )
++                    result = _mirror(document, body, parameters, built)
+                 elif feature.kind in ("fillet", "chamfer"):
+-                    # Edge finishes read the tip, so the features before them
+-                    # have to exist as shapes already.
+-                    document.recompute()
+-                    _edge_finish(document, body, feature.parameters, feature.kind)
++                    result = _edge_finish(document, body, parameters, feature.kind)
++                elif feature.kind == "sweep":
++                    result = sweep(document, body, parameters, local_sketches)
++                elif feature.kind == "shell":
++                    result = shell(document, body, parameters)
+                 else:
+                     raise ValueError(f"unsupported feature kind {feature.kind!r}")
+-            except Exception as error:  # one bad feature must not lose the rest
++                document.recompute()
++                shape = result.Shape
++                if (
++                    "Invalid" in result.State
++                    or shape.isNull()
++                    or not shape.isValid()
++                    or not shape.Solids
++                    or shape.Volume <= 1e-9
++                ):
++                    raise ValueError(
++                        f"{feature.kind} did not produce a valid solid. Check the profile, target and dimensions."
++                    )
++                if (
++                    parameters.get("operation") == "add"
++                    and feature.kind != "mirror"
++                    and len(shape.Solids) != 1
++                ):
++                    raise ValueError(
++                        "Add must join the target body. Use New for a separate solid."
++                    )
++                if (
++                    parameters.get("operation") == "cut" or feature.kind in ("pocket",)
++                ) and abs(shape.Volume - previous_volume) < 1e-8:
++                    raise ValueError(
++                        "Cut removes no material. Flip direction or check the selected target and depth."
++                    )
++                built[feature.id] = result
++            except Exception as error:
+                 diagnostics.append(
+                     {
+                         "feature_id": feature.id,
+@@ -460,21 +512,21 @@
+                         "message": str(error),
+                     }
+                 )
++                break
+         document.recompute()
+-        for sketch in sketches.values():
+-            if getattr(sketch, "FullyConstrained", True) is False:
+-                diagnostics.append(
+-                    {
+-                        "feature_id": getattr(sketch, "Name", "sketch"),
+-                        "severity": "warning",
+-                        "message": "Sketch is under-constrained.",
+-                    }
+-                )
+-
+         bodies = []
+-        shape = getattr(body, "Shape", None)
+-        if shape is not None and not shape.isNull():
+-            bodies.append(_geometry(shape, job.tessellation_tolerance_mm))
++        for body_id, body in bodies_by_id.items():
++            shape = getattr(body, "Shape", None)
++            if (
++                shape is not None
++                and not shape.isNull()
++                and shape.Solids
++                and shape.isValid()
++            ):
++                geometry = _geometry(shape, job.tessellation_tolerance_mm)
++                if body_id != "default":
++                    geometry["id"] = body_id
++                bodies.append(geometry)
+         failed = any(item["severity"] == "error" for item in diagnostics)
+         return {
+             "status": "error" if failed and not bodies else "ok",
+--- /dev/null
++++ b/Aether CAD/freecad-engine/tests/test_modeling_workflow.py	
+@@ -0,0 +1,164 @@
++import math
++import pytest
++from aether_freecad import BuildJob, Feature, FreeCADEngine
++
++
++@pytest.fixture(scope="module")
++def engine():
++    with FreeCADEngine() as instance:
++        yield instance
++
++
++def build(engine, features):
++    result = engine.build(BuildJob(features=features))
++    assert result.status == "ok", result
++    assert not [d for d in result.diagnostics if d["severity"] == "error"], (
++        result.diagnostics
++    )
++    return result
++
++
++def rectangle():
++    return [
++        Feature(
++            "s",
++            "sketch-polygon",
++            {"points_mm": [[-10, -10], [10, -10], [10, 10], [-10, 10]]},
++        ),
++        Feature(
++            "pad",
++            "pad",
++            {"profile": "s", "distance_mm": 10, "body_id": "b1", "operation": "new"},
++        ),
++    ]
++
++
++def test_sweep_open_path(engine):
++    result = build(
++        engine,
++        [
++            Feature("s", "sketch-circle", {"radius_mm": 2}),
++            Feature(
++                "path",
++                "sketch-wire",
++                {
++                    "plane": "XZ",
++                    "start_mm": [0, 0],
++                    "segments": [{"type": "line", "end": [0, 20]}],
++                },
++            ),
++            Feature(
++                "pipe",
++                "sweep",
++                {
++                    "profile": "s",
++                    "path": "path",
++                    "body_id": "pipe-body",
++                    "operation": "new",
++                },
++            ),
++        ],
++    )
++    assert result.bodies[0].volume_mm3 == pytest.approx(math.pi * 4 * 20, rel=1e-6)
++    assert result.bodies[0].id == "pipe-body"
++
++
++@pytest.mark.parametrize("opened", [True, False])
++def test_shell(engine, opened):
++    params = {"thickness_mm": 1, "body_id": "b1"}
++    if opened:
++        params.update(removed_plane="XY", removed_offset_mm=10)
++    result = build(engine, rectangle() + [Feature("shell", "shell", params)])
++    assert result.bodies[0].volume_mm3 == pytest.approx(
++        4000 - 18 * 18 * (9 if opened else 8), rel=1e-6
++    )
++
++
++def test_regions_create_independent_bodies_then_targeted_cut(engine):
++    features = rectangle() + [
++        Feature("other", "sketch-circle", {"radius_mm": 2, "center_mm": [30, 0]}),
++        Feature(
++            "other-pad",
++            "pad",
++            {"profile": "other", "distance_mm": 6, "body_id": "b2", "operation": "new"},
++        ),
++        Feature("hole", "sketch-circle", {"radius_mm": 2, "offset_mm": 10}),
++        Feature(
++            "cut",
++            "pocket",
++            {"profile": "hole", "depth_mm": 10, "body_id": "b1", "operation": "cut"},
++        ),
++    ]
++    result = build(engine, features)
++    assert [b.id for b in result.bodies] == ["b1", "b2"]
++    assert result.bodies[0].volume_mm3 == pytest.approx(
++        4000 - math.pi * 4 * 10, rel=1e-6
++    )
++    assert result.bodies[1].volume_mm3 == pytest.approx(math.pi * 4 * 6, rel=1e-6)
++
++
++def test_semicircle_and_frame(engine):
++    result = build(
++        engine,
++        [
++            Feature(
++                "s",
++                "sketch-wire",
++                {
++                    "start_mm": [-5, 0],
++                    "segments": [
++                        {"type": "arc", "middle": [0, 5], "end": [5, 0]},
++                        {"type": "line", "end": [-5, 0]},
++                    ],
++                    "frame": {
++                        "originMillimeters": [0, 0, 12],
++                        "xDirection": [1, 0, 0],
++                        "normal": [0, 0, 1],
++                    },
++                },
++            ),
++            Feature(
++                "e",
++                "pad",
++                {"profile": "s", "distance_mm": 4, "body_id": "b", "operation": "new"},
++            ),
++        ],
++    )
++    assert result.bodies[0].volume_mm3 == pytest.approx(math.pi * 25 * 2, rel=1e-6)
++    assert min(result.bodies[0].vertices[2::3]) == pytest.approx(12)
++
++
++def test_invalid_finish_is_an_error_even_with_previous_geometry(engine):
++    result = engine.build(
++        BuildJob(
++            features=rectangle()
++            + [Feature("f", "fillet", {"radius_mm": 1000, "body_id": "b1"})]
++        )
++    )
++    assert any(
++        d["severity"] == "error" and d["feature_id"] == "f" for d in result.diagnostics
++    )
++
++
++def test_cut_from_bottom_can_flip_into_the_body(engine):
++    result = build(
++        engine,
++        rectangle()
++        + [
++            Feature("hole", "sketch-circle", {"radius_mm": 2}),
++            Feature(
++                "cut",
++                "pocket",
++                {
++                    "profile": "hole",
++                    "depth_mm": 10,
++                    "body_id": "b1",
++                    "operation": "cut",
++                    "reversed": True,
++                },
++            ),
++        ],
++    )
++    assert result.bodies[0].volume_mm3 == pytest.approx(
++        4000 - math.pi * 4 * 10, rel=1e-6
++    )
+--- /dev/null
++++ b/Aether CAD/freecad-engine/tests/test_worker_timeout.py	
+@@ -0,0 +1,52 @@
++import subprocess
++import sys
++import time
++import pytest
++from aether_freecad import FreeCADEngine, FreeCADUnavailable
++
++
++@pytest.mark.parametrize("payload_bytes", [0, 2_000_000])
++def test_timeout_discards_stuck_worker_and_next_job_recovers(
++    monkeypatch, payload_bytes
++):
++    engine = FreeCADEngine(command=sys.executable, timeout_seconds=0.1)
++    processes = []
++
++    def spawn_stuck():
++        process = subprocess.Popen(
++            [sys.executable, "-c", "import time;time.sleep(30)"],
++            stdin=subprocess.PIPE,
++            stdout=subprocess.PIPE,
++            stderr=subprocess.DEVNULL,
++            text=True,
++        )
++        processes.append(process)
++        return process
++
++    monkeypatch.setattr(engine, "_spawn", spawn_stuck)
++    started = time.monotonic()
++    with pytest.raises(FreeCADUnavailable, match="timed out"):
++        engine._exchange({"request": "describe", "data": "x" * payload_bytes})
++    assert time.monotonic() - started < 3
++    assert processes[0].poll() is not None
++    assert engine._process is None
++
++    def spawn_ready():
++        return subprocess.Popen(
++            [
++                sys.executable,
++                "-u",
++                "-c",
++                'import sys;sys.stdin.readline();print(\'AETHER_RESULT {"engine":"Recovered", "protocol":1}\')',
++            ],
++            stdin=subprocess.PIPE,
++            stdout=subprocess.PIPE,
++            stderr=subprocess.DEVNULL,
++            text=True,
++        )
++
++    monkeypatch.setattr(engine, "_spawn", spawn_ready)
++    try:
++        assert engine.describe()["engine"] == "Recovered"
++    finally:
++        engine.close()

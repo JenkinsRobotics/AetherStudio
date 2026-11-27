@@ -1,0 +1,273 @@
+{
+  "date": "2026-11-05",
+  "releases": [
+    {
+      "app": "cad",
+      "release": "alpha-0.1.99",
+      "source": {
+        "branch": "alpha-0.1",
+        "commit": "7a4b2ad465b5827ec7665daec1403ab53fdfd859"
+      },
+      "sha256": "4c0f726767476313d84f3c5dbe829bc0fb44879815e166afe10a8cecb36a16e6",
+      "verified_files": 3576,
+      "active": false
+    },
+    {
+      "app": "ui",
+      "release": "alpha-0.1.36",
+      "source": {
+        "branch": "alpha-0.1",
+        "commit": "8cbdae7dd32a077fb2ab10a2ef5dcaaa85b8ddb8"
+      },
+      "sha256": "a6776aa862677986b2f9bdefe909853293dc45c5e4e5ebc960aacefaeaee1ca0",
+      "verified_files": 3545,
+      "active": true
+    },
+    {
+      "app": "cad",
+      "release": "alpha-0.1.101",
+      "source": {
+        "branch": "alpha-0.1",
+        "commit": "7be72be89b726a7423470283b63737fd948194f2"
+      },
+      "sha256": "345be67ae6bd1fcfe329d5088e88fc3186356b17f95bc0565a28a31eb1e464e7",
+      "verified_files": 3576,
+      "active": false
+    },
+    {
+      "app": "cad",
+      "release": "alpha-0.1.102",
+      "source": {
+        "branch": "alpha-0.1",
+        "commit": "5a809163bc102926bbf6345c2cf772cedad4098b"
+      },
+      "sha256": "f7d36f1d5b6467d5b24d0223da2efe53cfc7d5e6555ea40b9849e10767423cf1",
+      "verified_files": 3576,
+      "active": false
+    },
+    {
+      "app": "cad",
+      "release": "alpha-0.1.103",
+      "source": {
+        "branch": "alpha-0.1",
+        "commit": "69d29fd07972f3a58bfd2aa242c8a072c7774631"
+      },
+      "sha256": "220aa92fc3a7eced023279f8732d2f59a0c14be33582dd31d6389c4575c13e32",
+      "verified_files": null,
+      "active": false
+    },
+    {
+      "app": "cad",
+      "release": "alpha-0.1.104",
+      "source": {
+        "branch": "alpha-0.1",
+        "commit": "d2e4a056827f386a3037a4463bab191cf8f1faa6"
+      },
+      "sha256": "1445f3a6f2a320ed81757c1d1c570a2c41abe5f50b802be6fc37facf49b74e30",
+      "verified_files": 3576,
+      "active": false
+    },
+    {
+      "app": "cad",
+      "release": "alpha-0.1.105",
+      "source": {
+        "branch": "alpha-0.1",
+        "commit": "6d8937dd60c3b98ecaeb549cb0d8a02774bbd8dd"
+      },
+      "sha256": "ce3c9c6b8ee1e780be4746e54897889a8ab546ba6ef81bb0c617de00ef6f4322",
+      "verified_files": 3576,
+      "active": false
+    },
+    {
+      "app": "cad",
+      "release": "alpha-0.1.106",
+      "source": {
+        "branch": "alpha-0.1",
+        "commit": "d95b63a07b580c0456ec23517c7a119979d81133"
+      },
+      "sha256": "5bf1701c44e7fa8c4615685b7ca1240a28c875d2ed66355521740529ded7cd9c",
+      "verified_files": 3576,
+      "active": false,
+      "worker_runner_sha256": "4aaf7151c8236923c39bf64d77cd1908d33abf04cf5ac0a01f4d5abd81f959ff"
+    },
+    {
+      "app": "cad",
+      "release": "alpha-0.1.107",
+      "source": {
+        "branch": "alpha-0.1",
+        "commit": "c7fdb63f8d6bdb3324b82229368792a947b8a747"
+      },
+      "sha256": "9380e507d8e7e5e03498f3a5052519a63bc238407e6c784af8330f9c8500b113",
+      "verified_files": 3576,
+      "active": false,
+      "contract_change": true,
+      "worker_runner_sha256": "f23d70dcad855201bd16968c04987ece709a041de3ccab70fbf3dc16e155e0af"
+    },
+    {
+      "app": "cad",
+      "release": "alpha-0.1.108",
+      "source": {
+        "branch": "alpha-0.1",
+        "commit": "8fe429b8af31df6c1b0196a7352189639ed220e2"
+      },
+      "sha256": "1165f6caf40ecc67fb23bde46769c3f20674bd0c978b44f6be03aea88dc640dd",
+      "verified_files": 3576,
+      "active": false,
+      "contract_change": true,
+      "worker_runner_sha256": "53b659c741ddd9132fd332d7f7cad93734e5670ef15506ee04aa7d72e5de0eb2"
+    },
+    {
+      "app": "cad",
+      "release": "alpha-0.1.111",
+      "source": {
+        "branch": "alpha-0.1",
+        "commit": "75d0fa000410921da8b6613bdc0365ea263c4a52"
+      },
+      "sha256": "94263a1254908d9189434319a5a7d3f15a1c0362e54d113e077414901840f288",
+      "verified_files": 3576,
+      "active": false
+    },
+    {
+      "app": "cad",
+      "release": "alpha-0.1.112",
+      "source": {
+        "branch": "alpha-0.1",
+        "commit": "dcd5807b34038b3237f7039cea1981242ce64ed2"
+      },
+      "sha256": "b541370fd67a9ecdcc6e42aacd737e6cb5676cc819342a9cbbc9e9e3639ef627",
+      "verified_files": 3576,
+      "active": false
+    },
+    {
+      "app": "cad",
+      "release": "alpha-0.1.113",
+      "source": {
+        "branch": "alpha-0.1",
+        "commit": "bac6fafbf2571f42e1a36b74a0ee9a717d7500cb"
+      },
+      "sha256": "4e16f9ce82cfae65be63af7f43214a2ef023ef53fb74929751285b1d6a6515ec",
+      "verified_files": 3576,
+      "active": false
+    },
+    {
+      "app": "cad",
+      "release": "alpha-0.1.114",
+      "source": {
+        "branch": "alpha-0.1",
+        "commit": "fd96c6962a0c30a6a23dc3157687ce81c55a2e16"
+      },
+      "sha256": "371845cd4dc8ad72bc2badf7a1ae2d9a6acc7c4eea863949053746ecf31a6644",
+      "verified_files": 3576,
+      "active": false
+    },
+    {
+      "app": "cad",
+      "release": "alpha-0.1.115",
+      "source": {
+        "branch": "alpha-0.1",
+        "commit": "ab6fd1b5644c47d346b8d0d5cfbd75b8be25215e"
+      },
+      "sha256": "6a8a460c68f3fa508918aba7e7914f53b71472034f4b1171545ed068874a0bec",
+      "verified_files": 3576,
+      "active": false
+    },
+    {
+      "app": "cad",
+      "release": "alpha-0.1.116",
+      "source": {
+        "branch": "alpha-0.1",
+        "commit": "57e0c21fb26f76a0121e45b7a31b34edfab9d36f"
+      },
+      "sha256": "da37cd11c733c0a3f5cbd8d18c52b0944c858f8d0254b7168194840968d0a1c6",
+      "verified_files": 3576,
+      "active": false
+    },
+    {
+      "app": "cad",
+      "release": "alpha-0.1.118",
+      "source": {
+        "branch": "alpha-0.1",
+        "commit": "a60162d1858cb0b91df3df3468603de352739228"
+      },
+      "sha256": "73eed1cd7e6a83f2e7671ce05de4ec4f055db73f24a1ca54eaddec4dc1863389",
+      "verified_files": 3576,
+      "active": false
+    },
+    {
+      "app": "cad",
+      "release": "alpha-0.1.119",
+      "source": {
+        "branch": "alpha-0.1",
+        "commit": "c3b1a86a2f0a7dc6a5883421a935b4e7a2608609"
+      },
+      "sha256": "b148c60851df8852a074dfa1a277dc1722f086f79978fc9c08f9ab12cc940dcf",
+      "verified_files": 3580,
+      "active": true
+    }
+  ],
+  "active_apps": {
+    "animation": "alpha-0.1.7",
+    "cad": "alpha-0.1.117",
+    "io": "alpha-0.1.9",
+    "map": "alpha-0.1.46",
+    "sketch": "alpha-0.1.7",
+    "ui": "alpha-0.1.38",
+    "vector": "alpha-0.1.7"
+  },
+  "evidence": "Aether-CAD/dev/docs/reality/data/Feature_Controls_2026_11_04.json",
+  "scope": "Shared feature manipulators, resolved native extrusion handles, history shoulder-edge selection, Thin + Draft and shared thickness/draft controls. Combined source rebuilt with matching frontend/worker. Complete Onshape feature parity remains open.",
+  "thin_draft_evidence": "Aether-CAD/dev/docs/reality/data/Extrude_Thin_Draft_2026_11_04.json",
+  "held_followup": {
+    "source_commit": "1846810570fa3371a751b45939ffd1622305323b",
+    "activated": true,
+    "reason": "The parity continuation was subsequently activated by the parallel work in alpha-0.1.103. The current alpha-0.1.104 candidate passes all 17 modeling-browser steps; this alone does not establish the cause of the earlier intermittent rebuild failure.",
+    "evidence": "Aether-CAD/dev/docs/reality/data/Extrude_Stopping_Controls_2026_11_04.json",
+    "included_in_release": "alpha-0.1.103"
+  },
+  "conical_shoulder_evidence": "Aether-CAD/dev/docs/reality/data/Conical_Shoulder_2026_11_04.json",
+  "conical_shoulder_scope": "Exact native cone frames and preserved boundary topology restore Fillet/Chamfer shoulder selection. Browser verification uses an immutable copy of the saved Test hybrid Part 1 on Chromium and WebKit; live user files were not edited.",
+  "feature_input_feedback_evidence": "Aether-CAD/dev/docs/reality/data/Feature_Input_Feedback_2026_11_04.json",
+  "feature_input_feedback_scope": "Shared persistent native edge/face selection and failed-input feedback, whole-face constant-radius Fillet and equal-distance Chamfer recovery without changing requested size or dropping boundaries, native topology identity cache and torus frame repairs. Both browsers pass 0.020 inch face finishing, visible error pixels, correction, save and editable reopen on disposable copies. No live user document edits.",
+  "feature_selection_removal_evidence": "Aether-CAD/dev/docs/reality/data/Feature_Selection_Removal_2026_11_05.json",
+  "feature_selection_removal_scope": "Shared native input removal by repeat viewport click or exact row button, including failed previews and reopened history. Chromium and WebKit qualification; live user files unchanged. Full feature parity remains active.",
+  "drafted_stops_evidence": "Aether-CAD/dev/docs/reality/data/Extrude_Drafted_Stops_2026_11_05.json",
+  "drafted_stops_scope": "Native drafted stopping surfaces, reference-ordered Extrude controls, latest-preview acceptance and shared Boolean operand isolation. Full UI 2194 passed / 1 skipped, engine 1324 passed, native service 323 passed. Both browser control and face-removal workflows, all 17 modeling steps, hosted/standalone Home and matching worker gates pass. Live user documents unchanged. Complete Onshape parity remains open; causal connection of the earlier intermittent Hole failure is not established.",
+  "surface_extrude_evidence": "Aether-CAD/dev/docs/reality/data/Extrude_Surface_2026_11_05.json",
+  "surface_extrude_scope": "Unified Solid/Surface/Thin controls and native Surface extents, adjoining-sheet Add, stable IDs and guarded Part23/codec26 persistence. Frontend 2198 passed / 1 skipped, engine 1348 passed, native service 326 passed, both browsers 9 control workflows, all 17 modeling steps and hosted/standalone Home. Complete feature parity remains open; live user documents unchanged.",
+  "end_on_controls_evidence": "Aether-CAD/dev/docs/reality/data/Feature_End_On_Controls_2026_11_05.json",
+  "end_on_controls_scope": "CAD109/UI38 activated: shared UI277 dot/cross axis presentation, stable end-on native feature and Section dragging, coincident callouts, browser-native canvas selection prevented during feature-window drag. 2208 frontend / 1362 engine / 331 native / 986 shared UI tests; both browser control/removal and Section/assembly gates pass; all installed files verified. Full feature parity remains active.",
+  "latest_qualified_feature_release": {
+    "app": "cad",
+    "release": "alpha-0.1.117",
+    "sha256": "e0599a0b7e76f9c3060cb9deecaee9e57c40598a5f07e254fc723519b9f9da88",
+    "source_commit": "16a3381db5a0712e2bb1a2a44f9774bd306ae0eb",
+    "files": 3576,
+    "activated": true,
+    "all_files_verified": true,
+    "other_apps_unchanged": true,
+    "restart_required": false,
+    "https_origin": "https://aetherstudio.local:8780",
+    "live_user_documents_modified": false,
+    "unauthenticated_https_status": 302
+  },
+  "surface_outputs_evidence": "../Aether-CAD/dev/docs/reality/data/Extrude_Surface_Outputs_2026_11_05.json",
+  "surface_outputs_scope": "CAD110: independent native New Surface sheets, whole-sketch picking, stable curve/body identity for UI and agents, Part25/codec28. Exact Part1 click/\u00d7 removal reverified in Chromium and WebKit. Surface Add grouping and full feature parity remain open.",
+  "surface_add_evidence": "../Aether-CAD/dev/docs/reality/data/Extrude_Surface_Add_2026_11_05.json",
+  "surface_add_scope": "CAD111 installed: connected Surface Add groups/bridges retain native target identities; detached additions refuse; Part26/codec29. Shared preview deduplicates blur and reuses atomic candidates without allowing pending/failed Apply. 2213 frontend / 1384 engine / 38 codec; packaged native 336 passed, one obsolete version assertion corrected and all 58 format checks passed on unchanged build. Both browsers pass 16 controls and four exact Part1 face-removal cases; 17 modeling and both Home paths pass. All 3576 installed files verified; other apps/live documents unchanged. Full feature parity remains active.",
+  "oblique_draft_evidence": "../Aether-CAD/dev/docs/reality/data/Extrude_Oblique_Draft_2026_11_05.json",
+  "oblique_draft_scope": "CAD112: native planar oblique Draft, exact stopping caps/depth and shared draft/thickness controls. 1400 engine, 2213 frontend / 1 existing skip, 340 packaged native; 17 controls and four exact Part1 removal workflows per browser; 17 modeling steps and both Home paths pass. All 3576 installed files verified; other apps/live documents unchanged. Curved oblique draft and complete Extrude parity remain open.",
+  "extrude_picker_evidence": "../Aether-CAD/dev/docs/reality/data/Extrude_Picker_Focus_2026_11_05.json",
+  "extrude_picker_scope": "Unified Solid/Surface/Thin profile selector; independent pointer/keyboard focus for profiles and stopping references; native source face/body reselection during history preview. 2,215 frontend tests, 18 control workflows and four Part 1 removal cases in each browser; 17 modeling steps; hosted/standalone Home. Unchanged native runtime reuses qualified CAD112 engine/native evidence.",
+  "extrude_mode_selection_evidence": "../Aether-CAD/dev/docs/reality/data/Extrude_Mode_Selections_2026_11_05.json",
+  "extrude_mode_selection_scope": "Explicit removals and empty selections survive Solid/Surface/Thin changes. Complete connected boundaries convert by contributors, exact return selections are retained, and partial cells are not guessed. 2,218 frontend tests, 20 control workflows and four Part 1 removal cases in each browser, 17 native modeling steps, picking and both Home paths. Same native runtime reuses CAD112 engine/native evidence.",
+  "extrude_direction_evidence": "../Aether-CAD/dev/docs/reality/data/Extrude_Direction_References_2026_11_05.json",
+  "extrude_direction_scope": "CAD115: persistent native straight-edge and construction Axis directions for Solid, Thin and Surface; shared native preview handles and reliable boundary picking. Part27/codec30, old-reader refusal and unchanged legacy geometry. 2,224 frontend tests / 1 existing skip; 1,418 engine; 41 codec; native suite 338 passed and four version-only assertions corrected with all 11 affected-suite tests passing. Both browsers pass 21 control workflows and four exact Part 1 removal cases; 17 modeling steps and both Home paths pass. All 3,576 installed files verified; other apps/live documents unchanged. Full feature parity remains active.",
+  "extrude_curved_draft_evidence": "../Aether-CAD/dev/docs/reality/data/Extrude_Curved_Draft_2026_11_05.json",
+  "extrude_curved_draft_scope": "CAD116: smooth closed curved oblique Draft for Solid/Thin, checked native wall angles/position, cap winding, exact stop trimming and shared controls. 2,224 frontend / 1 existing skip; 1,440 engine; native full suite 342 passed, two new curved-volume assertions aligned with the engine tolerance and all eight affected cases passed on unchanged product bytes. Both browsers pass 23 controls and four exact Part 1 selection-removal cases; all 17 modeling steps and both Home paths pass. All 3,576 installed files verified; other apps/live documents unchanged. Sharp curved corners and full feature parity remain open.",
+  "extrude_face_axis_evidence": "../Aether-CAD/dev/docs/reality/data/Extrude_Face_Axes_2026_11_05.json",
+  "extrude_face_axis_scope": "CAD117: native cylinder/cone Extrude direction references, Part28/codec31 and shared saved-face identity fix. 2229 frontend / 1 existing skip, 1456 engine, 44 codec; 352 native cases covered after correcting a version-only assertion. Both browsers: 25 control workflows and four exact Part1 removal cases. 17 modeling steps and hosted/standalone Home passed. All 3576 installed files verified; other apps/live documents unchanged. Full parity remains open.",
+  "feature_layout_cache_evidence": "../Aether-CAD/dev/docs/reality/data/History_Cache_Key_Order_2026_11_05.json",
+  "feature_layout_cache_scope": "CAD118: first-pass reference layout alignment across 19 feature variants / 17 dialogs, live Aether UI gallery; canonical history cache keys prevent unchanged JSON key ordering from rebuilding history. 2230 frontend / 1 skipped, 1458 engine, 352 native tests; 25 controls per browser, 17 modeling steps and both Home paths pass. All 3576 packaged files verified. Deeper intermittent native geometry divergence remains tracked; full parity remains open.",
+  "example_editability_evidence": "../Aether-CAD/dev/docs/reality/data/Example_Editability_2026_11_05.json",
+  "example_editability_scope": "CAD119: 14 native examples / 165 Parts; 708 trial edits, 707 successful and one Shuttle smooth-loft trial refused. Added seven dimension-editable Parts covering piping, patterns, mirror, Boolean, split, draft, shell and thicken. HTTP and live MCP authoring, UI/agent shared history, exact pipe route edit, gallery and saved reopen verified. 2230 frontend tests; native worker identical to CAD118. All 3580 installed files verified. Legacy fixed contours and shared-worker stress failure remain documented."
+}

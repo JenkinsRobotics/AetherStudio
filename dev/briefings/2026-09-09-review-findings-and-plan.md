@@ -1,10 +1,10 @@
 # Suite review — findings log and fix plan (2026-09-09)
 
 Four-agent review of the uncommitted Aether Suite work (Aether CAD,
-`core/`, `studio/`, `animacore/` diff), requested by Jonathan. Every
+`core/`, `studio/`, `aether_animation/` diff), requested by Jonathan. Every
 finding below was verified against the code; items marked **[executed]**
 were confirmed by running the module. Baseline at review time: all
-suites green — 188 CAD / 81 core-engine / 149 core-ui / 1197 animacore /
+suites green — 188 CAD / 81 core-engine / 149 core-ui / 1197 aether_animation /
 39 host tests, all typechecks and builds pass.
 
 **Status: LOGGED, NOT STARTED.** Jonathan's direction: Codex finishes
@@ -14,10 +14,10 @@ per the normal process when work starts.
 
 ---
 
-## A. Blockers — contract-breaking (Claude lane, `animacore/`)
+## A. Blockers — contract-breaking (Claude lane, `aether_animation/`)
 
 - [ ] **A1. Failed mutations commit anyway.** [executed]
-  `animacore/aether_workspace.py:838-851` — `mutate()` swaps the draft
+  `aether_animation/aether_workspace.py:838-851` — `mutate()` swaps the draft
   into canonical state *before* `assembly_id` validation and before
   `mutation_result` projection. A failed `set_dof_value` (unknown
   assembly) returns `ok: false` yet advances revision 7→8; the client
@@ -27,7 +27,7 @@ per the normal process when work starts.
   mutation leaves revision and graph hash unchanged.
 
 - [ ] **A2. Diagnostics never surface.** [executed]
-  `animacore/aether_workspace.py:556-576` — `_current_issues` adds a
+  `aether_animation/aether_workspace.py:556-576` — `_current_issues` adds a
   limit-violation diagnostic only if its ID is NOT in
   `solution["diagnostic_ids"]`, which always contains it (identical
   inputs hash to identical IDs). Result: `projection.issues == []` and
@@ -37,7 +37,7 @@ per the normal process when work starts.
   Fix: un-invert the filter; materialize solve diagnostics. Tests:
   assert `issues`/`diagnostics` *contents*, not just shape.
 
-## B. High — projection fidelity (Claude lane, `animacore/`)
+## B. High — projection fidelity (Claude lane, `aether_animation/`)
 
 - [ ] **B1. Dangling BOM `parent_row_id`.** [executed]
   `aether_workspace.py:786-791` — suppressed parent's row is filtered
@@ -68,18 +68,18 @@ per the normal process when work starts.
 
 - [ ] **C1. Two mutation channels over one graph type.**
   Bridge verbs enforce `expected_revision` + clone-swap;
-  `animacore/aether_project.py:135-136` (`edit_project`, called from
+  `aether_animation/aether_project.py:135-136` (`edit_project`, called from
   `core/host/cad_settings.py`) mutates live state, bumps revision with
   no expected-revision check, and raises raw `KeyError` on missing
   keys. No shared locking if both channels touch one file. Decision
   needed (Request row): one concurrency discipline, likely routing the
   host through the same validated mutate path.
-- [ ] **C2. Engine imports host assets.** `animacore/cad_document.py:10-12`
+- [ ] **C2. Engine imports host assets.** `aether_animation/cad_document.py:10-12`
   loads `core/assets/cad/units.json` at import time from outside the
   package — layering inversion; also drags display-units/trash
   presentation concerns into the engine. Fix: ship units data inside
   the package or inject it.
-- [ ] **C3. `/rpc` drive-by surface.** `animacore/httpbridge.py:53-55`
+- [ ] **C3. `/rpc` drive-by surface.** `aether_animation/httpbridge.py:53-55`
   sends `Access-Control-Allow-Origin: *` on an unauthenticated bridge
   that can read/write files under `--root` (binds 127.0.0.1, but any
   web page in the browser can call it). Tighten: origin allowlist or
@@ -89,7 +89,7 @@ per the normal process when work starts.
   collide across sessions (`aether_workspace.py:319`).
 - [ ] **C5. Dual fastened-mate truth.** TS
   `core/engine/src/assembly/transforms.ts:104` (viewport proof) vs
-  canonical Python `animacore/mates.py`. Documented as noncanonical,
+  canonical Python `aether_animation/mates.py`. Documented as noncanonical,
   but it is a second live representation of mate meaning. Needs a
   retirement plan once the bridge covers the Part-session flow.
 
@@ -100,7 +100,12 @@ Posture verified GOOD: salted scrypt, `secrets` tokens hashed at rest,
 checks, admin/owner authz with real negative tests, traversal blocked,
 127.0.0.1 default with HTTPS forced for non-loopback. Remaining:
 
-- [ ] **D1. Pre-auth slowloris on the global lock.**
+- [x] **D1. Pre-auth slowloris on the global lock.** [executed 2026-09-12 —
+  body read and header checks moved outside `host.lock`; only `dispatch` is
+  mutually exclusive; the 500 path's `rollback()` kept under the lock because
+  the store is one shared connection. This was the concurrency ceiling, not
+  just a DoS: every POST in the server was serialized. Regression test
+  verified against a reverted build.]
   `core/host/server.py:783,805,843` — entire request including body
   read runs inside one `host.lock`; 15 s socket timeout per recv means
   one dribbling client blocks every user. Fix: read body before
@@ -194,7 +199,7 @@ task filed, CONVENTIONS.md law 3 added. No code changes.
 then the F5 integration commit so five weeks of work stops living
 untracked. ~30 min of work; F1/F2 must land BEFORE any broad add.
 
-**Phase 2 — Claude backend packet (claim `animacore/aether_workspace.py`
+**Phase 2 — Claude backend packet (claim `aether_animation/aether_workspace.py`
 + tests):** A1, A2, then B1–B5 with the missing negative/numeric tests.
 Each fix ships with the test that would have caught it.
 
@@ -221,7 +226,7 @@ morning review; core/engine 81→396 tests, CAD 188→340, `src/sketch/`
 12→62 modules).
 
 **Verification: all green, claims check out.** 340 CAD / 396 engine /
-149 UI / 1197 animacore / 39 host; all typechecks + builds pass.
+149 UI / 1197 aether_animation / 39 host; all typechecks + builds pass.
 
 **Quality verdict on the new wave: excellent — no velocity damage.**
 Sampled engine modules contain real math (Levenberg–Marquardt solver
@@ -247,7 +252,7 @@ via a global window custom event (disposed correctly).
   in the app tree — carries E2, E4, and the only `as any` casts in app
   src (lines 68, 298). Recommend Codex's cleanup packet targets this
   file first, before the god-file split.
-- A1/A2, B1-B5, C*, D* — unchanged; `animacore/` and `core/host/`
+- A1/A2, B1-B5, C*, D* — unchanged; `aether_animation/` and `core/host/`
   untouched by this wave.
 - F1 — still open: ` REFERENCE CAD` remains unignored (222/236 ruff
   errors).

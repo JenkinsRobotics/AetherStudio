@@ -1,0 +1,78 @@
+{
+  "sketch-core-test": {
+    "exitCode": 0,
+    "log": "/Users/jonathanjenkins/GITHUB/aether-platform/.verification/test/sketch-core-test.log"
+  },
+  "sketch-core-typecheck": {
+    "exitCode": 0,
+    "log": "/Users/jonathanjenkins/GITHUB/aether-platform/.verification/test/sketch-core-typecheck.log"
+  },
+  "session-test": {
+    "exitCode": 0,
+    "log": "/Users/jonathanjenkins/GITHUB/aether-platform/.verification/test/session-test.log"
+  },
+  "session-typecheck": {
+    "exitCode": 0,
+    "log": "/Users/jonathanjenkins/GITHUB/aether-platform/.verification/test/session-typecheck.log"
+  },
+  "ui-test": {
+    "exitCode": 0,
+    "log": "/Users/jonathanjenkins/GITHUB/aether-platform/.verification/test/ui-test.log"
+  },
+  "ui-typecheck": {
+    "exitCode": 0,
+    "log": "/Users/jonathanjenkins/GITHUB/aether-platform/.verification/test/ui-typecheck.log"
+  },
+  "studio-test": {
+    "exitCode": 0,
+    "log": "/Users/jonathanjenkins/GITHUB/aether-platform/.verification/test/studio-test.log"
+  },
+  "cad-test": {
+    "exitCode": 0,
+    "log": "/Users/jonathanjenkins/GITHUB/aether-platform/.verification/test/cad-test.log",
+    "note": "Successful final targeted rerun after migration path/config correction"
+  },
+  "map-test": {
+    "exitCode": 0,
+    "log": "/Users/jonathanjenkins/GITHUB/aether-platform/.verification/test/map-test.log"
+  },
+  "sketch-test": {
+    "exitCode": 0,
+    "log": "/Users/jonathanjenkins/GITHUB/aether-platform/.verification/test/sketch-test.log"
+  },
+  "io-test": {
+    "exitCode": 0,
+    "log": "/Users/jonathanjenkins/GITHUB/aether-platform/.verification/test/io-test.log"
+  },
+  "drive-test": {
+    "exitCode": 0,
+    "log": "/Users/jonathanjenkins/GITHUB/aether-platform/.verification/test/drive-test.log"
+  },
+  "platform-python": {
+    "exitCode": 0,
+    "log": "/Users/jonathanjenkins/GITHUB/aether-platform/.verification/test/platform-python.log"
+  },
+  "animation-python": {
+    "exitCode": 0,
+    "log": "/Users/jonathanjenkins/GITHUB/aether-platform/.verification/test/animation-python.log"
+  },
+  "cad-service": {
+    "exitCode": 0,
+    "log": "/Users/jonathanjenkins/GITHUB/aether-platform/.verification/test/cad-service.log"
+  },
+  "map-player": {
+    "exitCode": 0,
+    "log": "/Users/jonathanjenkins/GITHUB/aether-platform/.verification/test/map-player.log",
+    "note": "Successful final targeted rerun after migration path/config correction"
+  },
+  "cad-engine": {
+    "exitCode": 0,
+    "log": "/Users/jonathanjenkins/GITHUB/aether-platform/.verification/test/cad-engine.log",
+    "note": "Successful final targeted rerun after migration path/config correction"
+  },
+  "freecad": {
+    "exitCode": 0,
+    "log": "/Users/jonathanjenkins/GITHUB/aether-platform/.verification/test/freecad.log",
+    "note": "Successful final targeted rerun after migration path/config correction"
+  }
+}

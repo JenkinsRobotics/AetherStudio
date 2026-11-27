@@ -1,0 +1,111 @@
+
+> aether-map@0.0.0 test
+> vitest run --maxWorkers=2 --minWorkers=1
+
+
+ RUN  v3.2.7 /Users/jonathanjenkins/GITHUB/Aether-Map
+
+ ✓ src/SurfaceCanvas.test.tsx (44 tests) 279ms
+ ✓ src/output-session.test.tsx (8 tests) 23ms
+ ✓ src/output-surface.test.tsx (9 tests) 52ms
+ ✓ src/autosave.test.ts (7 tests) 10ms
+ ✓ src/svg-import.test.ts (11 tests) 20ms
+ ✓ src/panels/AssetBrowser.test.tsx (6 tests) 169ms
+ ✓ src/features/VectorFill.test.tsx (4 tests) 54ms
+ ✓ src/App.test.tsx (30 tests) 8590ms
+   ✓ Aether Map > Properties follows the selection > creating a surface after selecting an output or scene reveals the new surface properties  618ms
+   ✓ Aether Map > Properties follows the selection > selecting a surface reopens Properties and edits that surface  307ms
+   ✓ Aether Map > Properties follows the selection > reveals output properties on selection even after the panel was closed  302ms
+   ✓ Aether Map > undoes the surface it just added  361ms
+   ✓ Aether Map > keeps each scene's surfaces separate, and shows whose they are  531ms
+   ✓ Aether Map > opens independent bottom panels and keeps export in the document menu  400ms
+   ✓ Aether Map > switches rooms from sidebar navigation and keeps the document with a Mapping-only toolbar  683ms
+   ✓ Aether Map > defaults Main to one layer per surface and gives each surface V1/A1  352ms
+   ✓ component deletion > deletes a selected cube through the Layers footer, preserves both scenes, and undoes all faces together  828ms
+   ✓ component deletion > deletes a whole cube from the toolbar, then only one face when a face is selected  515ms
+   ✓ component deletion > deletes the selected box with the canvas Delete key  336ms
+   ✓ deletes the last output from the toolbar without deleting a previously selected cube, and undoes it  586ms
+ ✓ src/panels/ShowWorkspace.test.tsx (4 tests) 79ms
+ ✓ src/video-sync.test.ts (9 tests) 15ms
+ ✓ src/live/output-live.test.tsx (2 tests) 12ms
+ ✓ src/features/VisualEffects.test.tsx (2 tests) 20ms
+ ✓ src/panels/ProgramPanel.test.tsx (5 tests) 83ms
+ ✓ src/open-show-tabs.test.ts (3 tests) 3ms
+ ✓ src/live/audio.test.ts (2 tests) 2ms
+ ✓ src/MappingControls.test.tsx (2 tests) 71ms
+ ✓ src/location-history.test.ts (2 tests) 9ms
+ ✓ src/mapping-preferences.test.ts (2 tests) 3ms
+ ✓ src/AppErrorBoundary.test.tsx (1 test) 50ms
+ ✓ src/scene-tree.test.ts (31 tests) 8ms
+ ✓ src/features/shader-motion.test.ts (13 tests) 134ms
+ ✓ src/outputs.test.ts (12 tests) 6ms
+ ✓ src/surface-assets.test.ts (12 tests) 6ms
+ ✓ src/features/features.test.ts (11 tests) 12ms
+ ✓ src/timeline-edit.test.ts (8 tests) 8ms
+ ✓ src/show-file.test.ts (20 tests) 8ms
+ ✓ src/mask/tools.test.ts (14 tests) 9ms
+ ✓ src/playback.test.ts (20 tests) 4ms
+ ✓ src/features/shape-groups.test.ts (8 tests) 9ms
+ ✓ src/automation/commands.test.ts (12 tests) 37ms
+ ✓ src/assets/openverse.test.ts (13 tests) 6ms
+ ✓ src/timelines.test.ts (6 tests) 11ms
+ ✓ src/layer-transform.test.ts (7 tests) 7ms
+ ✓ src/surface-timelines.test.ts (4 tests) 8ms
+ ✓ src/output-schedule.test.ts (11 tests) 34ms
+ ✓ src/viewport.test.ts (16 tests) 4ms
+ ✓ src/layer-tree-commands.test.ts (7 tests) 7ms
+ ✓ src/mask/geometry.test.ts (13 tests) 5ms
+ ✓ src/mask/curves.test.ts (7 tests) 8ms
+ ✓ src/artboards.test.ts (14 tests) 3ms
+ ✓ src/visual-placement.test.ts (3 tests) 7ms
+ ✓ src/visual-document.test.ts (5 tests) 8ms
+ ✓ src/history.test.ts (11 tests) 4ms
+ ✓ src/clips.test.ts (13 tests) 3ms
+ ✓ src/visual-commands.test.ts (4 tests) 5ms
+ ✓ src/screens.test.ts (9 tests) 3ms
+ ✓ src/layer-folders.test.ts (5 tests) 5ms
+ ✓ src/features/scene-presets.test.ts (5 tests) 9ms
+ ✓ src/content-placement.test.ts (4 tests) 6ms
+ ✓ src/masks.test.ts (10 tests) 4ms
+ ✓ src/projection-export/geometry.test.ts (5 tests) 7ms
+ ✓ src/media-pool.test.ts (3 tests) 9ms
+ ✓ src/mask/shape-surface.test.ts (8 tests) 4ms
+ ✓ src/group-interaction.test.ts (4 tests) 3ms
+ ✓ src/surface-interaction.test.ts (5 tests) 3ms
+ ✓ src/source-picture.test.ts (3 tests) 4ms
+ ✓ src/homography.test.ts (7 tests) 3ms
+ ✓ src/crop-snap.test.ts (4 tests) 2ms
+ ✓ src/mask/regions.test.ts (4 tests) 9ms
+ ✓ src/content-bounds.test.ts (4 tests) 5ms
+ ✓ src/output-connection.test.ts (5 tests) 3ms
+ ✓ src/panels/map-ribbon-layout.test.ts (2 tests) 4ms
+ ✓ src/scene-size.test.ts (3 tests) 4ms
+ ✓ src/features/drawn.test.ts (3 tests) 5ms
+ ✓ src/corner-welds.test.ts (3 tests) 5ms
+ ✓ src/mask/polygon-surface.test.ts (4 tests) 4ms
+ ✓ src/scene-mix.test.ts (3 tests) 4ms
+ ✓ src/output-view.test.ts (3 tests) 4ms
+ ✓ src/features/audio-response.test.ts (31 tests) 10ms
+ ✓ src/visual-targets.test.ts (2 tests) 3ms
+ ✓ src/projection-workflow.test.ts (3 tests) 3ms
+ ✓ src/assets/sources.test.ts (5 tests) 3ms
+ ✓ src/features/shader-defaults.test.ts (2 tests) 7ms
+ ✓ src/deployed-layout.test.ts (1 test) 5ms
+ ✓ src/features/shader-looks.test.ts (2 tests) 5ms
+ ✓ src/live/timeline-audio-engine.test.ts (3 tests) 3ms
+ ✓ src/live/audio-analysis.test.ts (2 tests) 3ms
+ ✓ src/features/transparent-png.test.ts (1 test) 3ms
+ ✓ src/live/audio-beat.test.ts (2 tests) 2ms
+ ✓ src/deployed-playback.test.ts (2 tests) 2ms
+ ✓ src/mask/bend.test.ts (2 tests) 8ms
+ ✓ src/deployment-readiness.test.ts (2 tests) 2ms
+ ✓ src/features/drawing-replay.test.ts (2 tests) 2ms
+ ✓ src/create-document.test.ts (2 tests) 3ms
+ ✓ src/features/shader-parameter-controls.test.ts (1 test) 2ms
+ ✓ src/format.test.ts (2 tests) 1ms
+
+ Test Files  86 passed (86)
+      Tests  621 passed (621)
+   Start at  11:06:19
+   Duration  28.73s (transform 4.57s, setup 0ms, collect 29.59s, tests 10.08s, environment 4.61s, prepare 3.28s)
+

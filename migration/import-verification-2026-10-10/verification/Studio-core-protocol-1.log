@@ -1,0 +1,4 @@
+
+> @aether/protocol@0.1.0-alpha.1 build
+> tsc -p tsconfig.json
+

@@ -1,5 +1,14 @@
 # Character pack format — needs standardizing
 
+> **Ownership clarification — November 7, 2026.** Portable character packs remain
+> a joint authoring/runtime contract, with JaegerAnimation's `character/v1`
+> loader as the current reference. Aether Avatar will own digital-character
+> presentation/customization; Animation owns physical mechanism documents and
+> motion. Mochi is the proving ground for reusable character capabilities
+> intended for JP01. Keep packs and mechanism documents separate, connected by
+> explicit references and mappings. The format mismatch below remains open.
+> See [current scope](../../../Aether-Animation/PRODUCT_SCOPE.md).
+
 > **Status:** open. Two formats describe the same character today.
 > Dated 2026-07-26. Nothing here is implemented.
 >
@@ -32,7 +41,7 @@ The same character also ships inside JaegerAnimation at
 
 | | AnimaCore `pack/v1` | JaegerAnimation `character/v1` |
 |---|---|---|
-| Defined in | `animacore/pack.py` | `jaeger_animation/characters.py` |
+| Defined in | `aether_animation/pack.py` | `jaeger_animation/characters.py` |
 | Manifest | `pack.yaml` | `character.yaml` |
 | Identity | `id` | `character` |
 | Unit of address | **slot** — a flat name | **expression x mouth state** — two axes |

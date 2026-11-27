@@ -1,0 +1,18 @@
+
+> @aether/session@0.2.0-alpha.5 test
+> vitest run
+
+
+ RUN  v3.2.7 /Users/jonathanjenkins/GITHUB/aether-platform/core/session
+
+ ✓ applications.test.tsx (6 tests) 69ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  12:30:52
+   Duration  781ms (transform 26ms, setup 0ms, collect 110ms, tests 69ms, environment 333ms, prepare 53ms)
+
+
+> @aether/session@0.2.0-alpha.5 typecheck
+> tsc --noEmit
+

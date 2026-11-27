@@ -1,0 +1,89 @@
+Obtaining file:///Users/jonathanjenkins/GITHUB/aether-animation
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Obtaining file:///Users/jonathanjenkins/GITHUB/aether-cad
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Obtaining file:///Users/jonathanjenkins/GITHUB/aether-map
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Obtaining file:///Users/jonathanjenkins/GITHUB/aether-platform
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Requirement already satisfied: pyyaml>=6 in ./.venv/lib/python3.11/site-packages (from aether_animation==0.1.0) (6.0.3)
+Requirement already satisfied: pyserial>=3.5 in ./.venv/lib/python3.11/site-packages (from aether_animation==0.1.0) (3.5)
+Requirement already satisfied: numpy>=1.26 in ./.venv/lib/python3.11/site-packages (from aether_animation==0.1.0) (2.4.6)
+Requirement already satisfied: pillow>=10 in ./.venv/lib/python3.11/site-packages (from aether-platform==0.2.0a1) (12.3.0)
+Requirement already satisfied: pytest>=7 in ./.venv/lib/python3.11/site-packages (from aether_animation==0.1.0) (9.1.1)
+Requirement already satisfied: ruff in ./.venv/lib/python3.11/site-packages (from aether_animation==0.1.0) (0.16.10)
+Requirement already satisfied: imageio>=2.34 in ./.venv/lib/python3.11/site-packages (from aether_animation==0.1.0) (2.38.1)
+Requirement already satisfied: imageio-ffmpeg>=0.5 in ./.venv/lib/python3.11/site-packages (from aether_animation==0.1.0) (0.6.0)
+Requirement already satisfied: iniconfig>=1.0.1 in ./.venv/lib/python3.11/site-packages (from pytest>=7->aether_animation==0.1.0) (2.3.1)
+Requirement already satisfied: packaging>=22 in ./.venv/lib/python3.11/site-packages (from pytest>=7->aether_animation==0.1.0) (26.3)
+Requirement already satisfied: pluggy<2,>=1.5 in ./.venv/lib/python3.11/site-packages (from pytest>=7->aether_animation==0.1.0) (1.6.0)
+Requirement already satisfied: pygments>=2.7.2 in ./.venv/lib/python3.11/site-packages (from pytest>=7->aether_animation==0.1.0) (2.21.0)
+Building wheels for collected packages: aether_animation, aether-cad-service, aether-map-service, aether-platform
+  Building editable for aether_animation (pyproject.toml): started
+  Building editable for aether_animation (pyproject.toml): finished with status 'done'
+  Created wheel for aether_animation: filename=aether_animation-0.1.0-0.editable-py3-none-any.whl size=8092 sha256=2cfbb84d2403c9d091f9ab7ca7c3b047e33609908c3d095edaa5d3f72fb16226
+  Stored in directory: /private/var/folders/sw/9gk79bcn0r30dr3vk76whpxc0000gn/T/pip-ephem-wheel-cache-uik5gtl1/wheels/f9/61/96/4b35fc79895d8c8cd0f5f835df8030470423d06d4be0e9330f
+  Building editable for aether-cad-service (pyproject.toml): started
+  Building editable for aether-cad-service (pyproject.toml): finished with status 'done'
+  Created wheel for aether-cad-service: filename=aether_cad_service-0.2.0a1-0.editable-py3-none-any.whl size=5896 sha256=6fd07742a09c80ca6f01af17f0d95bfd135a20d5f515a54bbbc81eb5c6451559
+  Stored in directory: /private/var/folders/sw/9gk79bcn0r30dr3vk76whpxc0000gn/T/pip-ephem-wheel-cache-uik5gtl1/wheels/d4/44/38/1e4cbddc3026ef8f0c7e06e04d4bb7bcc0655ced1667afc3d3
+  Building editable for aether-map-service (pyproject.toml): started
+  Building editable for aether-map-service (pyproject.toml): finished with status 'done'
+  Created wheel for aether-map-service: filename=aether_map_service-0.2.0a1-0.editable-py3-none-any.whl size=5882 sha256=547c392405d4cb754b91c266e4a4e0e0c8d62ffcfc7a75ded0a685250ea31253
+  Stored in directory: /private/var/folders/sw/9gk79bcn0r30dr3vk76whpxc0000gn/T/pip-ephem-wheel-cache-uik5gtl1/wheels/85/fb/60/1a839cf547e6cfbe044c75c5b9326ba2de9cb6f4b095049a10
+  Building editable for aether-platform (pyproject.toml): started
+  Building editable for aether-platform (pyproject.toml): finished with status 'done'
+  Created wheel for aether-platform: filename=aether_platform-0.2.0a1-0.editable-py3-none-any.whl size=7097 sha256=5e8a6e200d56b0b46638158846647ae6d840cb4c4b72c76f22ef1828760259da
+  Stored in directory: /private/var/folders/sw/9gk79bcn0r30dr3vk76whpxc0000gn/T/pip-ephem-wheel-cache-uik5gtl1/wheels/19/11/79/1d194fd282258bd87b96e6505d4e4812b7e584510cdc3a8015
+Successfully built aether_animation aether-cad-service aether-map-service aether-platform
+Installing collected packages: aether-platform, aether_animation, aether-map-service, aether-cad-service
+  Attempting uninstall: aether-platform
+    Found existing installation: aether-platform 0.2.0a1
+    Uninstalling aether-platform-0.2.0a1:
+      Successfully uninstalled aether-platform-0.2.0a1
+  Attempting uninstall: aether_animation
+    Found existing installation: aether_animation 0.1.0
+    Uninstalling aether_animation-0.1.0:
+      Successfully uninstalled aether_animation-0.1.0
+  Attempting uninstall: aether-map-service
+    Found existing installation: aether-map-service 0.2.0a1
+    Uninstalling aether-map-service-0.2.0a1:
+      Successfully uninstalled aether-map-service-0.2.0a1
+  Attempting uninstall: aether-cad-service
+    Found existing installation: aether-cad-service 0.2.0a1
+    Uninstalling aether-cad-service-0.2.0a1:
+      Successfully uninstalled aether-cad-service-0.2.0a1
+
+Successfully installed aether-cad-service-0.2.0a1 aether-map-service-0.2.0a1 aether-platform-0.2.0a1 aether_animation-0.1.0
+
+[notice] A new release of pip is available: 26.1 -> 26.2.1
+[notice] To update, run: /Users/jonathanjenkins/GITHUB/aether-platform/.venv/bin/python -m pip install --upgrade pip
+Prepared. Start with .venv/bin/python -m core.host serve --data /an/explicit/separate/data-directory

@@ -1,0 +1,37 @@
+AETHER GITHUB CHECKOUT ADOPTION — 2026-10-10
+
+COMPLETE: active source imported from Temp Aether into seven GitHub checkouts.
+  AetherStudio: server, Drive, shared packages and Rust framework
+  Aether-CAD / Aether-Map / Aether-Animation / Aether-IO / Aether-Sketch / Aether-Vector
+
+Every source file was hash/mode verified before intentional path/documentation
+updates. New checkout Git HEADs and origins are unchanged. Starter/previous
+checkout files and original local repositories remain backed up in Temp Aether.
+No commits, pushes, production restart, user-data migration or installer ran.
+
+VERIFICATION
+All six application production builds passed after clean npm installs.
+Studio, Drive and all shared package builds passed.
+CAD frontend:883 passed /11 existing opt-in native tests skipped in this run.
+Map:621 passed. IO:3 passed. Sketch:12 passed.
+New Studio Python environment: imports resolve new app paths, not Temp Aether.
+Native-enabled CAD/Map service integration plus path tests:27 passed, no skips.
+Rust:13 passed; generated TypeScript build/types/runtime pass; compatibility45 pass.
+Studio doctor/package boundary check:12 roots, zero forbidden crossings.
+Disposable authenticated HTTP smoke:Studio,CAD,Map,Animation,IO,Sketch,Vector,Drive
+all served their pages and built JavaScript successfully.
+Map browser-test launch paths now reference AetherStudio; full browser suite was
+not rerun for this source relocation. No UI source behavior was changed.
+
+Framework rebuild is still in progress; this completes the repository adoption.
+Detailed hashes, original heads/origins, changed-path inventory and logs are in:
+/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10
+
+CLEANUP — 2026-10-10
+Jonathan authorized removal of Temp Aether and explicitly discarded its older
+Git histories. Verified no post-migration source changes, no missing imported
+files, identical Drive source and no active symlink/Python import dependencies.
+The folder and unnecessary partial archive were removed. Detailed migration
+evidence now lives in migration/import-verification-2026-10-10/. A small private
+retired development database was preserved separately; see cleanup JSON.
+Earlier source/backup paths above are historical, no longer active folders.

@@ -1,0 +1,10 @@
+import {subscribeDocumentChanges} from '../../core/session/document-changes';
+import React from '../../core/ui/node_modules/react';
+import {createRoot} from '../../core/ui/node_modules/react-dom/client';
+import {DocumentReviewPanel} from '../../core/ui/src/DocumentReviewPanel';
+import '../../core/ui/src/widgets.css';
+import '../../core/ui/src/StudioAppFrame.css';
+import '../../core/ui/tokens/tokens.css';
+const call=async(action:string,data={})=>{const response=await fetch(`/api/library/${action}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({app:'map',id:'discussion',...data})});const result=await response.json();if(!response.ok)throw Object.assign(Error(result.error),{status:response.status});return result;};
+const connection={key:'map:discussion',name:'Review fixture',branch:'Main',subscribeChanges:(listener)=>subscribeDocumentChanges('map','discussion',listener),flush:async()=>{},reload:async()=>{},call};
+createRoot(document.getElementById('root')!).render(<div className="aether-theme-model-studio aether-dark-theme" style={{height:800,width:340,background:'#191b1b',padding:12,color:'#ddd',boxSizing:'border-box'}}><DocumentReviewPanel connection={connection}/></div>);

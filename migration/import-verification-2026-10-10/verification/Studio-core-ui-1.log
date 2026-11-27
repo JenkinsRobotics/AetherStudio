@@ -1,0 +1,5 @@
+
+> @aether/ui@0.2.0-alpha.4 build:package
+> node emit-library.mjs
+
+Compiled Aether UI JavaScript and declarations.

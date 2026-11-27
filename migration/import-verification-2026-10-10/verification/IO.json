@@ -1,0 +1,41 @@
+{
+  "app": "IO",
+  "steps": [
+    {
+      "command": [
+        "npm",
+        "ci",
+        "--no-audit",
+        "--no-fund"
+      ],
+      "cwd": "/Users/jonathanjenkins/GITHUB/Aether-IO",
+      "exit_code": 0,
+      "seconds": 4.2,
+      "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/IO-0.log"
+    },
+    {
+      "command": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "cwd": "/Users/jonathanjenkins/GITHUB/Aether-IO",
+      "exit_code": 0,
+      "seconds": 4.6,
+      "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/IO-1.log"
+    },
+    {
+      "command": [
+        "npm",
+        "test",
+        "--",
+        "--maxWorkers=2",
+        "--minWorkers=1"
+      ],
+      "cwd": "/Users/jonathanjenkins/GITHUB/Aether-IO",
+      "exit_code": 0,
+      "seconds": 1.0,
+      "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/IO-2.log"
+    }
+  ]
+}

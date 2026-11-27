@@ -1,0 +1,28 @@
+{
+  "app": "Vector",
+  "steps": [
+    {
+      "command": [
+        "npm",
+        "ci",
+        "--no-audit",
+        "--no-fund"
+      ],
+      "cwd": "/Users/jonathanjenkins/GITHUB/Aether-Vector",
+      "exit_code": 0,
+      "seconds": 4.1,
+      "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/Vector-0.log"
+    },
+    {
+      "command": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "cwd": "/Users/jonathanjenkins/GITHUB/Aether-Vector",
+      "exit_code": 0,
+      "seconds": 3.8,
+      "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/Vector-1.log"
+    }
+  ]
+}

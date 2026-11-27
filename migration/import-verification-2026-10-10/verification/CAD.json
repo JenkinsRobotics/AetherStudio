@@ -1,0 +1,53 @@
+{
+  "app": "CAD",
+  "steps": [
+    {
+      "command": [
+        "npm",
+        "ci",
+        "--no-audit",
+        "--no-fund"
+      ],
+      "cwd": "/Users/jonathanjenkins/GITHUB/Aether-CAD/aether-engine",
+      "exit_code": 0,
+      "seconds": 1.9,
+      "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/CAD-0.log"
+    },
+    {
+      "command": [
+        "npm",
+        "ci",
+        "--no-audit",
+        "--no-fund"
+      ],
+      "cwd": "/Users/jonathanjenkins/GITHUB/Aether-CAD",
+      "exit_code": 0,
+      "seconds": 5.7,
+      "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/CAD-1.log"
+    },
+    {
+      "command": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "cwd": "/Users/jonathanjenkins/GITHUB/Aether-CAD",
+      "exit_code": 0,
+      "seconds": 13.8,
+      "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/CAD-2.log"
+    },
+    {
+      "command": [
+        "npm",
+        "test",
+        "--",
+        "--maxWorkers=2",
+        "--minWorkers=1"
+      ],
+      "cwd": "/Users/jonathanjenkins/GITHUB/Aether-CAD",
+      "exit_code": 0,
+      "seconds": 111.0,
+      "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/CAD-3.log"
+    }
+  ]
+}

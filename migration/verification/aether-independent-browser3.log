@@ -1,0 +1,98 @@
+
+Running 8 tests using 1 worker
+
+(node:5306) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 e2e/drive.spec.ts:9:1 › Drive files, previews, folders, sharing and recovery (2.3s)
+(node:5331) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 e2e/drive.spec.ts:35:1 › Drive organizations, workspaces and Map creation destination (1.9s)
+  ✓  3 e2e/drive.spec.ts:47:1 › Drive streams downloads, supports byte ranges, and renders in dark mode (4.4s)
+  ✓  4 e2e/drive.spec.ts:68:1 › Drive uses the shared home table with filters, selection, views and details (3.3s)
+  ✓  5 e2e/drive.spec.ts:115:1 › CAD home consumes the same table and preserves keyboard folder navigation (750ms)
+  ✘  6 e2e/drive.spec.ts:133:1 › My files keeps folders first and exposes real metadata and header sorting (7.5s)
+(node:5433) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  7 e2e/file-tabs.spec.ts:5:1 › open-show tabs save before switching, deduplicate, restore, create and close real files (5.2s)
+  ✓  8 e2e/map-global-sidebar.spec.ts:4:1 › global sidebar owns Map navigation and account while workspace tools remain usable (3.3s)
+
+
+  1) e2e/drive.spec.ts:9:1 › Drive files, previews, folders, sharing and recovery ──────────────────
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('dialog', { name: 'Review.txt' })
+    Expected substring: "Engineering review notes"
+    Error: strict mode violation: getByRole('dialog', { name: 'Review.txt' }) resolved to 2 elements:
+        1) <div role="dialog" aria-modal="true" class="aui-file-preview-scrim" aria-label="Preview of Review.txt">…</div> aka getByRole('dialog', { name: 'Preview of Review.txt' })
+        2) <div role="dialog" aria-modal="true" class="aui-dialog" aria-label="Review.txt">…</div> aka getByRole('dialog', { name: 'Review.txt', exact: true })
+
+    Call log:
+      - Expect "toContainText" getByRole('dialog', { name: 'Review.txt' }) with timeout 5000ms
+      - waiting for getByRole('dialog', { name: 'Review.txt' })
+
+
+      11 |   await create(page,'Folder','Train cart');await create(page,'Text document','Review.txt','Engineering review notes');
+      12 |   await expect(page.locator('[data-icon-missing]')).toHaveCount(0);
+    > 13 |   await action(page,'Review.txt','Open');await expect(page.getByRole('dialog',{name:'Review.txt'})).toContainText('Engineering review notes');await page.getByRole('button',{name:'Edit text',exact:true}).click();await page.getByLabel('File contents').fill('Engineering review notes updated');await page.getByRole('button',{name:'Save changes',exact:true}).click();await expect(page.getByRole('dialog')).toContainText('Engineering review notes updated');await page.getByRole('dialog').getByRole('button',{name:'Close',exact:true}).last().click();
+         |                                                                                                     ^
+      14 |   await action(page,'Review.txt','Versions and history');
+      15 |   await page.getByRole('region',{name:'Versions and history',exact:true}).getByRole('button',{name:'Create branch',exact:true}).click();
+      16 |   const branchDialog=page.getByRole('dialog',{name:'Create branch from Main',exact:true});
+        at /private/tmp/aether-project-migration-20261009/aether-map/e2e/drive.spec.ts:13:101
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/9392/drive-Drive-files-previews-folders-sharing-and-recovery/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/9392/drive-Drive-files-previews-folders-sharing-and-recovery/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/9392/drive-Drive-files-previews-folders-sharing-and-recovery/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/9392/drive-Drive-files-previews-folders-sharing-and-recovery/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) e2e/drive.spec.ts:133:1 › My files keeps folders first and exposes real metadata and header sorting 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('menuitem', { name: 'Upload files', exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('menuitem', { name: 'Upload files', exact: true }) with timeout 5000ms
+      - waiting for getByRole('menuitem', { name: 'Upload files', exact: true })
+
+
+      152 |   await expect(page.getByRole('navigation',{name:'Folder path'})).toContainText('My-files Z folder');
+      153 |   await page.getByRole('button',{name:'Create or upload',exact:true}).click();
+    > 154 |   await expect(page.getByRole('menuitem',{name:'Upload files',exact:true})).toBeVisible();
+          |                                                                             ^
+      155 |   await expect(page.getByRole('menuitem',{name:'Upload folder',exact:true})).toBeVisible();
+      156 | });
+      157 |
+        at /private/tmp/aether-project-migration-20261009/aether-map/e2e/drive.spec.ts:154:77
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/9392/drive-My-files-keeps-folde-b1607-metadata-and-header-sorting/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/9392/drive-My-files-keeps-folde-b1607-metadata-and-header-sorting/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/9392/drive-My-files-keeps-folde-b1607-metadata-and-header-sorting/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/9392/drive-My-files-keeps-folde-b1607-metadata-and-header-sorting/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    e2e/drive.spec.ts:9:1 › Drive files, previews, folders, sharing and recovery ───────────────────
+    e2e/drive.spec.ts:133:1 › My files keeps folders first and exposes real metadata and header sorting 
+  6 passed (37.0s)

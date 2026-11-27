@@ -1,0 +1,4 @@
+
+> @aether/session@0.2.0-alpha.5 typecheck
+> tsc --noEmit
+

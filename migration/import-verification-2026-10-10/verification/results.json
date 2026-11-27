@@ -1,0 +1,234 @@
+[
+  {
+    "app": "CAD",
+    "steps": [
+      {
+        "command": [
+          "npm",
+          "ci",
+          "--no-audit",
+          "--no-fund"
+        ],
+        "cwd": "/Users/jonathanjenkins/GITHUB/Aether-CAD/aether-engine",
+        "exit_code": 0,
+        "seconds": 1.9,
+        "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/CAD-0.log"
+      },
+      {
+        "command": [
+          "npm",
+          "ci",
+          "--no-audit",
+          "--no-fund"
+        ],
+        "cwd": "/Users/jonathanjenkins/GITHUB/Aether-CAD",
+        "exit_code": 0,
+        "seconds": 5.7,
+        "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/CAD-1.log"
+      },
+      {
+        "command": [
+          "npm",
+          "run",
+          "build"
+        ],
+        "cwd": "/Users/jonathanjenkins/GITHUB/Aether-CAD",
+        "exit_code": 0,
+        "seconds": 13.8,
+        "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/CAD-2.log"
+      },
+      {
+        "command": [
+          "npm",
+          "test",
+          "--",
+          "--maxWorkers=2",
+          "--minWorkers=1"
+        ],
+        "cwd": "/Users/jonathanjenkins/GITHUB/Aether-CAD",
+        "exit_code": 0,
+        "seconds": 111.0,
+        "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/CAD-3.log"
+      }
+    ]
+  },
+  {
+    "app": "Map",
+    "steps": [
+      {
+        "command": [
+          "npm",
+          "ci",
+          "--no-audit",
+          "--no-fund"
+        ],
+        "cwd": "/Users/jonathanjenkins/GITHUB/Aether-Map",
+        "exit_code": 0,
+        "seconds": 6.9,
+        "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/Map-0.log"
+      },
+      {
+        "command": [
+          "npm",
+          "run",
+          "build"
+        ],
+        "cwd": "/Users/jonathanjenkins/GITHUB/Aether-Map",
+        "exit_code": 0,
+        "seconds": 8.1,
+        "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/Map-1.log"
+      },
+      {
+        "command": [
+          "npm",
+          "test",
+          "--",
+          "--maxWorkers=2",
+          "--minWorkers=1"
+        ],
+        "cwd": "/Users/jonathanjenkins/GITHUB/Aether-Map",
+        "exit_code": 0,
+        "seconds": 29.8,
+        "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/Map-2.log"
+      }
+    ]
+  },
+  {
+    "app": "Animation",
+    "steps": [
+      {
+        "command": [
+          "npm",
+          "ci",
+          "--no-audit",
+          "--no-fund"
+        ],
+        "cwd": "/Users/jonathanjenkins/GITHUB/Aether-Animation/web",
+        "exit_code": 0,
+        "seconds": 4.2,
+        "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/Animation-0.log"
+      },
+      {
+        "command": [
+          "npm",
+          "run",
+          "build"
+        ],
+        "cwd": "/Users/jonathanjenkins/GITHUB/Aether-Animation/web",
+        "exit_code": 0,
+        "seconds": 4.7,
+        "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/Animation-1.log"
+      }
+    ]
+  },
+  {
+    "app": "IO",
+    "steps": [
+      {
+        "command": [
+          "npm",
+          "ci",
+          "--no-audit",
+          "--no-fund"
+        ],
+        "cwd": "/Users/jonathanjenkins/GITHUB/Aether-IO",
+        "exit_code": 0,
+        "seconds": 4.2,
+        "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/IO-0.log"
+      },
+      {
+        "command": [
+          "npm",
+          "run",
+          "build"
+        ],
+        "cwd": "/Users/jonathanjenkins/GITHUB/Aether-IO",
+        "exit_code": 0,
+        "seconds": 4.6,
+        "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/IO-1.log"
+      },
+      {
+        "command": [
+          "npm",
+          "test",
+          "--",
+          "--maxWorkers=2",
+          "--minWorkers=1"
+        ],
+        "cwd": "/Users/jonathanjenkins/GITHUB/Aether-IO",
+        "exit_code": 0,
+        "seconds": 1.0,
+        "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/IO-2.log"
+      }
+    ]
+  },
+  {
+    "app": "Sketch",
+    "steps": [
+      {
+        "command": [
+          "npm",
+          "ci",
+          "--no-audit",
+          "--no-fund"
+        ],
+        "cwd": "/Users/jonathanjenkins/GITHUB/Aether-Sketch",
+        "exit_code": 0,
+        "seconds": 5.2,
+        "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/Sketch-0.log"
+      },
+      {
+        "command": [
+          "npm",
+          "run",
+          "build"
+        ],
+        "cwd": "/Users/jonathanjenkins/GITHUB/Aether-Sketch",
+        "exit_code": 0,
+        "seconds": 5.2,
+        "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/Sketch-1.log"
+      },
+      {
+        "command": [
+          "npm",
+          "test",
+          "--",
+          "--maxWorkers=2",
+          "--minWorkers=1"
+        ],
+        "cwd": "/Users/jonathanjenkins/GITHUB/Aether-Sketch",
+        "exit_code": 0,
+        "seconds": 1.2,
+        "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/Sketch-2.log"
+      }
+    ]
+  },
+  {
+    "app": "Vector",
+    "steps": [
+      {
+        "command": [
+          "npm",
+          "ci",
+          "--no-audit",
+          "--no-fund"
+        ],
+        "cwd": "/Users/jonathanjenkins/GITHUB/Aether-Vector",
+        "exit_code": 0,
+        "seconds": 4.1,
+        "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/Vector-0.log"
+      },
+      {
+        "command": [
+          "npm",
+          "run",
+          "build"
+        ],
+        "cwd": "/Users/jonathanjenkins/GITHUB/Aether-Vector",
+        "exit_code": 0,
+        "seconds": 3.8,
+        "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/Vector-1.log"
+      }
+    ]
+  }
+]

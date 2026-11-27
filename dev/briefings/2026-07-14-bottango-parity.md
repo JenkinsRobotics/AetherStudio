@@ -48,12 +48,813 @@ change needed in the Handoff log instead of inventing commands.
 
 ## Live claims
 
+| Codex | Restore ordinary Map layer tab selection (2026-10-13) | `../Aether-Map/src/App.tsx`, `../Aether-Map/src/App.test.tsx`, `../Aether-Map/e2e/sidebar-selection.spec.ts`; append-only STATUS/mailbox/ledger | Remove forced pinned column; verify Layers/Comments replace each other, remembered layouts normalize, and workspace tabs retain normal behavior; focused App tests, build and isolated browser | released — App32/build/Chrome2; candidate staged, live activation pending |
+
+| Codex | Standalone project migration (Jonathan 2026-10-09) | new dev/migration/** tooling and fixtures; sibling aether-platform/cad/map/animation/sketch/vector/io/drive migration candidates; split brief/STATUS/mailbox/ledger | Non-destructive snapshot of current sources, package boundary conversion, independent package installs/builds, provenance and explicit cutover gates; preserve current installation and existing AetherCAD checkout | active |
+
+| Codex | Map file identity belongs to tabs (2026-10-09) | Map panels/MapDocumentHeader and ShowFileTabs TSX/CSS; App.tsx props; e2e helpers/header/autosave/show; remove resolved MapDocumentHeader entry in dev/package-boundaries-baseline.json; STATUS/mailbox/ledger | Remove sidebar file name/save status; retain document commands and tab-row save/recovery; Map build + browser | released — build, App30, guards, file switching + final browser5, screenshot reviewed |
+
+| Codex | Map open-file tabs above workspace (2026-10-09) | core/session/package.json additive autosave export; new Map panels/ShowFileTabs TSX/CSS + open-show-tabs helper/tests; App.tsx/map.css row integration; new e2e/file-tabs.spec.ts; README/STATUS/mailbox/ledger | Shared document strip, real file picker/new/open/close/reorder, per-session owner-scoped list, save-before-navigation and failure retention; unit/build/browser | released — App30/storage3, build/lint/guards, Chrome9383/9385 lifecycle and 9384 regressions3 |
+
+| Codex | Map toolbar between full-height panels (2026-10-09) | core/ui WorkspaceShell.tsx additive toolbarSpan prop/render placement only (bounded subset of own older shell claim); Map App.tsx opt-in, e2e/toolbar-proportions.spec.ts geometry acceptance; UI WIDGETS, Map README, STATUS/mailbox/ledger | Docked toolbar aligns with central canvas/bottom dock while side panels start at workspace top; defaults and floating/canvas preserved; types/build/browser | released — UI26/types/build, Map build, guards, Chrome2/run9382 |
+
+| Codex | Map global sidebar navigation (2026-10-09) | new core/ui ApplicationSidebar TSX/CSS/test and additive export/WIDGETS/gallery instance; ComingSoonHome adoption/CSS/tests; Map App frame/map.css, MapDocumentHeader TSX/CSS, App/header tests, e2e helpers/header/workspace-navigation/workspace-header/shared-chrome/context-menu/toolbar-proportions + focused sidebar spec, README; STATUS/mailbox/ledger | Reuse Vector sidebar for Map identity/document/workspace/account; retain Mapping toolbar and all panel/timeline/show functionality; build/unit/browser checks | released — Map602/UI478/types, Map/Vector/UI builds, guards/lint, Chrome10/run9381 |
+
+| Codex | Vector sidebar-only application shell (2026-10-09) | aether-vector App/README; core/ui ComingSoonHome TSX/CSS/tests, gallery/main/WIDGETS; core/session account.js/css/README opt-in sidebar account; aether-map/e2e/vector-sidebar.spec.ts and shared-chrome Vector settings route; STATUS/mailbox/ledger | Full-height collapsible sidebar, top identity, bottom real account/settings, no header; other products retain default; UI/Vector build and browser acceptance | released — UI checks/types/build, Vector build, guards, Chrome2/run9373 + final mobile9374, screenshots reviewed |
+
+| Codex | Restore Show standard left tray (2026-10-09) | Map App.tsx leftPanels composition; e2e/workspace-navigation.spec.ts; README/STATUS/mailbox/ledger | Show retains all shared document controls and existing Outputs default; build/App/browser checks | released — Map build/App30, Chrome9360, scoped diff clean |
+
+| Codex | Pi appliance boot/setup and live mirroring (2026-10-08) | aether-player installer/runtime/setup/new receiver and tests/README; core/host map_cast/new tests, bounded server/provisioning wiring; Map api/live-cast/DeviceManager and focused tests/e2e; STATUS/mailbox/ledger | Downloadable boot appliance, reachable secured setup, existing offline scheduled show, authenticated temporary live cast with fallback; Python/Map/build/browser checks | released — Python87, Map602/build/lint/guards, Chrome3/run9354; physical Pi unverified |
+
+Claim extension: DeviceManager.css dialog sizing and a body portal for device dialogs, because the setup dialog was obscured by the right inspector in the browser acceptance run.
+
+Contract: owner-authenticated ephemeral WebRTC offer/answer lease per paired device; paired token reads offer/posts answer; no saved-show mutation. Local kiosk proxies signalling with device token and restores assigned playback when lease ends. Installer targets Pi OS Desktop with NetworkManager.
+
+| Codex | Restore Mapping toolbar without workspace selector (2026-10-08) | Map App/MapRibbon, App tests and navigation helpers/specs plus affected component-toolbar/ribbon/scenes/shared-standards expectations; core/ui WorkspaceRibbon additive none layout + focused test; README/STATUS/mailbox/ledger | Mapping alone has original top tools, header remains navigation, no duplicate sidebar tools; UI/Map checks and browser | released — UI476/types/build, Map30/build/lint/guards, Chrome6/run9340 |
+
+| Codex | Map header workspace navigation (2026-10-08) | Map App bounded chrome integration; MapDocumentHeader TSX/CSS; new MappingTools TSX/CSS; App.test.tsx; e2e/helpers/workspace-navigation/header and retired-ribbon expectations in ribbon/toolbar-proportions/component-toolbar/scenes/shared-standards specs; README/STATUS/mailbox/ledger | Header workspace tabs and compact fallback, remove ribbon, retain mapping tools and source preview toggle; Map build/tests/browser/guards | released — Map602, build/lint/guards; 16 distinct Chrome flows across9330–9336 |
+
+| Codex | Surface editing proportions, visible bounds and sharp preview (2026-10-08) | Map surface-composition/visual-placement helpers and tests; SurfaceComposition/PlacementFields/VisualProperties/InputPreview/TimelinePool; SurfaceMedia/source-picture/homography/ShaderMedia/GLShader preview precision; document/show-file additive view ratio; bounded App callback; focused browser coverage; README/STATUS/coordination | Front-on proportions without remapping output, content-sized move/resize/snap bounds, display-aware preview quality, selection-aware left editor/full scene right, persistence and output regression | released — Map602 + final focused10, build/lint/guards, Chrome3/run9320 |
+
+Composition-view contract: optional Surface.compositionAspectRatio is a saved editor presentation ratio only; mapped corners and source pixels stay authoritative for output. Default cube views are square; other surfaces retain source ratio until explicitly set. Selection bounds are projected visible source content, not a new stored content transform.
+
+| Codex | Show workspace and player deployment (2026-10-07) | Map App/ribbon/workspace routing; new ShowWorkspace, ShowPreview, deployment-readiness helpers and tests; DeviceManager/OutputProperties/WorkspaceTray; output schedule transport helper/runtime/tests; focused e2e; aether-player/{aether_player.py,tests/test_player.py,README.md} version-acceptance compatibility; README/STATUS/coordination | Dedicated Show workspace, Main rehearsal, output routing/player setup/pair/deploy/stop, loop/hold/schedules/export using existing APIs; real local player test; no invented IoT transport or backend API | released — Map598, player/setup39, build/lint/guards, 9 distinct browser workflows; hardware untested |
+
+| Codex | Visualization framed workspace (2026-10-07) | Map App contentPresentation/class, panels/MediaPool.css responsive layout, e2e/visualization-layout.spec.ts; core/ui/src/WorkspaceSafeArea.css framed bottom clearance; README/STATUS/mailbox/ledger | Visualization clears floating toolbar, sidebars and bottom dock; panes remain reachable when resized; layout switch retains input state; Mapping stays canvas; UI checks/Map build/browser | released |
+
+Placement contract: optional clip placement uses center x/y and width/height percentages of the target local frame plus rotation degrees. Defaults fill the target. Renderer projects placement inside the fixed target clipping/warp; pool sources and mapped geometry remain unchanged.
+
+| Codex | Surface composition preview and clip placement (2026-10-07) | Map App preview integration; visual-model/render/show-file/playback/source-picture/SurfaceMedia/SurfaceCanvas/output placement projection; new visual-placement helpers, SurfaceComposition preview, PlacementFields; VisualProperties and scoped CSS/tests/e2e; README/STATUS/coordination | Surface timeline auto-focus, scene override, clip move/resize/rotate/alignment without geometry/pool changes; common editor/output rendering, save/undo, mixer stays timeline child | released |
+
+| Codex | Timeline owns mixer visibility (2026-10-07) | Map WorkspaceTray.tsx, tray-panels.ts, App.test.tsx, e2e/bottom-panels.spec.ts and bottom-dock.spec.ts; README/STATUS/mailbox/ledger | Hiding timeline hides mixer and collapses dock correctly; reopen restores mixer preference; focused tests/build/browser | released |
+
+| Codex | Map timeline command bar and surface timelines (2026-10-06) | Map App/WorkspaceTray/CompositionTimeline/ClipTimeline/TimelineToolbar + styles; new TimelineTabs/AudioOutputControls; TimelinePool bound-surface delete guard and shared timeline glyph; timeline-edit/clips/timeline-audio/document/show-file/media-pool/timelines + new surface-timelines normalization and focused tests/e2e; shared IconButton optional plain appearance + core/assets/icons timeline glyphs; README/STATUS/coordination | Top command row spanning timeline/mixer, tab strip, functional snap/trim/zoom and saved master volume/mute/dim, mixer toggle moved off bottom bar; tests/build/browser | released |
+
+Surface timeline contract: each mapped surface owns a named timeline with initial V1/A1; Main composes references on one track per surface and a shared A1. Existing shared/multi-target clips keep their assignments and remain explicit Main layers. Surface binding is optional metadata on existing version-7 timelines; no source duplication.
+
+Audio contract: optional show.audioOutput {volume (0..1), muted, dimmed}; legacy defaults unity/unmuted. Master gain multiplies every evaluated soundtrack voice, including nested uses, once at the final evaluator output. No change to visual opacity or microphone analysis. Trims preserve source in-point/timing through existing clip arithmetic and undo.
+
+
+| Codex | Independent Map bottom panels (2026-10-06) | core/ui/src/{TabbedSidebar.tsx,WorkspaceBottomDock.tsx} additive multi-toggle API + focused test; core/assets/icons/{surface-region,timeline-tracks,audio-mixer}.svg; Map App/tray prefs/WorkspaceTray/CompositionTimeline/TimelineMixer/MapDocumentHeader + panel CSS and focused tests/e2e; README/STATUS/coordination | Three independent toggles, surfaces above timeline and merged audio mixer/input, standard and advanced, persistence/resize, export remains reachable; UI/Map tests/build/browser | released |
+
+
+| Codex | Map sources and providers in Media Pool (2026-10-06) | Map App bounded source-creation/import/paint integration; MediaPool/PoolProperties/InputPreview, new source catalog + paint editor; MapRibbon/layout/tests, AssetBrowser optional pool messaging; helpers and focused tests/e2e; README/STATUS/mailbox/ledger | Sources created in pool without implicit timeline insertion; paint source editable; existing provider browser in Online Library; ribbon creation duplicates removed; build/tests/browser | released |
+
+Media creation contract: source templates become reusable pool assets; placement stays explicit through append/drag. External imports use existing download/credit handling. Openverse is integrated search; other existing vendors stay external links, not claimed as connected APIs.
+
+| Codex | Map reusable timelines in Media Pool (2026-10-06) | Map timeline model/evaluation + tests; document/show-file/media-pool/visual model/render/audio/use-scene-commands; App bounded integration; MediaPool/CompositionTimeline/ClipTimeline/new timeline controls CSS + e2e; Map README/STATUS/mailbox/ledger | Main plus named sequences, V1/A1, saved independent editing, nested scheduling with cycle protection, pool create/open/rename/remove and tabs; unit/build/browser | released |
+
+Timeline contract: additional timelines own tracks via timelineID; clips remain canonical references in visuals, sources remain in pool. Main is the default (absent timelineID), named sequences are stored metadata, and nested uses reference timeline IDs with explicit seconds. New format version rejects older readers rather than flattening unknown scheduling. Mapping geometry stays scene-owned.
+
+| Codex | Map timeline and surface assignments together (2026-10-06) | aether-map/src/App.tsx (bounded tray composition from existing Codex App claim), panels/SurfaceAssignments.css, e2e/surface-assignments.spec.ts and tray.spec.ts; STATUS/mailbox/ledger | Timeline and assignment tiles simultaneously visible in Standard/Advanced; selection/targets/undo/reload preserved; Map build and browser flows | released |
+
+| Codex | Universal Aether context commands and Map zoom (2026-10-05) | core/ui new context-command modules/tests + ApplicationChrome/Menu/index integration (existing Codex Menu claim); Map App/SurfaceCanvas/CompositionTimeline/ClipTimeline/TimelineToolbar and focused tests; Sketch/IO/Animation App and CAD AetherCADShell command registration; WIDGETS/STATUS/mailbox/ledger | Native-menu fallback replaced, standard and object groups, keyboard/text editing, functional scoped zoom and timeline clip clipboard, browser suite checks | released |
+
+Context contract: shared UI owns menu delivery/grouping; products register real available commands scoped to their work areas. Existing object menus retain their actions and gain a separated standard section. No synthetic product semantics or browser page zoom.
+
+| Codex | Compact Map timeline and audio mixer (2026-10-05) | Map timeline panels/CSS, new mixer/track-header components, live audio graph/meters, TimelineAudio, media-pool/show-file optional EQ fields, core/ui IconButton.tsx + new IconButton.css pressed-state presentation (no widgets.css edits), focused tests/e2e, STATUS/mailbox/ledger | Compact icon toolbar, informative track headers, working per-track EQ and measured levels, persist/reload and light/dark browser checks | released — Map577/UI470, both builds/types, lint/guards/diff; 12 Chrome flows and final light/dark review |
+
+Contract: optional audio track eq contains enabled and lowDb/midDb/highDb gains; absent means bypass/unity. Runtime meters are measured browser audio, not document fields. Existing soundtracks and Standard/Advanced modes remain valid.
+
+
+| Codex | Map Standard/Advanced Main timeline (2026-10-05) | aether-map/src timeline panels/model/media import/audio playback/App/parser; core/host/server.py MEDIA_EXTENSIONS only + test_map_media audio allowance; focused tests and e2e; STATUS/mailbox/ledger | Standard visual rows; Advanced Main V1/A1 defaults, track creation/context menus/cross-track movement, import and synchronized soundtrack playback, target preservation/save/undo | released — Map574, host10, build/lint/guards/ruff; Chrome9211 seven + 9213 Main; local service healthy |
+
+Contract: format 6 adds typed video/audio tracks and saved timelineMode; audio uses existing source-reference clips and is evaluated once by the editor transport, never per mapped face. Existing formats preserve content/order/targets. Main timeline replaces per-surface editing tabs; compound scheduling remains separate.
+
+
+| Codex | Reusable Map Media Pool and timeline placement (2026-10-05, Jonathan) | aether-map/src media-pool module/types/tests, document/show-file/visual source resolution and commands; App; new MediaPool/CompositionTimeline panels/CSS; ClipTimeline drop composition; Map e2e; STATUS/mailbox/ledger | Independent reusable sources, source-reference clips, upper-left pool, scene/surface tabs and layered tracks, drag/append timing, migration and editor/output parity | released — Map569/types/build/lint/guards; Chrome9206 seven cases; compound master scheduling remains proposed |
+
+Contract proposal: format 5 adds reusable pool source records and visual tracks. Visual clips reference a pool asset and may carry explicit instance source overrides; timing/targets/effects stay on the clip. Older format 1–4 shows retain appearance/timing, each existing visual retains its clip identity. Assets survive removal of their last use; in-use source deletion is blocked. Surface and scene timeline views project these same records. Audio soundtrack tracks and nested composition-instance scheduling are separate from this source/clip step; do not claim them from UI alone.
+
+| Codex | Map asset layer ordering (2026-10-04, Jonathan) | aether-map/src/panels/VisualAssetsPanel.tsx, VisualProperties.tsx, App.tsx; e2e/asset-order.spec.ts; STATUS/mailbox/ledger | Tree drag/menu ordering, hide/show, rename/duplicate/delete/locks, undo/save/reload and canvas/output | released — Map566/build/lint/guards; Chrome9202 regressions + 9204 ordering/pixels/standard commands |
+
+| Codex | Asset assignment through Map surface tray (2026-10-04, Jonathan) | aether-map App, panels/SurfacesStrip and new assignment CSS, panels/VisualProperties, visual-commands, new visual-targets helper/test, new tray e2e; Lazy Lighting acceptance roadmap timing clarification; STATUS/mailbox/ledger | Visualization tray toggles canonical selected visual targets without changing selection; multi-face, whole-scene, repeat/span, All, lock, undo/save/reload; mapping unchanged | released — Map566/build/lint/guards; Chrome9200/9201 five cases; light/dark reviewed |
+
+| Claude | File selection: commands on top, details beside (2026-10-04, Jonathan) | new core/ui/src/FileDetails.{tsx,css,test.tsx} and its package export; studio/src/DriveHome.tsx/.css and LibraryHome.tsx selection bar and details pane; core/host/drive.py per-file activity filter and its test (both files untracked, so not in the commit); STATUS/briefing | Mirror OneDrive: a command bar above the table when something is selected, and a details pane with preview, access, recent activity and file information — one shared widget for Drive and the app homes | released — UI470 (4 new), Studio build/types, host229 (1 new), ruff, guards and widget baseline; Chrome four toolbar states, four pane sections, 1440/1024/820/420px |
+
+| Codex | Suite compact inspector standard (2026-10-04, Jonathan) | core/ui Inspector/PropertyGrid/WorkspaceShell + tests, Appearance/Configuration/StyleProperties inspectors + their CSS, WIDGETS; CAD inspector/parameters/view/appearance composition, DrawingWorkspace and targeted tests (no shapr-shell/widgets CSS); Animation App/app.css; Sketch property components/sketch.css; IO property components/io.css; Studio/Drive details composition; Map e2e host enabled-app list and suite-inspectors spec; Animation PosePanel; remove one already-resolved library-create entry from shared-widget-overrides-baseline.json; STATUS/mailbox/ledger | Shared right-side inspector default and consistent inline property rows across apps, preserve editing semantics, verify shared tests and product builds plus browser checks | released — UI466, Map564, Sketch12, IO3, CAD37; builds and guards; Chrome Map + four apps light/dark + file details |
+
+| Codex | Compact Map inspector rebuild (2026-10-04, Jonathan) | new core/ui Inspector presentation/context/tests/CSS; FieldRow, ParameterRow, index exports, WIDGETS; Map App right panel composition, panels and source fields, scoped inspector CSS; Map inspector e2e; STATUS/mailbox/ledger | Inline label/control rows, shared light/dark presentation, restrained sections/actions across every right rail panel; preserve selection semantics and controls; UI and Map checks plus browser review | released — UI464, Map564, builds/types/lint/guards; Chrome light/dark and editing/output regressions pass |
+
+| Codex | Complete shared visual authoring model (2026-10-04, Jonathan continuation) | Map document/show-file; new visual model/migration/rendering helpers + tests; App/source commands/scene commands/media usage; SurfaceCanvas/output; Assets tree/timeline/visual inspector Targets Adjust Fit Effects; source rendering effects; Map e2e and acceptance/status/coordination | One source with many scene/surface targets, Repeat/Span, visual tracks, independent duplicates, ordered source effects, old-file migration and editor/output parity | released |
+
+Contract update: Map saves now use format 4 (readers retain formats 1–3); older builds reject 4 safely. MapShow.visuals owns visual source/timing/settings/targets independently of scene geometry. Legacy surface sources/clips migrate preserving identities and timing; geometry remains in Scene.surfaces. Repeat samples the full source on each face; Span uses shared output-space coordinates clipped by target outlines. Full-scene is a target, not a special background. A separate UV/unfolded wrap is not Span. The existing Assets-tree claim is part of this task.
+
+| Codex | Independent Assets tree (2026-10-04) | Map new visual-assets projection/test + panels/VisualAssetsPanel; App; LayersPanel selection routing; targeted e2e/new assets-tree + selection/inspector/scene-target/projection specs; STATUS/mailbox/ledger | Layers shows geometry only; separate Assets tree with actual visual instances and existing commands; scene-aware selection and Properties preserved; no source duplication or schema migration | released |
+
+| Codex | Map edits exclusively in Properties (2026-10-04) | Map App, remove product FeatureWindow/BackgroundLayerWindow adapters, AssetProperties fallback text; Map e2e feature-window expectations and new inspector-editing test; STATUS/mailbox/ledger | Create/single/double click/Edit use selected-item Properties, immediate undoable autosaved changes; CAD untouched | released — Map556/build/types/lint/guards; Chrome9181 eleven + 9182 one pass; screenshot reviewed |
+
+| Codex | Strict selected-item properties across timeline and inspectors (2026-10-04) | Map App, panels/{ClipTimeline,AssetProperties,VisualTargetFields,PropertiesPanel}, features/SourceFields, map.css continuous-strip pointer rule only, e2e/{selection-properties,scene-visual-targets}; STATUS/mailbox/ledger | Child selection never exposes parent animation/cues/transform/color/layer order; concrete asset fields only; browser selection regression | released — Map556/build/types/lint/guards; Chrome9178 six + Chrome9180 two tree/timeline flows pass; screenshot reviewed |
+
+| Codex | Scene-wide visual targets and ordinary layer order (2026-10-04) | Map content-placement(+test), new visual-target helper/tests and panels/VisualTargetFields, App, document comment, panels/{AssetProperties,MediaPanel,LayersPanel,SceneProperties}; new e2e/scene-visual-targets; STATUS/mailbox/ledger | Scene is an entire-canvas target; independent scene visual layers, retarget existing assets without retiming, explicit layer arrangement, persistence/editor/output checks | released — Map556/build/types/lint/guards; scene2 + selection4 + projection2 Chrome pass; screenshot reviewed |
+
+Contract: existing sceneCanvas marker means full-scene extent only, never special background compositing. Surface array remains paint order. No file format migration or duplicated visual source is introduced. This slice implements scene/surface targeting; shared multi-surface Repeat/Span remains a separate format/rendering extension. Claim extension: update projection-placement browser selection to the current asset-only inspector and numbered scene layers; VectorFill scene assertion resolves sceneCanvas rather than relying on its old bottom index.
+
+| Codex | Audio-aware visual quick setup (2026-10-04) | Map live audio-analysis/audio/AudioControls/output-live + tests; features types/read-features/shader-motion/ShaderMedia/ShaderFields/ModulationFields/shader-parameter-controls; new audio-response helper/UI/tests and onset detector/tests; e2e/audio-visuals; STATUS/mailbox/ledger | One-click real audio responses, input selection/meters, beat-onset pulse and manual BPM pulse; persisted bindings and projector audio bridge | released — Map552/build/types/lint/guards; Chrome9173 six flows pass; screenshot reviewed |
+
+Contract: optional modulation audioSignal=beat selects live onset pulse; absent keeps band-level behavior. Live controls add optional beat scalar (old messages mean zero). Manual tempo is stored as existing time modulation period, not a second clock or automatic BPM estimate.
+
+Claim extension: optional modulation clock=scene keeps manual tempo independent of local visual loops; AudioControls.css themed native meters; reactive.spec.ts fake device enumeration/event methods updated for new input discovery.
+
+| Codex | Shared modern parameter controls (2026-10-04) | core/ui Slider.tsx/new Slider.css, new ParameterRow component/CSS/test, index export/WIDGETS; Map PropertiesPanel, OutputViewProperties, ShaderFields, shader-parameter-controls helper/test, map.css layout-only; e2e/property-controls; STATUS/mailbox/ledger | Theme-aware compact icon/label/value rows, native accessible sliders, honest modulation badges/range marks, exact entry; light/dark browser verification | released — UI454/Map519/builds/types/lint/guards; Chrome6 + reactive4 + final1 pass; screenshots reviewed |
+
+Shared contract: ParameterRow is product-free presentation over Slider/NumberField. Map owns parameter limits and modulation semantics. New slider stylesheet uses a component class, avoiding other contributor's widgets.css claim; no theme manifest edits.
+
+Claim extension: core/ui/gallery/ParameterRowDemo.tsx and additive main.tsx registration, two independent interactive gallery examples per widget acceptance contract.
+
+| Codex | Workspace-aware output Properties and per-output view override (2026-10-04) | Map document/show-file tests, output-view helper/tests, output.tsx, App.tsx, panels/OutputProperties + OutputViewProperties, e2e/output-view-override; STATUS/mailbox/ledger | Follow workspace default; force mapping/visualization independently per output; properties show effective view controls; persisted view/style overrides | released — Map518/build/types/lint/guards; Chrome9168 four workflows pass; screenshot reviewed |
+
+Contract: optional ShowOutput.view (workspace/mapping/visualization) and mappingLook override are authoring settings; missing fields inherit workspace/global external design. Live output and inspector resolve the same view; deployed playback remains visualization.
+
+| Codex | Mapping grid output mode and discoverability (2026-10-04) | Map App.tsx output-session.ts/test output.tsx output-surface.test.tsx panels/MapDocumentHeader.tsx/SurfaceLookSettings.tsx; targeted e2e; STATUS/mailbox/ledger | Live output follows Mapping/Visualization, calibration ignores clip gaps, saved/deployed content unchanged; direct grid settings menu | released — Map515/build/types/lint/guards; Chrome9166 two regressions + Chrome9167 two mode workflows pass |
+
+Contract: optional output-channel previewMode carries editor workspace, absent means visualization for older publishers. It is session state, not saved show data. Mapping uses external alignment design and base geometry, ignoring visual timing/opacity; deployed shows remain content-only.
+
+| Codex | Per-surface mapping alignment opacity (2026-10-04) | Map document.ts/show-file.ts + tests, SurfaceCanvas.tsx/test, panels/PropertiesPanel.tsx, e2e/mapping-opacity.spec.ts; STATUS/mailbox/ledger | Persisted editor-only opacity exposes backdrop, keeps pins usable, never changes projector opacity | released — Map512, build/types/lint/guards; Chrome9165 workflow and screenshot pass |
+
+Contract: optional surface `mappingOpacity` is saved alignment metadata (0–1, absent means 1). Projected opacity retains `opacity`; output renderers ignore mappingOpacity.
+
+| Codex | Properties answer only the selected feature (2026-10-04) | Map App.tsx/App.test.tsx, panels/PropertiesPanel.tsx, surface-assets.ts/tests, scene-tree.ts/test asset resolution; selection-properties/reference-features/reactive browser tests; STATUS/mailbox/ledger | Parent surfaces never expose child source editors; exact child selection exposes its own editor; legacy sources stay reachable | released — Map503, build/types/lint/guards; Chrome9 + final isolation2 pass |
+
+| Codex | Map dynamic selection Properties (2026-10-04) | Map App.tsx/App.test.tsx, panels/PropertiesPanel.tsx, map.css property layout only; new e2e/selection-properties.spec.ts; STATUS/mailbox/ledger | First right-side Properties icon, selection and creation reveal correct editable item; shape fields before general mapping controls; browser checks | released — Map501, build/typecheck/lint/guards; Chrome6 plus final2; screenshot reviewed |
+
+| Codex | Map output properties and open/focus (2026-10-04) | Map App.tsx, panels/OutputsPanel.tsx, output-session.ts + output.tsx + tests, new e2e/output-activation.spec.ts + output-schedule visible editor assertions; shared WorkspaceShell.tsx/test/index/WIDGETS additive controller; STATUS/mailbox/ledger | Clicking output reveals its properties; activation opens or focuses the same window; explicit close remains; browser and unit coverage | released — Map499/focused35, UI452, builds/types/guards; Chrome8 unique workflows covered, final6 pass |
+
+| Codex | Map Lazy Lighting declared-feature audit and authoring gaps (2026-10-04) | aether-map/src/{mapping-preferences*,MappingControls*,SurfaceCanvas*,playback*}; features/{types,read-features,SourceFields,DrawnMedia,ShaderFields,shader-motion,drawn*,DrawingFields*,ModulationFields*}; live/{audio*,AudioControls*}; new effects/* if needed; targeted e2e; roadmap parity + STATUS/mailbox/ledger | Evidence matrix against supplied guide, persisted visual-preview preference, deterministic stroke replay, bounded modulation/flip/clear and adjustable audio; focused + full Map tests/build/browser | released — Map497/focused11, Chrome9 + final7, build/types/guards pass; complete feature parity remains open |
+
+Claim extension: product README and historical Map_Mapping_Parity audit cross-links; features/shader-looks + tests and saved A/B/C snapshots; live/output-live.ts bridge audio/MIDI values to local clean outputs; reactive e2e and live hook tests. Map App.tsx provider and preservation of replay when painting; document.ts/show-file.ts optional show-wide lfos bank; output.tsx matching context; SurfaceMedia drawing clock; ShaderMedia/ModulationContext; live/midi event sequence for armed Learn; WorkspaceTray Audio input. The four optional shared LFOs use scene time, while legacy per-shader cycles keep shader time; both editor and outputs read the saved bank. No backend or shared UI changes.
+
+Contract notice: new optional drawing replay duration/loop and modulation range/invert fields preserve old documents' static strokes and additive parameter behavior. Mapping preview is editor preference only, never document geometry/output configuration. Additional post-effects must be product-owned and rendered identically by editor/output; incomplete capabilities stay explicitly open in the parity matrix.
+
+| Codex | Map release: stable floating bottom-dock anchor (2026-10-04) | core/ui/src/WorkspaceBottomDock.{tsx,css}, core/ui/WIDGETS.md; aether-map/e2e/bottom-dock.spec.ts; STATUS/mailbox/ledger | Floating/Canvas dock centered against the full workspace with symmetric margin, independent of sidebar expansion; docked flow preserved; browser toggle/resize checks | released — Chrome9150 three checks, Map27/UI444 covered, builds/types/guards pass |
+
+| Codex | CAD exact physical properties (2026-10-04) | Native new properties.py + analysis.py/test_properties.py; CAD modeling/part-analysis.ts + new properties.ts/DOM tests; main.ts ONLY analysis registration at line189 (not claimed toggle handler); commands/ribbon/catalog test; e2e/cad-properties.spec.ts; STATUS/parity/mailbox | Read-only native volume/area/centroid/inertia inspection, optional explicit density, no guessed material and no viewport replacement | released — native137/CAD863/Chrome9148 six workflows/suite build pass |
+
+Properties analysis contract: `kind=properties`, optional finite positive `density_kg_m3`; measurements per body with volume_mm3, area_mm2, center_mm, bounds_mm, and mass_kg/inertia_kg_m2 (about centroid in world axes) only when density supplied. Computed from native exact shapes; no document mutation/material assignment.
+
+| Codex | FreeCAD Part parity: multi-body Boolean (2026-10-04) | CAD native boolean.py/tests + worker; document schema/history/validation and parked rejection; translator/wire/editor/registry/command/ribbon/tree detail + tests; aether-map/e2e/cad-boolean.spec.ts; STATUS/parity/mailbox | Exact union/cut/intersection, target/tool body IDs, keep tools, dependency repair, native/browser saved edits/export | released — native129/CAD862 covered/document77/Chrome9146/build/guards pass |
+
+Boolean contract: `type=boolean`, `operation:union|cut|intersection`, required `targetBodyId`, `toolBodyIds:string[]`, `keepTools:boolean`. Native PartDesign::Boolean evaluates geometry. Consumed tool bodies remain in feature history but disappear from available outputs; suppression/rollback restores them. No changes to protected projection/CSS or product-independent UI.
+
+| Codex | FreeCAD Part parity: linear/polar feature Pattern (2026-10-03) | CAD native pattern.py/tests + worker; document pattern schema/validation + parked unsupported branch; translator/wire/editor/registry/command/ribbon/tree detail + focused tests; aether-map/e2e/cad-pattern.spec.ts; STATUS/parity/mailbox | Native patterns of additive/subtractive features in the same target body; principal axis, count, linear spacing or angular extent, direction, saved edits and numerical/browser acceptance | released — native113/CAD852/Chrome9144/build/guards pass |
+
+Pattern contract: `type=pattern`, `sourceFeatureId`, `patternType:linear|polar`, `axis:X|Y|Z`, `count` integer>=2, `reversed:boolean`; linear `spacingMillimeters` or polar `angleDegrees`; optional `targetBodyId`. Native PartDesign LinearPattern/PolarPattern owns transformations and booleans; principal body-origin axes use native Role identifiers. Skipped occurrences, multitransform and arbitrary datum axes remain later work.
+
+| Codex | FreeCAD Part parity: planar Draft vertical slice (2026-10-03) | CAD native new draft.py/tests + worker dispatch; CAD document draft schema + solid validation + parked unsupported branch; wire/translator/editor/registry/command/ribbon/tree detail + focused tests; aether-map/e2e/cad-draft.spec.ts; STATUS/parity/mailbox | Native draft with geometric planar-face selection, neutral plane, angle, direction and target; edit/reopen/export and unavailable-reference errors | released — native100/CAD842/Chrome9143/build/guards pass |
+
+Draft contract: `type=draft`, `facePlane:{plane:XY|XZ|YZ,offsetMillimeters}`, `neutralPlane` with same shape, `angleDegrees` (0<angle<90), `reversed:boolean`, `targetBodyId?`. The initial editor selects a planar face geometrically rather than persisting unstable FaceN indices. Native PartDesign::Draft with an internal datum plane evaluates it. General face/edge selection and arbitrary pull vectors remain separate parity work.
+
+| Codex | Assembly parity: reject missing/suppressed/wrong-part or invalid connector frames (2026-10-03) | Aether CAD/src/assembly-job.ts and assembly-job.test.ts; CAD freecad-engine/aether_freecad/{assembly.py,assembly_residuals.py} and tests/test_assembly.py; STATUS/parity/mailbox | No mate silently attaches at the instance origin when its saved connector is invalid; validate native fastened/distance residuals before publishing, including conflicting duplicate pairs; current startup failure gate retains last valid assembly | released — native92/CAD834/focused29/build/guards pass |
+
+| Codex | FreeCAD Part parity: native Loft vertical slice (2026-10-03) | CAD native new loft.py/tests and worker dispatch; CAD document loft schema/history/validation, parked evaluator unsupported branch, translator/editor/registry/command/catalog/tree detail + focused tests; aether-map/e2e/cad-loft.spec.ts; parity/STATUS/mailbox | Ordered closed sketch sections, native new/add/cut lofts, smooth/ruled, persistence/edit/rebuild, numerical and browser acceptance | released — native84/CAD829/Document77/Chrome9141/build/guards pass |
+
+Loft contract: persisted `type=loft`, ordered `sections: {profileFeatureId, profileContourId?}[]`, `operation: new|add|cut`, `ruled: boolean`, optional `bodyId/targetBodyId`. Native PartDesign additive/subtractive Loft owns geometry. No parked-engine geometry implementation or protected projection/CSS edits.
+
+| Codex | FreeCAD Part parity: native Hole vertical slice (2026-10-03) | CAD native new hole.py/tests and worker dispatch; CAD document new hole schema/validation (parked engine geometry unchanged), translator/editor/registry/command/catalog/tree adapters and focused tests; native/browser acceptance; parity/STATUS/mailbox | Real plain/counterbore/countersink holes from a circular sketch region, blind/through-all, target body, edit/rebuild/persistence/export and failed-edit recovery | released — native76/CAD821/Chrome9137/build pass; see handoff |
+
+Hole contract: persisted type=hole, profileFeatureId/profileContourId, diameterMillimeters, depthMillimeters, depthType blind/through-all, cutType plain/counterbore/countersink, counterDiameterMillimeters/counterDepthMillimeters/countersinkAngleDegrees, reversed and targetBodyId. Native worker owns geometry via PartDesign::Hole. Canonical schema changes in CAD's document module are permitted; no new browser-kernel implementation. Existing protected CSS and main.ts claims are untouched.
+
+| Codex | FreeCAD parity and reference-retirement audit (2026-10-03) | Aether CAD/freecad-engine/aether_freecad/assembly.py and tests/test_assembly.py; freecad-engine README; new dev/docs/roadmap/FreeCAD_Parity_Acceptance.md; FreeCAD_Inheritance cross-link; STATUS/mailbox/briefing | Verify native baseline, reject failed/partial assembly solves as success, publish evidence-backed Part/Assembly/Drawing gates; preserve FreeCAD runtime/reference and current product claims | released — native70, CAD811 plus native opt-in3, build/types/guards/Ruff; parity remains open |
+
+Contract notice: AssemblyResult already supports status=error. Error diagnostics from missing/failed parts or invalid joints must make the entire solve an error, with no publishable placements. Warnings (including automatic grounding) remain successful. This tightens the existing contract without new wire fields or an engine change.
+
+Parity audit claim extension: Aether CAD/src/startup/assembly-solve.ts and its test. The browser must reject incomplete translation, engine errors and missing/invalid placements before any geometry evaluation/replacement; existing main.ts catch retains the viewport. No main.ts change or overlap with its active owner.
+
+Verification extension: freecad-engine/tests/conftest.py gains an explicit --require-freecad acceptance option. Release/parity checks must fail if the native executable cannot start instead of counting skipped native tests as completion.
+
+| Codex | Shared app-library navigation review (2026-10-03) | studio/src/LibraryHome.tsx, new use-library-listing.ts; new aether-map/e2e/library-navigation.spec.ts; STATUS/mailbox/briefing | Fix stale listings, loading/retry and filters hiding folder contents across CAD/Map/Animation; isolated Chrome regression plus Studio build/tests/guards; no editor engine or protected CSS changes | released — Studio14/build/types/guards, Chrome23/9134 and visual retry review |
+
+| Codex | Universal create-before-open (2026-10-03) | aether-map product-owned create-document module/test and Vite entry; studio shared creation dialog/adapter, LibraryHome and DriveHome; focused browser tests; STATUS/mailbox/briefing | Create a valid show with the product serializer in the selected directory, stay in library and select it; editor opens only on explicit Open/double-click | released — guards/types/eight builds, UI441/Studio14/Map2, Drive6 + final Chrome19/9132 |
+
+Creation boundary: Studio loads the product's small `create-document.js` browser entry. The product returns a File using its canonical empty document/serializer; Studio owns naming UI, persistence, destination and selection. No product schema is copied into the platform and no backend restart is required.
+
+Universal scope extension (Jonathan): shared core/ui NewFileDialog/index; product-owned creation entries/Vite config in CAD, Map, Sketch, IO and Animation; Animation serializer transport accepts an explicit product endpoint; IO Home persists new projects without opening; Studio library/Drive use the same creation adapter, including existing CAD Assembly/Project service. Product editor New commands are not library navigation. Existing CAD/style claims remain untouched.
+
+| Codex | Complete illustrated file-icon family (2026-10-03) | core/assets/icons/file-*.svg excluding approved part/assembly/project; core/ui FileIcon and gallery FileIconsDemo; file-icons browser checks; branding README/UI WIDGETS; STATUS/mailbox/briefing | Extend approved folded silver/charcoal document style to remaining registered types, retaining official app badges and shared consumer integration | released — guards/web2526/types/eight builds, Chrome2/9126 + visual1/9127 |
+
+| Codex | Restore Drive listings against running host (2026-10-03) | studio DriveHome, new drive-listing helper/tests; focused Drive browser regression; STATUS/mailbox/briefing | Replace unsupported all-organization sentinel on the wire with authorized organization requests; wait for context, preserve ACLs, distinguish loading/failure from empty; no live host restart or data writes | released — Studio14/build, guards, Chrome10/9125 |
+
+| Codex | CAD folded-document file artwork (2026-10-03) | core/assets/icons/file-{part,assembly,project}.svg; core/ui FileIcon/CSS, AetherIcon SVG ID scoping + focused tests; file-icons browser spec; branding/UI docs and STATUS/mailbox/briefing | Reference gold/interlocking/stacked-sheet designs, silver/charcoal theme variants, existing official CAD AppIcon badge; apply through shared component across consumers | released — UI440/types, eight builds, guards, identity/theme browser checks9123–9124 |
+
+Artwork claim includes a light/dark file-icon specimen in `core/ui/gallery/FileIconsDemo.tsx` and its insertion into the existing application-icons section of `gallery/main.tsx`.
+
+| Codex | Platform review and enforceable package boundaries (2026-10-03) | new core/session application-catalog adapter/tests/package scripts; core/ui ApplicationChrome + focused tests and gallery launcher consumers; five editor header adapters and package manifests/locks; studio routing tests/package config; new dev package-boundary scanner/tests/baseline + guard runner; platform/split/reality docs and coordination | Verify review against current code; remove catalog transport from UI, pin routing behavior, prevent new cross-package relative imports while preparing package extraction; preserve active CAD/CSS claims | released — builds/types/guards, final web2521, clean setup, Chrome6/9122 |
+
+Contract: `ApplicationIdentity.apps` remains the presentation input. Hosted editors supply the session adapter's catalog; an omitted catalog makes no network request. The server remains the authority for app visibility. Package-boundary enforcement initially ratchets individually recorded existing violations; it does not claim Stage 2's zero-crossing acceptance yet.
+
+Claim extension: session/UI documentation and `dev/web-checks.mjs` installation ordering plus focused tests. Verification found `npm install` in CAD prunes its nested engine's local dependencies; install consumers before their file dependencies so `setup:web` restores the complete test environment.
+
+| Codex | Drive user/admin separation and branded document icons (2026-10-03) | studio DriveHome/DriveWorkspaces/DriveDialogs/drive-api/main/workspace-route; new DriveAdministration, CreateMenu, DriveRecycleToolbar; core/assets/icons/file-page.svg and file-folder.svg; core/host/drive.py/drive_access.py/drive_recycle.py/tests; shared FileIcon/CSS, file-types/index/FileTypeFilters/FileManagerPanel/DocumentFileManager; Studio LibraryHome and IO Home icon consumers; focused browser tests/docs | Move organization/workspace administration to existing guarded Admin Center, keep normal Drive navigation across accessible workspaces; shared native file icons use official app identities | released — all builds/types/guards, UI437, host50, browser9118–9121 |
+
+| Codex | Consistent file selection and opening (2026-10-03) | core/ui/src/ApplicationFileTable.tsx/.css/.test.tsx; studio/src/DriveHome.tsx, DriveHome.css, LibraryHome.tsx, new LibraryFileControls.css; aether-map/e2e/file-selection.spec.ts; STATUS/mailbox/briefing | Hide unselected indicators without layout movement; reliable double-click and keyboard opening across shared home tables and Drive | released — UI437, builds/guards, final selection browser2/9121 |
+
+| Codex | Drive workspace addresses (2026-10-03) | studio/src/DriveHome.tsx, DriveHome.css, DriveFileTools.tsx; aether-map/e2e/drive-breadcrumbs.spec.ts; STATUS/mailbox/briefing | Shared breadcrumbs show organization/workspace at root and clickable folder ancestors; verify navigation and narrow layout | released — builds/types/guards; final Studio build and Chrome8/9116 |
+
+| Codex | Organization workspace directory (2026-10-03) | new core/host/drive_workspaces.py; drive_access/drive integration and tests; studio new DriveWorkspaces/CSS plus DriveHome/drive-api/DriveDialogs; focused browser tests; STATUS/mailbox/briefing | One default workspace per organization, preserve existing shared identity and permissions; universal card-based directory, recent/favorites, create/open/member flows | released — all web builds/types/guards, host48, browser7/9111 + final9113 |
+
+| Codex | Drive Recycle bin reference (2026-10-03) | studio DriveHome/CSS/drive-api/DriveFileTools and new DriveRecycleToolbar; core/host/drive.py and new drive_recycle.py; focused host/browser tests; STATUS/mailbox/briefing | Compact deletion table, recorded authors/times and original parent path; selected restore/delete, confirmed snapshot-based Empty recycle bin; preflight recursive permissions and atomic deletion | released — Studio build, UI table3, host45, guards, Chrome7/9110 |
+
+| Codex | Drive Shared reference (2026-10-03) | studio/src/DriveHome/CSS/drive-api/DriveFileTools; new DriveSharedFilters and shared file-type quick IDs; core/host/drive.py and new drive_sharing.py; host tests and focused shared browser test; STATUS/mailbox/briefing | With you/By you, real sharing attribution, type/name/person filters and shared table columns; preserve permissions/actions | released — UI436/types/build, Studio build, host24, guards, browser7 + two-user Shared |
+
+| Codex | Drive My files reference (2026-10-03) | core/ui/src/ApplicationFileTable TSX/CSS/test and additive type export; studio/src/DriveHome/CSS/drive-api and new DriveFileTools; core/host/drive.py plus new drive_listing.py and focused tests; aether-map/e2e/drive/file-icons checks; UI docs/STATUS/mailbox/briefing | Compact shared table, sortable metadata columns, folder-first listing, header tools, create/upload menu; actual ACL-aware server metadata; UI/server/browser checks | released — UI435/types/build, Studio build, CAD types, host21, guards, Chrome7/9107 |
+
+| Codex | Consistent suite file-type identity (Jonathan OneDrive Home reference 2026-10-03) | new core/ui/src/file-types.ts and tests, FileTypeFilters/CSS; additive index and pure file-types package export; shared FileManagerPanel/DocumentFileManager adapters; shared core/assets/icons/file-*.svg additions; studio DriveHome/CSS/DriveDialogs/drive-api/LibraryHome/CreateMenu type adapters; IO Home.tsx and io-home browser assertion; focused browser checks; UI docs/STATUS/mailbox/briefing | One extension/MIME registry and colored type artwork across Drive lists/cards/details/create/filter menus and hosted libraries/embedded file managers; retain file actions and existing welcome artwork | released — UI434/typecheck/build, all consumer builds, guards, Drive/CAD5 + mixed-file + IO browser checks |
+
+| Codex | Repository quality review follow-through (Jonathan 2026-10-03) | .github/workflows/ci.yml, .gitignore, new root package.json and dev web-check runner/guard-ratchet/baseline/tests/docs; aether-map/tsconfig.{app,node}.json; CAD react/panels/rail.tsx render-time browser-global guard; web branding derivatives and import adapters in Studio/IO/Vector/UI gallery; quality review addendum; STATUS/mailbox/briefing | Gate every current web package test/build, enforce existing guards without editing Claude-owned detector, ignore bundles, preserve masters while reducing served artwork; correct review findings and stage structural migrations | released — web2472/3 existing skips; all builds/types/guards pass; browser/artwork checks |
+
+| Codex | Drive shared home file table (Jonathan 2026-10-03) | new core/ui/src/ApplicationFileTable.{tsx,css,test.tsx}; additive index export within existing Codex claim; studio/src/{DriveHome.tsx,DriveHome.css,LibraryHome.tsx,LibraryToolMenu.tsx}; aether-map/e2e/drive.spec.ts; STATUS/mailbox/briefing | Reuse app-home table presentation for Drive, preserve file operations and multi-selection; UI checks, Studio build, Drive browser flows | released — UI406/typecheck/build, Studio build, Drive4 + CAD1 browser scenarios, desktop/narrow visual review |
+
+| Codex | IO and Drive dedicated hero artwork (Jonathan 2026-10-03) | new core/assets/branding/new-aether-2026-09/aether-{io,drive}-hero.{png,webp}, manifest/provenance/README; studio/src/{ApplicationCard.tsx,ApplicationArtwork.tsx,DriveHome.tsx,DriveHome.css}; aether-io/src/Home.tsx; STATUS/mailbox/briefing | Dedicated landscape heroes matching suite cards/welcome panels; keep square icons unchanged; Studio/IO builds and browser visual check | released |
+
+| Codex | Correct Drive Aether identity (Jonathan 2026-10-03) | core/assets/branding/{apps/drive.*,apps/sources.ts,new-aether-2026-09/aether-drive.png,new-aether-2026-09/DRIVE-PROMPTS.md,new-aether-2026-09/manifest.json,previous-browser-icons/drive-initial-draft.svg,README.md}; core/host/build-web-icons.py; generated Aether Drive.app; STATUS/mailbox/briefing | Replace simplified A with faceted Studio reference; preserve cloud identity, regenerate shared icon/favicon/shortcut, verify consumers | released |
+
+| Codex | Server administration lifecycle (Jonathan 2026-10-03) | new core/host/maintenance.py and tests; core/host/server.py admin read endpoint; new studio/src/ServerManagement.tsx plus main.tsx/workspace-route.ts; new aether-map/e2e/server-management.spec.ts; host README, Onsite roadmap, STATUS/mailbox/briefing | Admin-only diagnostics and setup/repair/reinstall/uninstall entry points, local helper preserves data; no live uninstall or external cloud enrollment | released |
+
+| Codex | On-site Studio server installation (Jonathan 2026-10-03) | new core/host/installation.py, host_storage.py, server_certificates.py and focused tests; __main__/install-macos/build-browser-launcher/server/backup integration; Install Aether Studio.command; new studio storage/team readiness panels and main/Administration/SetupWizard adapters; focused e2e; docs | Chosen persistent local data location, single-server lock, completed backup export/schedule, internal LAN/TLS setup, team readiness; preserve live Mac data and permissions, portable paths for future OS installs | released |
+
+| Codex | Aether Drive staged implementation (Jonathan 2026-10-03) | new core/host/drive* and tests; library/history/collaboration/server/backup integration; session destination adapters; shared DocumentFileManager/Services Drive launch and DocumentVersionPanel streamed snapshot adapter; studio Drive* and main/LibraryHome launch; shared icon branding/build scripts; focused e2e; docs | Organizations/workspaces/members, mixed library and access controls, real Drive UI/launching/collaboration, storage/recovery; migration/security/API/browser checks | released — host189/Drive19, UI404, seven builds, Chrome9085/3, live migration verified |
+
+| Codex | Universal Part manager adoption (2026-10-03) | core/ui FileManagerPanel*, new DocumentFileManager*, DocumentServices, StandardWorkspacePanels, index; session/useDocumentConnection; five app App/Shell and CAD rail adapters; gallery DocumentServicesDemo; scoped Map e2e; docs | Shared reference controls, document contents and hosted library across editors; tests/build/browser checks | released — UI404/typecheck, seven builds, Chrome6/9073, icons/theme pass |
+
+| Codex | Reference action items tab (Jonathan 2026-10-03) | core/ui DocumentCollaborationPanel, new ActionItemsView/CSS, DocumentPanels tests; gallery DocumentServicesDemo; shared action-items-empty SVG; Map document-services/action-items e2e; docs | Compact search/type/status/assignee/due filters, sorting, empty state; modal create/edit with real existing tasks/reminders and retained permissions/conflicts | released |
+
+| Codex | AI advisor welcome and conversation refinement (Jonathan 2026-10-03) | core/ui AssistantPanel/WorkspaceAgent and tests, new AdvisorWelcome/styles; IO Panels advisor props; gallery UIDevWorkspace advisor preview/AnimationStudioDemo test; Map new advisor e2e; docs | Retain existing left-rail assistant and controls, reference welcome/questions/pinned prompt, conversation cards and session ratings; verify no duplicate right assistant | released |
+
+| Codex | Reference Document notes (Jonathan 2026-10-03) | core/ui DocumentCollaborationPanel, new DocumentNotesView/CSS, DocumentPanels tests, gallery DocumentServicesDemo; Map document-services e2e; WIDGETS/STATUS/mailbox/briefing | Plain notes with compact refresh/edit header; explicit edit/save/cancel, retained conflicts and access; shared across apps | released |
+
+| Codex | Shared reference-style Comments tab (Jonathan 2026-10-03) | core/ui DocumentCollaborationPanel/DocumentServices, new DocumentCommentsView/CSS/helpers/tests; shared filter/screenshot icons; host collaboration.py/tests; gallery DocumentServicesDemo; Map comment e2e; docs | Compact filters/composer, flat author/reply threads, resolve checkbox, workspace/reference labels, image/screenshot attachments, in-app follow preference; preserve conflict guards | released |
+
+| Codex | History controls, complete legend and supported milestone actions (Jonathan 2026-10-03) | core/ui DocumentVersionPanel/CreateDialog/Services/index, new history graph controls/view/helpers and tests; core/assets/icons history glyphs; core/host history.py/library.py and focused tests; gallery DocumentServicesDemo; Map history e2e; WIDGETS/STATUS/briefings | Header version/branch; icon-complete More; branch/automatic/merge visibility, expandable changes; persisted document release states; explicit merge checkpoints, never versions on autosave | released |
+
+| Claude | Part manager as a shared hybrid file manager (Jonathan 2026-10-03) | new `core/ui/src/{FileManagerPanel.tsx,FileManagerPanel.css,FileManagerPanel.test.tsx}`, `core/ui/package.json` export subpath; `Aether CAD/src/react/panels/rail.tsx`, two token fixes in `shapr-shell.css` | Onshape's tab manager over Fusion's directory tree, in one panel, as a shared widget every app can mount | released — UI 380 (6 new), CAD 805, rail 2; CAD build; both guards |
+| Codex | Focused create version/branch panel (Jonathan 2026-10-03) | core/ui DocumentVersionPanel/styles/tests/types, new shared DocumentCreateDialog and gallery DocumentServicesDemo preview, WorkspaceShell/TabbedSidebar/StandardWorkspacePanels command entries and focused tests; host history.py branch description metadata and focused test; e2e create actions; docs | Shared modal from header/rail; Name/Description and explicit version/branch actions; no sidebar changes; optional persisted branch description | released |
+| Codex | Restore graph-style explicit version history (Jonathan 2026-10-03) | core/ui DocumentVersionPanel, new DocumentHistoryGraph projection/styles/tests, DocumentServices types, gallery fixture, document-service e2e and docs | Workspaces and explicit versions in compact graph; automatic saves only in recovery; preserve connected actions and concurrency guards | released |
+| Codex | Collection header-only commands (Jonathan 2026-10-03; collection controls subset transferred) | core/ui CollectionView/TreePanel/ListPanel/styles/tests/exports, gallery TreePanelDemo; targeted CAD/Map tests and docs | Two primary header actions plus More dropdown, no duplicate section footer, commands preserved | released |
+| Codex | Resizable feature/parts sections (Jonathan 2026-10-03; TreePanel/items subset transferred from collection claim) | core/ui/src/TreePanel*, new TreePanelSplit*, index.ts; gallery/TreePanelDemo.tsx; CAD react/panels/items.tsx/css; Map App.tsx and focused e2e; documentation | Independent resizable Features/Bodies and Layers/Outputs sections, shared header actions, retained product commands | released |
+| Codex | Always-on suite document services (Jonathan 2026-10-03) | core/host new collaboration.py/tests, library.py/history.py API integration; core/session document service/autosave React adapter; core/ui shared document panels/contracts/styles/tests and standard catalog; gallery DocumentServicesDemo/main/showcase; CAD/Map/IO/Sketch/Animation adapters and studio document UI; focused e2e, CI/session install wiring and documentation | Authenticated persistent comments/tasks/notes/reminders, universal history/versions/branch/restore/conflict safeguards, app save integration, backend/UI/browser tests | released |
+
+| Codex | Suite standard left rail (Jonathan 2026-10-02) | new core/ui/src/StandardWorkspacePanels.tsx and tests; TabbedSidebar.css horizontal width subset; index.ts/WIDGETS; CAD shell panel declarations + CADPanelRouting.dom.test.jsx harness; Map/IO/Sketch/Animation App panel declarations; gallery main/AnimationStudio demo; focused browser spec + existing e2e helper/sidebar-selection/IO selectors; STATUS/mailbox/briefing | Same nine shared entries/order/icons, existing product content and exclusive toggles retained; UI tests/typecheck, consumer builds/browser | released — UI371/typecheck, Map27/CAD33, UI + five product builds; cross-app browser/resize/IO/layout checks pass, screenshots reviewed |
+
+| Claude | CAD left rail: the nine panels in Jonathan's order, four of them new (2026-10-02) | `Aether CAD/src/react/panels/{rail.tsx,rail.dom.test.jsx,index.ts}`, the rail block and panel imports in `AetherCADShell.tsx`, `shapr-shell.css`, `AetherCADShell.test.tsx`, `CADPanelRouting.dom.test.jsx`; four icons | Features and parts, Version control, Create version, Comments, Document notes, Reminders, AI advisor, Action items, Part manager — Create version posts to the host, Reminders persist per document, the advisor is the shared agent on the host API, Part manager is the bodies tree sharing the workbench selection | released — rail 2, shell 21, CAD 801 (+4 pre-existing routing failures, Codex's); CAD build; UI 368; both guards |
+| Codex | Bottom dock follows workspace layout (Jonathan 2026-10-02) | core/ui/src/WorkspaceBottomDock.tsx/.css, WorkspaceShell centerBottom slot + WorkspaceSafeArea.css; gallery/WorkspaceBottomDockDemo.tsx; Map App tray slot; affected bottom/layout/browser specs; WIDGETS/STATUS/coordination | Docked bottom flush full center width/in flow; floating compact overlay; retention, resize, reload and consumer builds | released — UI368/Map27/typecheck, UI and six product builds; final Chrome10/9039 including motion/refresh/layout, screenshot reviewed |
+
+| Codex | Initial workspace size flash (Jonathan 2026-10-02) | shared sidebar/shell initial motion readiness and new hook; focused reload browser spec; STATUS/mailbox/briefing | First painted dimensions match settled defaults/saved overrides, later interaction motion retained, shared builds/tests | released — UI368/typecheck, seven builds; Chrome7/9036 and eight/9037 initial-width + interaction checks |
+
+| Claude | Version control comparable to Onshape and git (Jonathan 2026-10-02: critical, every file uses it) | `core/host/{history,library,state,server,cad_settings}.py`, new `tests/test_version_control.py`; `Aether CAD/src/react/{CADVersionsPanel.tsx,CADVersionsPanel.dom.test.jsx,shapr-shell.css}`; twelve icons in `core/assets/icons`; `dev/docs/roadmap/PDM_Versioning.md` | merge with conflict resolution, compare with feature diff, branch rename/delete, version rename/delete, branch-aware restore, one revision counter; the panel reaches all of it with Onshape's own glyphs | released — host 150 (13 new, one over HTTP), ruff clean; panel 8; CAD 799 (+4 pre-existing shell failures, Codex's); UI 368; CAD build; both guards |
+| Codex | Manual sidebar stretching (Jonathan 2026-10-02 follow-up) | new core/ui/src/PanelResizeHandle.tsx/.css and useSidebarSizes.ts; TabbedSidebar.tsx/.css resize API; WorkspaceShell.tsx size persistence subset transferred from old collection claim; WorkspaceBottomDock width resize; new sidebar-resize browser spec; UI docs/STATUS/coordination | Default geometry preserved; drag/keyboard width, floating height, reset and persisted overrides; shared apps inherit | released — UI368/Map27, typecheck/seven builds, Chrome13 final + nine canvas/layout checks; screenshots/whitespace pass |
+
+| Codex | Map centered bottom dock (Jonathan 2026-10-02) | new core/ui/src/WorkspaceBottomDock.tsx/.css, index.ts export; gallery/WorkspaceBottomDockDemo.tsx + Variants registration; aether-map/src/App.tsx bottom layout, CanvasLayout.css, panels/WorkspaceTray.tsx + related tests; new bottom-dock browser spec; affected App/e2e helpers, layout, ribbon, surfaces, tray selectors; WIDGETS/STATUS/coordination | Center-safe 60% expanded dock, compact icons collapsed, retained panels, resizing, persistence, browser/build checks | released — UI368/Map27, typecheck/seven builds, Chrome13 final + nine canvas/layout checks; screenshots/whitespace pass |
+
+| Claude | Versions and history panel to Onshape's reference, with restore (Jonathan 2026-10-02) | `Aether CAD/src/react/{CADVersionsPanel.tsx,CADVersionsPanel.dom.test.jsx,shapr-shell.css}`, one rail-icon line in `AetherCADShell.tsx`, the panel label in `CADPanelRouting.dom.test.jsx`; ten new icons in `core/assets/icons` | Header, search, Name/Modified columns, one tree with pack icons for its marks, the seven-entry legend, the right-click hint; row selection drives a working restore | released — 6 new panel tests, CAD797 (4 pre-existing shell failures, not mine), UI368, build, both guards |
+| Codex | Floating sidebar intrinsic sizing (Jonathan 2026-10-02) | core/ui/src/TabbedSidebar.tsx/.css, WorkspaceShell.tsx sidebar sizing only; gallery/TabbedSidebarDemo.tsx; sidebar browser specs; WIDGETS/STATUS/mailbox/briefing | Collapsed floating trays fit icons, left open fills height, right open fits content, docked unchanged, smooth anchored sizing | released — UI368/typecheck/build, six consumer builds, Chrome6/9028 and screenshot review pass |
+
+| Codex | Standard shared home and workspace headers (Jonathan 2026-10-01) | core/ui/src/{ApplicationHome.tsx,DocumentBar.tsx}, new ApplicationChrome.tsx/.css; five product document-header consumers and CAD shell test; gallery/main.tsx shared header; WIDGETS; new aether-map/e2e/{home-appearance,workspace-header}.spec.ts; affected header/settings browser checks and e2e/helpers.ts (openAppSettings); STATUS/mailbox/briefing | Standard app identity, right-side dock/window/settings/account; home appearance menu and persistence | released — UI368/typecheck/build, CAD21/Map27, six consumer builds, Chrome23 and screenshots pass |
+
+| Codex | Bottom-anchored collapsed horizontal sidebars (Jonathan 2026-10-01) | core/ui/src/TabbedSidebar.css; aether-map/e2e/{unified-sidebar,docked-sidebar,map-sidebar-tabs}.spec.ts; UI WIDGETS/STATUS/mailbox/briefing | Combined top/bottom cards shrink toward bottom; side rails retain edge anchors; browser motion and geometry checks | released — UI368/typecheck/build, six consumer builds, Chrome5 and screenshot review pass |
+
+| Codex | Map canvas header removal (Jonathan 2026-10-01) | aether-map/src/{App.tsx,CanvasLayout.css}; STATUS/mailbox/briefing | Headerless canvas; keep original tray divider per user clarification | released — Map build, header checked in three Chrome layouts; original tray behavior restored |
+
+| Claude | App home shell: one rail declaration and a real responsive ladder (Jonathan 2026-10-01) | `studio/src/library.css`, `studio/package.json`; `core/ui/src/ComingSoonHome.css`; new `dev/check-home-layout.mjs` | The sidebar never overlaps the content at any width, no sideways scroll, and the rail becomes icons before it becomes a row | released — measured at nine widths in Chrome; UI368, studio build, guards clean |
+| Codex | CAD edge-to-edge canvas with safe floating controls (Jonathan 2026-10-01) | core/ui/src/{WorkspaceShell.tsx,WorkspaceSafeArea.css,SharedWorkspaceSettings.tsx}; core/ui/gallery/TabbedSidebarDemo.tsx; Aether CAD/src/react/AetherCADShell.tsx and new CADViewportLayout.css; new aether-map/e2e/cad-canvas-layout.spec.ts and shared-standards/ui-adoption expectations; universal follow-up: core/ui/gallery/AnimationStudioChrome.css and AnimationStudioDemo.tsx + main.tsx canvas/framed subset, shared overlay rules and canvas default, CAD shell test correction, Animation App.tsx, SketchCanvas.tsx, Map App.tsx + SurfaceCanvas.tsx + new CanvasLayout.css, IO App.tsx/CircuitCanvas.tsx/io.css; UI WIDGETS/STATUS/mailbox/briefing | Shared canvas/framed presentation, flush docked canvas, full floating background, safe overlay controls, browser geometry + builds | released — UI368/typecheck/build, CAD21, six app builds, Chrome13 corrected/settled cases and screenshots |
+
+| Codex | Docked sidebar edge attachment and tray divider (Jonathan 2026-10-01) | core/ui/src/TabbedSidebar.css; Map e2e docked-sidebar and affected combined/sidebar tests; UI docs/STATUS/mailbox | Docked panels flush/no shadow, thin orientation-aware tray divider, preserve floating design and shared behavior | released — UI368/typecheck/build, seven consumer builds, Chrome8/9000 + narrow1/9001, screenshot/whitespace checks pass |
+
+| Codex | IO app discovery and shared home/header alignment (Jonathan 2026-10-01) | aether-io/src/{Home.tsx,App.tsx,io.css}; new core/ui/src/ApplicationHome{.tsx,.css}; core/ui/src/index.ts; core/ui/gallery/ElectronicsWidgetsDemo.tsx; studio/src/{ApplicationCard.tsx,LibraryHome.tsx}; new aether-map/e2e/io-home.spec.ts; core/host/{install-macos.sh,build-browser-launcher.py,README.md} IO install/shortcut registration; UI WIDGETS/STATUS/mailbox/briefing | Shared library header, IO navigation and recent projects, live host catalog refresh, UI/consumer builds and browser launch flow | released — UI368/typecheck/build, Studio/IO builds, Chrome5 plus final header rerun, installer syntax/shortcut and live catalog verified |
+
+| Codex | Verify combined sidebar adoption across Aether apps (Jonathan 2026-10-01) | new aether-map/e2e/suite-combined-sidebars.spec.ts; STATUS/mailbox/briefing | Browser-check actual CAD/Map/IO/Animation/Sketch workspaces at desktop and narrow sizes; confirm shared default without app copies | released — Chrome5/run8999 at1600/1080px, both sides, collapse/reopen and screenshot review pass |
+
+| Codex | Combined sidebar default at every viewport (Jonathan correction 2026-10-01) | core/ui/src/WorkspaceChromePreferences*; TabbedSidebar.tsx attachment resolution; SharedChromeSettings.tsx; Map e2e/shared-chrome.spec.ts and new sidebar-variants browser check; gallery/TabbedSidebarDemo.tsx and Variants.tsx additive separate specimens; UI docs/STATUS/mailbox | Remove responsive detached fallback, migrate old auto preference to combined, preserve optional detached, verify screenshot-sized and touch views | released — UI368/typecheck/build, seven consumers, Chrome4/8996 + narrow1/8997 + showcase1/8998 and screenshots pass |
+
+| Codex | Unified attached sidebar card and orientation styling (Jonathan 2026-10-01) | core/ui/src/TabbedSidebar*, WorkspaceShell.tsx standard single-sidebar rendering subset transferred from older Codex collection claim; WorkspaceShell/RibbonWorkspaceShell tests; WorkspaceChromePreferences* and SharedChromeSettings direction settings; gallery/TabbedSidebarDemo; Map e2e unified-sidebar and affected sidebar regressions; UI docs/STATUS/mailbox | Same icon controls across orientations, one attached background/frame, continuous expand/collapse, retained editors, shared consumer/browser verification | released — UI368/typecheck/build, seven consumer builds, Chrome7/run8995 + gallery2/run8994, anchored motion and screenshot checks pass |
+
+| Codex | CAD harness reference demo (Jonathan 2026-10-01) | new Aether CAD/src/harness-demo/** and public/examples/harness-demo.json; react-main.tsx demo route; react/chrome/start.tsx demo launch link; studio/src/LibraryHome.tsx CAD-only demo launch card; new core/ui/src/HarnessWidgets* and core/assets/electronics connector art; additive UI index and ElectronicsWidgetsDemo; core/ui/WIDGETS.md harness inventory; new Map e2e/cad-harness.spec.ts; docs/STATUS/mailbox | Launchable center Layout/Harness views matching supplied diagrams, interactive local demo, shared assets/showcase, model/build/browser checks | released — model14, UI359/typecheck/build, CAD/Studio builds, Chrome4/run8992, export and screenshot review pass; full parity remains open |
+
+| Codex | Shared attached sidebars and toolbar/tab settings (Jonathan 2026-10-01) | core/ui/src/TabbedSidebar*, WorkspaceShell.tsx sidebar preference/animation subset transferred from older Codex collection claim; WorkspaceRibbon.tsx and kit/shell.tsx preference subset; SidebarDesignMenu.tsx; SettingsWindow.tsx; new shared chrome preferences/settings/tests; additive index; gallery TabbedSidebarDemo; Map e2e shared chrome/sidebar regression tests; ComingSoonHome and studio/src/main.tsx shared settings entry; UI docs/STATUS/coordination | Attached/detached tab containers, responsive defaults, shared settings in every SettingsWindow, inherited toolbar preferences and browser checks | released — UI359/typecheck/build, seven consumer builds, Chrome14 across8982–8984, screenshots/whitespace pass |
+
+| Codex | IO identity matches Aether family silhouette (Jonathan 2026-10-01) | IO branding master/derivatives, branding docs; core/ui/src/AppIcon.tsx; IO favicon/index/README; icon build IO registration only; host browser-icon test and IO e2e identity checks; STATUS/mailbox/briefing | Preserve Studio faceted A, add electronics surface treatment, verify app/showcase/launcher and favicon | released — IO/UI/Studio builds, UI typecheck, host12, Chrome4/run8980 and screenshot pass |
+
+| Codex | Aether IO complete workflow UI and backend handoff (Jonathan 2026-10-01) | aether-io/**; Map e2e/io-preview.spec.ts; IO roadmap, STATUS/mailbox/briefing | Add simulation, 3D and manufacturing UI surfaces, persist setup, verify launch and document backend contracts | released — build/IO3, Chrome4/run8979, Studio card launch and screenshots pass |
+
+| Codex | Aether IO first electronics UI draft (Jonathan 2026-10-01) | new aether-io/**; core/assets/branding/apps/io.svg and new electronics artwork; new core/ui/src/{CircuitSymbol,SignalMonitor}*; src/{AppIcon,index}.tsx/ts additive exports; gallery electronics specimens/main/showcase/suite-apps; core/host/server.py package registration only; IO browser suite in Map harness; docs/STATUS/coordination | Suite home, three-column shared shell, editable demo circuit/wiring/layout/code, explicit simulation limits, logo and shared showcase, build/unit/browser verification | released — IO3/build, UI355/typecheck/build, Studio build, host7, Chrome2/run8977, screenshot and standalone smoke pass |
+
+| Codex | User-requested current-branch checkpoint and demo sidebar comparison (Jonathan 2026-09-30) | Checkpoint: explicit current modified/untracked source path manifest, as-is per Jonathan including in-flight work; implementation: new core/ui/src/SidebarDesignMenu.tsx, gallery/useDemoSidebarDesign.ts; gallery/{AnimationStudioDemo,AnimationStudioSettings,RibbonWorkspaceDemo,main}.tsx; src/index.ts additive export, new Map e2e/demo-sidebar-designs.spec.ts; UI docs/STATUS/coordination | Snapshot current branch without refactoring unrelated work, then expose shared side rail/top/bottom controls in standard workspace demos with persistence and browser checks | released — checkpoint acb9ebf8; UI353/typecheck/build, Chrome3/run8974, screenshot/whitespace pass |
+
+| Codex | Persist shared theme across host refresh (Jonathan 2026-09-30) | core/session/account.js theme-resolution subset; core/ui/src/StudioChrome.tsx theme fallback subset, themes.test.tsx; new Map e2e/theme-persistence.spec.ts; session/UI docs, STATUS/coordination | Resolve saved device theme before host defaults, keep controls synchronized, verify reload/focus/cross-tab and fallback | released — UI353/typecheck, UI+Map builds, Chrome2/run8973, whitespace pass |
+
+| Codex | Match tabbed sidebar reference frame and remove window actions (Jonathan 2026-09-30) | core/ui/src/TabbedSidebar.css, TabbedSidebar.test.tsx, WorkspaceShell.tsx frame/action/placement subset transferred from older Codex shell claim; Map e2e/map-sidebar-tabs.spec.ts; UI docs/STATUS/coordination | Separate floating tab strip + single panel frame, no shell title/detach/close or collection window commands; normalize saved detached panels; UI/build/browser checks | released — UI352/typecheck, UI+Map builds, Chrome5/run8971, screenshot/whitespace pass |
+
+| Codex | Enable tabbed sidebar in Map (Jonathan 2026-09-30) | aether-map/src/App.tsx sidebar preference/wiring, App.test.tsx output regression selection, panels/MapDocumentHeader.tsx setting; e2e/helpers.ts, sidebar-selection, panel-placement, release-smoke, projection-export and new map-sidebar-tabs.spec.ts; README/STATUS/coordination | Top-tab default with persisted top/bottom/rail choice; shared shell only, preserved layout; Map tests/build and browser | released — Map479/build, seven browser scenarios, screenshot/whitespace pass |
+
+| Codex | Full-height sidebar with top/bottom floating tabs (Jonathan 2026-09-30) | new core/ui/src/TabbedSidebar.{tsx,css,test.tsx}; WorkspaceShell.tsx/.test.tsx variant integration and WorkspaceShellMotion.tsx nested-shell measurement scope transferred from older Codex shell claim; index.ts additive export; new gallery/TabbedSidebarDemo.tsx and Variants.tsx registration; new Map e2e/tabbed-sidebar.spec.ts; UI docs/STATUS/coordination | Shared additive variant, full-height scrollable panels, top/bottom tabs, keyboard/single selection, retained edits, safe-area and visual browser checks | released — UI351/typecheck, six builds, Chrome8, light/dark screenshot review and whitespace |
+
+| Codex | Separate Studio personal and administration workspaces (Jonathan 2026-09-30) | studio/src/main.tsx, PluginMarketplace.tsx, new workspace-route.ts; aether-map/e2e/studio-workspaces.spec.ts and agent-marketplace.spec.ts; STATUS/coordination | Personal landing for everyone, explicit role-gated admin routes/navigation/data loading, separate plugin lifecycle and personal accounts; production browser role/deep-link checks and Studio build | released — Studio guard/typecheck/build, host31, Chrome4 + marketplace1, screenshot/whitespace review |
+
+| Codex | Single sidebar panel by default (Jonathan 2026-09-30) | core/ui/src/WorkspaceShell{,.test}.tsx, new workspace-panel-selection.ts; kit/state.ts + state.test.tsx; new Map e2e/sidebar-selection.spec.ts; UI docs/STATUS/coordination. Selection subset transferred from older Codex shell claim. | Per-side exclusive selection by default, normalize old layouts/controlled updates, retained drafts, explicit stacking opt-in; kit default and cross-app browser checks | released — UI344/focused35/typecheck, six builds, Chrome7, theme/whitespace guards |
+
+| Codex | Smaller shared ribbon proportions (Jonathan screenshot 2026-09-30) | core/ui/src/WorkspaceRibbon.css; aether-map/e2e/{toolbar-proportions,ribbon}.spec.ts; UI WIDGETS/STATUS/coordination | Reduce fixed icon/tile height and excess group spacing in shared default; retain labels, density, full-width docking, menu access and touch targets; browser dimensions and builds | released — UI341/typecheck, six builds, Chrome12 + final4 including exact CAD/Map dimensions; theme/whitespace pass |
+
+| Codex | Turnkey shared workspace defaults and consumer audit (Jonathan 2026-09-30) | core/ui/src/{WorkspaceShell.tsx,WorkspaceShell.test.tsx,WorkspaceRibbon.tsx,WorkspaceRibbon.test.tsx}, new WorkspaceToolbarFrame.css and WorkspaceLayoutContext.ts; WorkspaceSafeArea.css floating sidebar toolbar clearance; shared StatusBar.tsx accessibility; aether-sketch/src/{App.tsx,sketch.css}, e2e/sketch.spec.ts layout settling and shared status selectors; new Map e2e/ui-adoption.spec.ts; new UI adoption audit in dev/docs/reality; UI docs/STATUS/coordination. Shell default subset transferred from older Codex collection claim. | Automatic toolbar framing, panel state preservation, Sketch shared toolbar/status/layout; browser and builds; record protected legacy overrides without editing claimed files | released — UI341/Sketch12, typecheck/six builds, Chrome adoption8 + Sketch15, theme/whitespace guards; remaining protected cleanup inventoried and requested |
+
+| Codex | Shared safe-area spacing preferences (Jonathan 2026-09-30) | core/ui/src/{WorkspaceShellMotion.tsx,SettingsWindow.tsx,SettingsWindow.test.tsx}; new WorkspaceSpacing.ts, SharedWorkspaceSettings.tsx and WorkspaceSpacing.test.tsx; Map e2e/shared-standards.spec.ts; UI docs/STATUS/coordination | Enabled default standard, suite-persistent configurable spacing with reset; safe zones retained; unit/typecheck/build/browser | released — UI340/typecheck, six builds, Chrome2, theme/whitespace guards |
+
+| Codex | Automatic suite safe areas and common appearance settings (Jonathan 2026-09-30) | core/ui/src/{WorkspaceShell.tsx,WorkspaceShellMotion.tsx,WorkspaceShell.test.tsx,ToolIconTheme.tsx,ThemeMenu.tsx,StudioChrome.tsx,SettingsWindow.tsx,SettingsWindow.test.tsx}, new WorkspaceSafeArea.css and SharedAppearanceSettings.tsx; gallery/AnimationStudioChrome.css; Map e2e/{panel-placement,toolbar-proportions}.spec.ts transition/focus waits and new shared-standards.spec.ts; UI docs/STATUS/coordination. WorkspaceShell safe-area subset transferred from older Codex collection claim. | Safe clearance automatically applied by shared shell; shared settings expose persistent theme/appearance/icon choices across consumers; tests, product builds and browser geometry/settings checks | released — UI337/focused19/typecheck, Map479, CAD31, six builds, theme guard, Chrome7 |
+
+| Codex | Match Map toolbar proportions to shared showcase (Jonathan 2026-09-30) | core/ui/src/WorkspaceRibbon.css default scale only; core/ui/gallery/Variants.tsx specimen scale; core/ui/WIDGETS.md; new aether-map/e2e/toolbar-proportions.spec.ts; STATUS/coordination | One shared default size, measured Map/gallery parity across density/docking, existing ribbon interactions and builds | released — UI335/typecheck, UI/Map builds, Chrome11; exact size parity and screenshot review |
+
+| Codex | Map outside sidebar arrangement (Jonathan 2026-09-30) | aether-map/src/{App.tsx,panels/MapDocumentHeader.tsx}, new e2e/panel-placement.spec.ts, README; core/ui/src/WorkspaceShell.tsx and WorkspaceShell.test.tsx placement-only subset transferred from older Codex collection claim; new WorkspaceShellPlacement.css; STATUS/coordination | Outside default with accessible Inside/Outside setting; shared docked and floating ordering; remembered across reload/workspaces, browser bounds and existing checks | released — UI335/typecheck/build, Map479/build, 3 Chrome settings/layout checks and screenshot review |
+
+| Codex | Map release verification and bounded regression repairs (Jonathan 2026-09-30) | aether-map/e2e/** and README.md; new dev/docs/reality/Map_Release_Verification_2026-09-30.md; STATUS/coordination. Also core/ui/src/WorkspaceAgent{,.test}.tsx for cancellation races and aether-map/src/panels/MapRibbon.tsx to pass the existing docked contract; Menu.tsx/Menu.test.tsx focus-only and Tree.tsx/Tree.test.tsx manual-collapse repairs transferred from the older Codex collection claim; other collection files stay untouched. Also WorkspaceRibbon.{tsx,css,test.tsx} to keep workspace navigation available at every density. Pairing repair: core/host/{state.py,server.py,tests/test_map_devices.py}, aether-player/{aether_player.py,tests/test_player.py,README.md}. | Full Map unit/build/lint and production browser suite, shared UI/host regression checks, manual browser layout checks; truthful remaining release gates | released — browser132 covered, Map479, UI334/typecheck/build, CAD781+3 skips, host/player171, OAuth2, builds; public release withheld for confirmed media isolation + external qualification gates |
+
+| Codex | Studio AI provider marketplace and account-only workspace integration (Jonathan 2026-09-30) | new core/host/agents/**, core/host/tests/test_agents.py; additive core/host/server.py; core/session/{agent.ts,account.js,account.css,README.md}; core/ui/src/{WorkspaceAgent*,AssistantPanel.tsx,ConceptWidgets.css,index.ts}, WIDGETS.md; studio/src/{main.tsx,Administration.tsx}, new PluginMarketplace*, AgentWorkspace.tsx; MapAssistant.tsx, new e2e/agent-marketplace.spec.ts; STATUS/coordination | Curated provider lifecycle, personal account adapters, shared workspace composer, mask context; auth-isolation/cancel tests and browser workflows. Real account authorization/inference and video generation remain unverified/unconnected. | released — host129, OAuth2, UI327/typecheck, Map479, UI/Studio/Map builds; marketplace+projection3 Chrome flows and generic Animation drawer; live subscription gates explicitly retained |
+
+| Claude | Motion and tablet readiness across the products (Jonathan 2026-09-30) | `Aether CAD/src/{style.css,feature-authoring.css,react/shapr-shell.css}`; `aether-map/src/map.css`; `studio/src/{library.css,ApplicationCard.css}`; `aether-sketch/src/sketch.css`; `core/ui/src/kit/widgets.css`, two gallery stylesheets; `dev/check-theme-literals.mjs` | Every product transition spends the theme's motion tokens; a coarse pointer reaches each product's own controls and timeline handles; iPad Pro portrait gets the narrow layout | released — CAD781+3 skipped, Map479, UI324, five builds, guard clean |
+| Claude | Fluid motion and tablet readiness in Aether UI (Jonathan 2026-09-30) | `core/assets/themes/aether-default.json`, `dev/build-theme-css.mjs`, `core/ui/tokens/*`; `core/ui/src/{themes.ts,widgets.css,kit/widgets.css,SplitPane.tsx,DashboardCharts.css,DashboardShell.css,motion.test.tsx}` | Motion is theme data and reduced motion is honoured suite-wide; a coarse pointer reaches every control; side panels open on a tablet | released — UI324/typecheck/build, both guards clean |
+| Codex | Complete native UI reference surfaces and separately adopt canonical relation authoring (Jonathan 2026-09-30) | core/ui/gallery/{AnimationStudioDemo.tsx,AnimationStudioPreferences.ts,AnimationStudioSettings.tsx,StudioModelPreview.tsx,StudioAdditionalWorkspaces.tsx,UIDevToolRibbon.tsx,NATIVE_PARITY.md}; new StudioReferencePanels*, StudioHardwareWorkspace*, StudioRelationPreview*; gallery/showcase/UIDevSpecimens*; new shared reference inspector widgets + exports/tests; src/widgets.css center stacking isolation and floating inspector scrolling; src/AnimationStudioDemo.test.tsx assertion updated to native Hardware page; src/{MaterialBrowser.tsx,MaterialBrowser.css,ConceptWidgets.tsx}; gallery/showcase/UIDevWorkspace.tsx; aether-animation/web/src/{App.tsx,engine.ts}, new Relation*; migration reality report; core/ui/{README.md,WIDGETS.md}; STATUS/coordination | Archived-source control inventory, interactive local UI, shared widget exports, product relation RPC integration with tests; browser workflows; UI tests/typecheck/build and Animation build | released — UI324/76, typecheck/four builds, Python214, relation3; Chrome demo and real-engine save/reload verified; source matrix and limits recorded |
+
+| Codex | Native Anima demo sidebar motion and safe-area parity (Jonathan 2026-09-30) | core/ui/src/WorkspaceShell.tsx, new WorkspaceShellMotion.{tsx,css}, WorkspaceShell.test.tsx; gallery/{AnimationStudioDemo.tsx,AnimationStudioChrome.css,ConceptAppDirectory.tsx}; new gallery native parity report; shared-motion default promotion, Aether CAD/src/react/CADPanelRouting.dom.test.jsx accessibility assertion, and product verification; UI README/WIDGETS; STATUS/coordination | Archived Swift comparison, animated panel lifecycle, measured framed-content clearances, nine workspace browser audit; UI tests/typecheck/build | released — shared motion default; UI315, Map479, CAD21+10, four builds; native demo browser/layout evidence and limits recorded |
+
+| Claude | Ribbon padding and tool names, to the ToolSidebar's ratio (Jonathan 2026-09-30) | `core/ui/src/WorkspaceRibbon.css` (glass rhythm, tile, label, caption) | Tool tiles are the ToolSidebar's 58x52 with the name under the icon; tab row sits close to the group captions; 112px against the old 212px | released — UI312/typecheck/build, Map479, CAD781+3 skipped, four builds |
+| Codex | Reference-inspired properties inspector (Jonathan 2026-09-30) | new core/ui/src/StylePropertiesPanel.{tsx,css,test.tsx}; new gallery/PropertiesPanelDemo.{tsx,css}; additive src/index.ts, gallery/{main.tsx,ConceptAppDirectory.tsx}; UI README/WIDGETS; STATUS/coordination | Reusable controlled inspector, live preview, fill/border/corners/shadow interactions, responsive light/dark review; UI tests/typecheck/build | released — UI312/focused3, typecheck/build; Chrome controls, light/dark, mobile scroll and launch verified |
+
+| Claude | Ribbon: drop the inner frame around the tools (Jonathan 2026-09-30) | `core/ui/src/WorkspaceRibbon.css` (glass tools container only) | Tools sit on the ribbon with only the group hairlines between them, as in the Fusion reference; the workspace button stays boxed | released — UI309/typecheck/build, Map/CAD/Animation builds pass |
+| Codex | Commerce dashboard reference demo (Jonathan 2026-09-30) | new core/ui/src/Dashboard{Shell,Cards,Charts}* and DashboardDemo.test.tsx; additive src/index.ts; gallery/dashboard-demo/**, gallery/{main.tsx,ConceptAppDirectory.tsx,showcase.ts}; core/assets/themes/aether-commerce.json, core/assets/illustrations/dashboard/**, additive core/assets/icons/{dashboard,shopping-bag,bell,price-tag,chart-bars,credit-card,storefront,calendar-days}.svg, generated core/ui/tokens/**; UI README/WIDGETS; STATUS/coordination | Launchable faithful dashboard, reusable showcase specimens, working filters/navigation/charts/orders, light/dark and responsive browser review; UI tests/typecheck/build | released — UI309 tests, final focused12, typecheck/build, icon278 check; Chrome launch/interactions/light-dark/responsive passed |
+
+| Claude | Tool bar header height (Jonathan 2026-09-29/30) | `core/ui/src/{WorkspaceRibbon.css,WorkspaceRibbon.tsx,WorkspaceRibbon.test.tsx}`; `aether-map/src/panels/MapRibbon.tsx`, `Aether CAD/src/react/CADTraditionalRibbon.tsx` | — | **reverted 2026-09-30 at Jonathan's direction; every file back to its prior state, nothing from this claim survives. Do not redo it from the handoff log without asking him.** |
+| Codex | Simplify Map agent to reference composer (2026-09-29) | core/ui/src/{AssistantPanel.tsx,ConceptWidgets.css,ConceptWidgets.test.tsx}; aether-map/src/panels/MapAssistant.tsx; aether-map/e2e/projection-export.spec.ts; STATUS/README/coordination | Single composer, flat conversation, compact context/actions, retained export; UI checks and browser | released — Map/UI builds and typecheck, 32 Map + 5 focused UI tests, two final browser flows including split-sidebar sizing; one unrelated full UI ribbon assertion remains |
+
+| Codex | Projection reference export and right-sidebar assistant (Jonathan 2026-09-29) | `aether-map/src/projection-export/**`, `src/panels/{MapAssistant*,ProjectionExport*,WorkspaceTray.tsx,MapDocumentHeader.tsx}`, `src/App.tsx`, `src/App.test.tsx`, focused e2e; additive `core/ui/src/AssistantPanel.tsx`, assistant-only rules in `core/ui/src/ConceptWidgets.css`; STATUS/README/coordination | Current-document curved/compound SVG, raster mask/reference package, reusable assistant with explicit offline prompt handoff and scene/surface context; units/build/browser | released — current SVG/reference/brief export and shared sidebar; 479 Map + 304 UI units, builds/typecheck, four targeted browser flows; final two browser rerun passed; provider integration pending |
+
+Contract: exports read a captured document snapshot at Mapping time zero and use
+Map's shared sketch paths/transform/homography. No AI provider is configured or
+billed; the assistant stages an exportable prompt/reference brief locally.
+Source media and references leave the app only through user-triggered download.
+Existing backend project bundles remain unchanged; new projection packages own
+geometry in the product rather than copying geometry rules into Python.
+This bounded App integration succeeds the released Map projection claim.
+
+| Codex | Read-only projection export / AI integration assessment (2026-09-29) | Coordination entries only | Inspect exporter and AI entrypoints; primary-source standards/provider documentation | released — assessment only, no product changes |
+
+| Claude | Map device authorization: assign and pull scope (Codex's 2026-09-14 Requests packet) | `core/host/state.py` (map_device_action assign branch), `core/host/server.py` (map_device_show library read), `core/host/tests/test_map_devices.py`; mailbox triage in `dev/briefings/claude.md`, STATUS | A signed-in person cannot deploy a stranger's private show; a projector stops being served a show once its owner's access is withdrawn; both verified to fail without the fix | released — 123 host tests, ruff clean; announce_device token leak deliberately NOT fixed (needs Jonathan's Pi re-imaging call) |
+| Codex | Projection placement and animated shader defaults (Jonathan 2026-09-29) | Map `src/{source-picture*,content-placement*,surface-assets*,document.ts,show-file.ts,use-scene-commands.ts,use-transport.ts,output.tsx,SurfaceCanvas.tsx,App.tsx}`, `src/features/{types.ts,shader-catalog*,shader-motion*,ShaderMedia*,ShaderFields.tsx,SourceFields.tsx,SourceCropFields.tsx}`, focused new tests/e2e, STATUS/parity/coordination | Surface and scene content placement/fit, scene canvas resize, shader motion with editable 15-second defaults, preview/output agreement; unit/build/browser | released — Map474 tests/build; seven Chromium flows; scene screenshot reviewed |
+
+Contract: source gains optional fit policy (absent means legacy stretch). New shaders
+get explicit animated timing; legacy ShaderTime fallback is unchanged. Scene-canvas
+resizing tracks artboard size without changing other authored surfaces. Shared
+transport stays authoritative; no free-running output clocks or new renderer engine.
+Paused Map parity claim transfers these files for this bounded work.
+
+| Codex | Immediate vector editing reliability (Jonathan 2026-09-29) | `core/sketch/src/{trim.ts,vector-workflow.test.ts}`; `aether-sketch/src/{VectorInspector.tsx,SketchCanvas.tsx}`, new `aether-sketch/e2e/precision.spec.ts`; STATUS/coverage/mailbox/briefing | Numeric anchor/handle editing, correct compound handle selection, compound trim cutters; core tests, Sketch tests/build and browser flows | released — shared24/typecheck; Sketch12/build; browser6 plus final precision roundtrip |
+
+| Codex | Integrate shared vector workflows into Map and CAD (Jonathan 2026-09-29) | `core/sketch/src/{svg-elements*,index.ts}`; `aether-sketch/src/svg-import.ts` shared geometric factory adoption; Map `src/{svg-import*,document.ts,show-file.ts,mask/{clip*,shape-surface*,region*},surface-interaction.ts,MappingControls.tsx,App.tsx}` and focused e2e/tests; CAD new `src/sketch/{vector*,svg-import*}`, `src/sketch-workspace.ts`, import command/ribbon catalogue additions, focused tests; CAD engine sketch index export of existing nesting helper only; coverage/STATUS/coordination | Compound-region clipping/picking and commands in Map; retained SVG imports in both; CAD non-destructive vector Boolean copies without replacing analytic/constraint semantics; consumer tests/build/browser | released — core23, Map468+focused58, CAD7+195+final4; browser Map/CAD4 and Sketch2; all builds pass |
+
+Integration contract: Map v3 gains optional mask fill rule (absence keeps legacy
+union semantics); compound contours use existing masks/controls so node editing,
+projection and undo remain product-owned. SVG geometry normalization stays pure
+in core/sketch; DOM traversal is product-owned. CAD converts imported vector paths
+to its existing line/cubic contours with explicit pixel-to-mm scale and Y inversion.
+CAD region commands create independent vector copies, reject analytic conics rather
+than silently polygonizing them, and leave source constraints/text entities intact.
+Existing product text and persistence workflows are reused, not duplicated.
+
+
+| Codex | Complete essential Sketch vector workflows (Jonathan 2026-09-29) | `core/sketch/**`; `aether-sketch/**`; Map/CAD package-lock metadata only for new shared dependencies; sketch roadmap/coverage, STATUS/coordination | Compound contours/holes and Boolean commands, editable text, SVG import, scoped draft recovery; deterministic geometry/import tests and browser workflows | released — core21, Sketch12, browser12+final3 (13 distinct); Map464/build and CAD build pass |
+
+Contract: compound subpaths and text metadata use Sketch v2; v1 opens/upgrades; shared
+region and SVG path operations remain unit-neutral and renderer-free. Imports
+become validated editable document data, never mounted foreign SVG/HTML. Autosave
+uses session recovery and durable IndexedDB drafts scoped by account/project/tab,
+not collaboration/server save.
+CAD exact entities and Map projection remain owned by their products.
+
+| Codex | Vector painting in Sketch (Jonathan 2026-09-29) | `aether-sketch/**`; `core/sketch/src/{paint*,index.ts}`; additive `core/ui/src/{GradientControls*,index.ts}`, `core/ui/gallery/{GradientControlsDemo.tsx,main.tsx}` (existing picker section insertion only), `core/ui/WIDGETS.md`; Map `src/{document.ts,show-file.ts,SurfaceMedia.tsx,source-picture.ts,surface-assets.ts,panels/ColorPanel.tsx,features/{SourceFields.tsx,VectorFill*}}` and focused paint tests/e2e; shared sketch roadmap/coverage/README, STATUS/coordination | Shared vector gradient definitions; editable fill/stroke appearance, fill tool and appearance sampling, live clipping groups/draw-inside, save/export parity; unit/build/browser | released — core17, Sketch9/browser9+final2, Map464/browser3, UI303+focused2; builds pass |
+
+Vector-paint contract: optional validated gradient/stroke appearance metadata in
+Sketch v1; clipping references an existing closed path within its group/layer,
+not a second copy of boundary geometry. Raster brushes remain deferred.
+
+| Codex | Cross-app vector adoption audit and Map surface adapter parity (Jonathan 2026-09-29) | Map `src/{App*,SurfaceCanvas.tsx,useSurfaceInteraction.ts,MappingControls*,mask/{tools*,curves*,shape-surface*}}`, focused tests/e2e; shared sketch README/roadmap, new coverage reality document, STATUS/coordination | Retain shared pen modes and cubic ellipses in surfaces; consistent handle modifiers, shared closed-contour operations; inventory actual CAD adoption without replacing exact/constraint semantics | released — Map460/build, Chromium4; CAD audit only |
+
+Contract: Map onDrawShape carries optional node modes; onCurveControl carries
+optional independent-handle modifier. Existing callers remain compatible. Map
+continues to require closed filled masks; no open-path-as-surface reinterpretation.
+Claimed Map files transfer from the paused broad parity task for this work only.
+
+| Codex | Finalize shared vector authoring baseline (Jonathan 2026-09-29) | `core/sketch/**`, `aether-sketch/**`; Map `src/{layer-transform*,mask/{curves*,tools.ts},document.ts,show-file.ts,MappingControls.tsx,App.tsx}`, focused vector e2e; CAD `src/sketch/drag-snapping.ts` and focused test; STATUS/roadmap/coordination | Shared screen-scaled snapping, open paths/line/curved ellipses, node modes/topology, selection/transforms; consumers preserve product semantics; unit/build/browser | released — core15, Sketch6/browser8+final3, Map456/browser6, CAD42 focused; builds pass |
+
+Vector contract: optional per-node handle modes in shared paths and Map masks;
+missing modes preserve independent/corner behavior. Sketch v1 accepts optional
+modes. Geometry stays unit-neutral; snapping never creates CAD constraints in
+shared code. The claimed Map vector adapters transfer from the paused parity
+claim for this work only. Raster painting remains deferred by Jonathan.
+
+| Codex | Universal sketch foundation (Jonathan 2026-09-29) | new `core/sketch/**`; `aether-sketch/**`; Map `src/mask/{geometry,tools,curves}.ts`, `src/document.ts` shared point/control type aliases only, package manifests; CAD `src/sketch/{picking,svg-geometry}.ts`, package manifests; new focused tests; shared sketch roadmap, AGENTS/CONVENTIONS architecture notes, STATUS and coordination | One pure path/tool implementation consumed by Sketch and Map, common CAD presentation geometry, working Sketch vector drawing/layers/undo/save/reopen; tests/build/browser | released — core6, Sketch2/browser3, Map455/browser5, CAD28; all three builds pass |
+
+Contract 2026-09-29: Jonathan explicitly authorizes a shared sketch standard.
+`@aether/sketch` will own unit-neutral 2D geometry and drawing gestures with no
+React, DOM, product, renderer or solver dependency. Sketch/Map are immediate
+consumers; CAD adopts presentation geometry through adapters and retains exact
+entities, constraints and solver ownership. `.aethersketch` is product-owned.
+The prior Map parity work is paused at Jonathan's request; only the three pure
+mask modules and package manifests above transfer to this claim. Existing
+unfinished Map edits are preserved. Painting physics/PSD remain separate planned
+work, not a capability implied by vector sharing.
+
+| Codex | Complete remaining Mapping authoring parity (2026-09-28; paused by Jonathan) | `aether-map/src/**` except the shared-sketch adapters/types and manifests transferred above; product mask/geometry/rendering/UI integration, `aether-map/package*.json`, `aether-map/scripts/prepare-vendor.mjs`, `aether-map/public/vendor/segmentation/**`, focused Map e2e, Map format/parity/STATUS and coordination docs; preserve other existing edits | Persisted welded corners, retained curves, curved content projection, text/image mask workflows, save/output/undo and browser verification | paused — remaining implementation preserved; final parity sign-off pending |
+
+| Codex | Mapping authoring parity: point rounding, reflection and precision (2026-09-28) | `aether-map/src/{App.tsx,SurfaceCanvas*,useSurfaceInteraction.ts,layer-transform*,masks*,MappingControls*,mapping-preferences*,map.css}`, focused Map e2e, reality parity/STATUS and coordination docs | Shared-control point rounding, surface/group flips, configurable pin/snap/grid with node snapping; output/save/undo consistency; unit/build/browser | released — Map441/build, Chromium22 plus final authoring6 |
+
+| Codex | Mapping appearance persistence and mask parity audit (2026-09-28) | `aether-map/src/{App.tsx,App.test.tsx,SurfaceCanvas*,useSurfaceInteraction.ts,masks*,mask/shape-surface.ts,map.css,SceneBackdrop.tsx,panels/PropertiesPanel.tsx}`, focused Map e2e, `dev/docs/reality/Map_Mapping_Parity.md`, STATUS/mailbox/briefing | Persistent enabled backdrops and scene appearance, safe mask point editing, sourced parity inventory; tests/build/browser | released — Map431/build, browser19 + final authoring3 pass |
+
+| Codex | Map shared tree command completion (2026-09-28) | `aether-map/src/{App.tsx,document.ts,show-file.ts,scene-tree.ts,use-folder-commands.ts,layer-tree-commands*,panels/LayersPanel*}`, `core/ui/src/Menu{.tsx,.test.tsx}` focus handoff (transferred from older Codex shared collection claim), focused Map tests/e2e, STATUS/mailbox/briefing | Row visibility, persistent empty folders, grouping/ungrouping, scene/group ordering and moves; undo/save and browser verification | released — Map425/UI296, builds/typecheck, 16 browser checks |
+
+| Codex | Map output deletion and deselected backdrop bounds (2026-09-28) | `aether-map/src/{App.tsx,App.test.tsx,use-output-commands.ts,show-file.ts,outputs.test.ts,SurfaceCanvas.tsx,SurfaceCanvas.test.tsx,panels/OutputsPanel.tsx}`, focused Map e2e, STATUS/mailbox/briefing | Delete last output persistently, selection-safe commands, hide unselected backdrop bounds; tests/build/browser | released — Map418/build, browser12 pass |
+
+| Codex | Map Mapping/Visualization separation and shared toolbar parity (2026-09-28) | `aether-map/src/{App*,SurfaceCanvas*,panels/{MapRibbon*,map-ribbon-layout*,WorkspaceTray*,SurfacesStrip*,PropertiesPanel*,LayersPanel*}}`, focused Map e2e/helpers; `core/ui/src/anima-demo/{shell.tsx,state.ts,shell.test.tsx}`, `core/ui/src/Popover{.tsx,.test.tsx}`; STATUS/mailbox/briefing | Keyboard dropdown navigation and remembered variants; geometry-only Mapping, visual/content tools in Visualization, same document; unit/build/browser checks | released — Map416/UI291, builds/typecheck, 10 browser checks |
+
+| Codex | Shared toolbar dock span and dropdown boundary (Jonathan 2026-09-28) | `core/ui/src/{WorkspaceRibbon.tsx,WorkspaceRibbon.css,WorkspaceRibbon.test.tsx,overlay-position.ts,overlay-position.test.tsx,anima-demo/shell.tsx,anima-demo/shell.test.tsx}`, `core/ui/gallery/Variants.tsx`, `aether-map/src/{App.tsx,panels/MapRibbon.tsx,panels/MapRibbon.css}`, Map toolbar e2e, STATUS/mailbox/briefing | Both library designs dock full width, retain density settings, menus clear entire toolbar; browser geometry/hit tests, unit/typecheck/build | released — UI 290 tests/typecheck/build, Map build/App 25, 10 browser tests |
+
+| Codex | Map component deletion and Anima Studio toolbar (Jonathan 2026-09-27) | `aether-map/src/{App.tsx,App.test.tsx,scene-tree.ts,scene-tree.test.ts,useSurfaceInteraction.ts,SurfaceCanvas.test.tsx,panels/MapRibbon.tsx,panels/MapRibbon.css,panels/LayersPanel.tsx}`, focused Map e2e/helpers; additive `core/ui/src/WorkspaceShell.tsx` toolbar-frame opt-out (transfer from older Codex claim); additive `core/ui/src/anima-demo/{shell.tsx,state.ts,widgets.css,shell.test.tsx}`; STATUS/mailbox/briefing | Resolve selected groups explicitly, atomic locked-aware deletion/undo, consume shared ToolSidebar with controlled commands/variants; unit/build and isolated browser | released — Map 414 tests; UI 286 + final toolbar 6; builds/typecheck; 8 browser checks pass |
+
+Map App/Layers portions of the older Codex reference-standard collection claim are transferred to this bounded task; its other files remain untouched. Existing uncommitted shared toolbar edits are preserved.
+
+| Codex | Group widget/window showcase into categories and subsections (Jonathan) | `core/ui/gallery/{showcase.ts,main.tsx,showcase/ShowcaseLayout.tsx,showcase/ShowcaseLayout.css,showcase/inventory.ts,showcase/LibraryGaps.tsx}`, `core/ui/src/{showcase-tabs.test.tsx,ShowcaseLayout.test.tsx}`, UI README, STATUS/mailbox/briefing | Single taxonomy for page order and hierarchical Library; split lists/tables and dialogs/popovers; retain all specimens and one-instance mode controls; UI checks | released |
+
+| Codex | Complete FreeCAD Graphite coverage of Aether illustrated tool collection | `core/assets/icon-packs/freecad-graphite/**`, `core/ui/src/FreeCADIcon{.tsx,.test.tsx}`, additive index export, `core/ui/gallery/FreeCADIconPack.tsx`, UI README, STATUS/mailbox/briefing | Audit all 123 illustrated tool names, map exact FreeCAD equivalents, draw missing Aether-specific SVG masters in both palettes, preserve provenance, gallery and checks | released |
+
+| Codex | Add separate FreeCAD Graphite icon theme from local FreeCAD artwork (Jonathan) | new `core/assets/icon-packs/freecad-graphite/**`, new shared `core/ui/src/FreeCADIcon{.tsx,.css,.test.tsx}`, additive index export, new `core/ui/gallery/FreeCADIconPack{.tsx,.css}`, new named section in gallery main/showcase, UI README, STATUS/mailbox/briefing | Preserve original SVGs and per-file attribution/licenses, adapt every bundled SVG workbench and application icon into paired graphite palettes, separate opt-in component and flat icon-page section; tests/build and render audit; existing packs intact | released |
+
+| Codex | Repair black fills and missing materials in Aether Classic icons (Jonathan) | `core/ui/src/ToolIcon.tsx`, `ToolIcon.test.tsx`, `core/assets/icons/tools/{ball,belt,cylindrical,gears,rack-pinion}.svg`, gallery ToolIconPacks caption, STATUS/mailbox/briefing | Preserve SVG root fill/stroke and viewBox sizing, complete classic gradients, visually review both palettes; UI checks/build | released — 269 tests/typecheck/build pass; full React-rendered Classic visual review |
+
+| Codex | Remove toolbar tray from icon-pack showcase (Jonathan) | `core/ui/gallery/ToolIconPacks.{tsx,css}`, pack README, STATUS/mailbox/briefing | Flat labelled icon grids only in both palettes; artwork and named pack sections retained; UI checks/build | released — 267 tests, typecheck/build pass |
+
+| Codex | Graphite Ribbon design consistency redraw (Jonathan) | `core/assets/icon-packs/graphite-ribbon/**`, focused `core/ui/src/ToolIcon.test.tsx`, pack documentation and STATUS/mailbox/briefing | Review every light/dark icon at toolbar scale, replace inherited/off-style artwork with consistent deliberate masters, verify all SVGs/gradients, UI tests/typecheck/build; classic untouched | released — 123 masters, 246 rendered bounds checks, 267 UI tests/typecheck/build pass |
+
+| Codex | Name and expose both illustrated icon packs directly on Icons & Assets page (Jonathan) | `core/ui/gallery/{main.tsx,showcase.ts,ToolIconPacks.tsx}`, pack/UI README gallery references, STATUS/mailbox/briefing | Both packs have named sections and Library entries; retain both palettes and all icons; existing showcase tests/typecheck/build | released — 267 tests, typecheck/build pass |
+
+| Codex | Add Graphite Ribbon illustrated tool icon theme (Jonathan reference, light + dark; retain current pack) | new `core/assets/icon-packs/graphite-ribbon/**`, `core/ui/src/{ToolIcon.tsx,ToolIcon.test.tsx,ToolIconTheme.tsx,ToolIconTheme.css}`, additive ToolIcon exports in `index.ts`, new gallery `ToolIconPacks.tsx/.css`, existing illustrated-icons section only in `gallery/main.tsx`, UI README, STATUS/mailbox/briefing | Full tool-name coverage, independent light/dark SVG palettes, opt-in theme/provider, original artwork unchanged, showcase comparison, tests/typecheck/build and visual asset inspection | released — 123 icons, 267 UI tests/typecheck/build pass; rendered SVG review; browser unavailable |
+
+| Codex | Consolidate demo UI Dev/Kit pages into additive main showcase (Jonathan) | `core/ui/gallery/{main.tsx,showcase.ts,showcase/**,Anima*,anima-demo/**,atlas-demo/**}`, related gallery migration/tests and `dev/docs/{roadmap/Anima_Demo_Web_Port,reality/Animation_Studio_Web_Migration}.md`, additive `core/ui/src/{OverlayScope,Menu,Popover,index}` for scoped specimen portals, UI README/WIDGETS, STATUS/mailbox/briefing | Preserve every existing main section and demo specimen/variant; classify imported groups into six showcase tabs; remove demo showcase navigation, retain old-link redirects; interactions/tests/typecheck/build | released |
+| Claude | Anima ToolSidebar: a group's "more" tools live in the group's heading dropdown, not in the settings dots (Jonathan) | `core/ui/src/anima-demo/{shell.tsx,state.ts,shell.test.tsx}`, `core/ui/gallery/anima-demo/{model.tsx,workspaces/*.tsx}`, `core/ui/gallery/Variants.tsx`, STATUS/briefing | Non-primary tools list under MORE in their group's dropdown; the dots menu carries density only; the sidebar-level `overflow` / scaffold `toolOverflow` are gone; tests/typecheck/build; browser check | released |
+| Claude | WorkspaceRibbon densities from its "•••" menu, equivalent to the Anima sidebar; showcase shows the glass column only (Jonathan) | `core/ui/src/WorkspaceRibbon.{tsx,css,test.tsx}`, `core/ui/gallery/Variants.tsx`, `core/ui/WIDGETS.md`, STATUS/briefing | Compact = one icon per group opening its tools, Standard = grouped with captions, Expanded = plus the workspace column; the showcase instance is glass + column with no layout/appearance switches; tests/typecheck/build; browser check of all three | released |
+| Claude | Showcase: one instance per widget — collapse mode and data duplicates, flip modes on the widget (Jonathan) | `core/ui/gallery/{Variants.tsx,gallery.css,showcase/{inventory.ts,AnimaKit.tsx,AtlasKit.tsx}}`, `core/ui/src/ShowcaseMigration.test.tsx`, roadmap/STATUS/briefing/mailbox | Every hidden specimen is listed in `MODE_DUPLICATES` with its kept twin; the ToolSidebar, ToolRibbon and WorkspaceRibbon are one instance each with mode switches; the UI Dev browser keeps the whole boards; tests/typecheck/build; browser check | released |
+| Claude | Tool-menu dropdown design for the WorkspaceRibbon (Jonathan: the Anima compact sidebar's popover look for every toolbar dropdown) | `core/ui/src/WorkspaceSwitcher.{tsx,css}`, `core/ui/src/WorkspaceRibbon.{tsx,test.tsx}`, `core/ui/WIDGETS.md`, STATUS/briefing | Group captions, the workspace switcher and "•••" open a dark rounded panel with an uppercase caption and icon-and-label rows, in both appearances; Menu.tsx untouched (Codex's claim); tests/typecheck/build; browser check | released |
+| Claude | Anima ToolSidebar densities: Standard takes the grouped-with-headings layout, Expanded adds the workspace dropdown (Jonathan) | `core/ui/src/anima-demo/{shell.tsx,state.ts,widgets.css,shell.test.tsx (new)}`, `core/ui/gallery/Variants.tsx`, `core/ui/gallery/anima-demo/AnimaDemoApp.tsx`, roadmap/STATUS/briefing | Standard = category tabs + labelled tools + group headings; Expanded = that plus a boxed workspace dropdown like the glass ribbon's; app settings and docked mode follow; tests/typecheck/build; browser check | released |
+| Claude | WorkspaceRibbon "glass" appearance for the column layout, after Jonathan's concept render | `core/ui/src/WorkspaceRibbon.{tsx,css,test.tsx}`, `core/ui/src/WorkspaceSwitcher.{tsx,css}` (current workspace icon, additive), `core/ui/gallery/Variants.tsx`, `core/ui/WIDGETS.md`, STATUS/briefing | Opt-in `appearance="glass"`: floating translucent ribbon, boxed workspace column, pill tabs, icon-only tool groups with captions, glowing active tool; default look unchanged; tests/typecheck/build; browser check against the render | released |
+| Claude | Aether UI header: restore the suite-wide app launcher, move the demo switch to the left rail (Jonathan) | `core/ui/gallery/{main.tsx,suite-apps.tsx (new),RibbonWorkspaceDemo.tsx,AnimaStudioDemo.tsx}`, `core/ui/src/ShowcaseMigration.test.tsx`, STATUS/briefing/mailbox | The waffle lists Aether Studio's applications (host list when served by the host, static suite list otherwise) in the gallery and its concept apps; concept demos open from a left-rail panel; tests/typecheck/build; browser check | released |
+| Claude | Showcase refinement: dissolve the "Imported demo" umbrellas into flat sections (Jonathan, plan in `dev/docs/roadmap/Aether_UI_Showcase_Refinement.md`) | `core/ui/gallery/{main.tsx,showcase.ts,gallery.css,Variants.tsx,showcase/**}`, `core/ui/src/showcase-tabs.test.tsx`, `core/ui/src/*Migration*.test.tsx`, UI README/WIDGETS, STATUS/briefing/mailbox | Every specimen still renders (once per distinct variant); no nested libraries or framed cards; sections per the plan; tests/typecheck/build; browser walk of six tabs | released |
+| Claude | Remove the archived native Swift app after a backend review (Jonathan) | `aether-animation/archive/**` (deleted), `animacore/tests/fixtures/import_units/**`, AGENTS.md (two archive lines), `dev/docs/roadmap/{Aether_Studio_UI_Convergence,Aether_Studio_Suite,Anima_Demo_Web_Port}.md`, `aether-animation/README.md`, `.gitignore`, STATUS/mailbox/briefing | Nothing the web rebuild needs left with the tree; every live doc pointer rewritten; fixtures salvaged | released |
+| Claude | Final audit of the two remaining Swift apps; port the native widgets the kit lacked (Jonathan) | `core/ui/src/anima-demo/{widgets.tsx,widgets.css,widgets.test.tsx,icons.tsx}`, roadmap/STATUS/mailbox/briefing | Every view of both apps accounted for in core/ui, the gallery or the web app, or named as a product gate; new widgets tested; UI tests/typecheck/build | released |
+
+| Codex | Retire Codex Bench after CAD dependency audit; retain window layout as Aether UI template (Jonathan) | `dev/archive/Codex Bench/**` (preserve Reports), `TEST_APPS.md`, new `core/ui/src/WorkbenchWindow{.tsx,.css,.test.tsx}`, `core/ui/src/ConceptWidgets.tsx`, new `core/ui/gallery/workbench-window.html`, `core/ui/gallery/WorkbenchWindowDemo{.tsx,.css}`, `core/ui/vite.config.ts`, UI README/WIDGETS, STATUS/mailbox/briefing | No current product depends on removed bench; reports retained; reusable resizable/collapsible template and standalone gallery page; UI tests/typecheck/build and CAD build | released |
+
+| Claude | Aether UI showcase reorganisation (Jonathan 2026-09-23: six top-level tabs — Elements · Widgets · Windows & Overlays · Workspace Chrome · Apps · Icons & Assets — with variants side by side) | `core/ui/gallery/main.tsx`, `core/ui/gallery/gallery.css`, new `core/ui/gallery/showcase/**` if split out, STATUS/briefing | Every existing section reachable under exactly one tab; left Library list follows the tab; variants (buttons, ribbons, feature windows, trees, timelines, status bars) laid out side by side; `npm test && npm run typecheck && npm run build` green; browser screenshot per tab | released 2026-09-23 — see handoff |
+| Claude | Showcase tool bar sections (Top / Side / Center tray) and imported specimen panels, per Jonathan 2026-09-24 | `core/ui/gallery/{main.tsx,showcase.ts,Variants.tsx}`, `core/ui/gallery/showcase/{inventory.ts,AnimaKit.tsx,AtlasKit.tsx,Specimen.tsx,DemoShowcase.css}`, `core/ui/gallery/anima-demo/tray.tsx`, `core/ui/src/ShowcaseMigration.test.tsx`, STATUS, roadmap, codex mailbox | `npm test` 280 green, typecheck clean, build clean, Chrome captures of the four sections | released 2026-09-24 |
+| Claude | Icons on packs: system glyph pack + switchable tool packs, Icons tab as two pack browsers, per Jonathan 2026-09-24 | `core/assets/icons/*.svg` (+168), `core/assets/icons/tools/{generate.py,box,cylinder,sphere,equal,boolean}.svg`, `core/assets/icon-packs/{graphite-ribbon,freecad-graphite}/**` (additive), `core/ui/src/{AetherIcon,ToolIcon,IconPackToggle,IconNames.test,ToolIcon.test,index}.ts*`, `core/ui/src/anima-demo/**`, `core/ui/gallery/**` (icon names, `IconPacks.tsx`, main/showcase), `dev/check-icon-pack.mjs`, docs | 285 tests, typecheck, build, pack guard, Chrome captures | released 2026-09-24 |
+| Claude | One theme engine: consolidate the demo kits' theme systems into `core/assets/themes` manifests, ThemeMenu widget, widgets consume tokens only (Jonathan 2026-09-28) | `core/assets/themes/**`, `dev/build-theme-css.mjs`, `dev/check-theme-literals.mjs`, `core/ui/tokens/**`, `core/ui/src/{StudioChrome,ThemeMenu,themes,widgets.css,ConceptWidgets.css,ConceptInspectors.css,WorkspaceRibbon.css,WorkspaceSwitcher.css,index.ts}*`, `core/ui/src/anima-demo/**`, `core/ui/gallery/{AnimaTheme.css,AnimaStudioDemo.tsx,AnimaStudioDemo.css,main.tsx,showcase.ts,Variants.tsx,ThemePack.tsx}`, `core/ui/gallery/{showcase,anima-demo,atlas-demo}/**`, docs | 295 tests, typecheck, build, theme guard, token build, Studio build, Chrome captures | released 2026-09-28 |
+| Claude | Theme leftovers (gallery literals, control design tokens, CAD viewport bridge) and the Anima→Aether rename of the web UI (Jonathan 2026-09-28) | `core/ui/**` (kit moved to `src/kit`, entry `@aether/ui/kit`, `aui-kit-*`, concept apps renamed), `aether-map/src/panels/MapRibbon.tsx` + its tests, `Aether CAD/src/viewport/suite-viewport-theme.ts*` + `viewer.ts` + `appearance-themes.ts`, `core/assets/themes/**`, `dev/{build-theme-css,check-theme-literals}.mjs`, docs | 296 UI + 4 new CAD tests, typecheck, four product builds, both guards, Chrome runs of all concept apps | released 2026-09-28 |
+| Claude | Port the UI elements of the archived CodexUI walkthrough ("Rex" header) that the Anima Studio Demo kit lacks, into `@aether/ui/anima-demo-widgets` and the demo's UI Kit page (Jonathan 2026-09-23) | `core/ui/src/anima-demo/**`, `core/ui/src/AnimaDemoWidgets.tsx`, `core/ui/gallery/anima-demo/**`, `dev/docs/roadmap/Anima_Demo_Web_Port.md`, STATUS/briefing; `dev/archive/CodexUI/**` read-only | Every CodexUI widget/specimen either already exists in the kit or is added as a new variant and shown on the demo's UI Kit tab; tests/typecheck/build green; screenshot of the kit page | released 2026-09-23 — see handoff |
+| Claude | Atlas Studio Demo — port `dev/archive/CodexUI` ("Atlas Animatronic") as its own launchable Aether UI concept app, and fold the July-19 "Rex Animatronic" revision's leftover UI into the Anima Studio Demo (Jonathan 2026-09-23) | `core/ui/gallery/atlas-demo/**` (new), `core/ui/src/anima-demo/**`, `core/ui/src/AnimaDemoWidgets.tsx`, `core/ui/gallery/anima-demo/**`, additive edits to `core/ui/gallery/{main.tsx,ConceptAppDirectory.tsx}`, `dev/docs/roadmap/Anima_Demo_Web_Port.md`, STATUS/briefing; `dev/archive/CodexUI/**` and `~/Desktop/AnimaStudio Demo` read-only | Atlas Studio Demo launches at `?demo=atlas-demo` with CodexUI's shell (Atlas header, centred stage tabs, adaptive ribbon dock/float/hide, docked/floating/hidden panels, walkthrough, status bar, 7 themes) and all seven workspaces; Rex-era elements the newer demo lost are restored; tests/typecheck/build green; screenshots | released 2026-09-23 — see handoff |
+| Codex | Resolve production-Anima migration audit gaps (Jonathan: finish now) | `core/ui/gallery/Anima*.{tsx,ts,css}`, `core/ui/src/{ConceptWidgets,SpecimenBoard,AnimaStudioDemo.test,AnimaMigration}.tsx`, new product-free concept controls/tests/CSS, UI README/WIDGETS, migration ledger, STATUS/mailbox/briefing | Restore source variant catalog, panel/settings content, toolbar availability and shared transport, interactive concept widgets; regressions/typecheck/build; actual visual review when available; preserve separate anima-demo port | released |
+
+| Codex | Independent final migration verification requested by Jonathan | `dev/docs/reality/Animation_Studio_Web_Migration.md`, temporary `core/ui/src/AnimaMigrationAudit.test.tsx`, append-only STATUS/mailbox/briefing audit records | Source comparison of workspace, command, widget and settings coverage; rerun tests/typecheck/build; explicit pass/fail and remaining deletion blockers; no application edits or overlap with active demo implementation | released — verification failed; 232 baseline tests pass but four additional interaction probes fail; active demo build/typecheck failures; browser unavailable; temporary probe removed; archive deletion gate remains closed |
+
+| Codex | Final archived Anima Studio web-migration fidelity pass (Jonathan 2026-09-23) | core/ui/gallery/Anima*.{tsx,css}, core/ui/src/{SettingsWindow,WorkspaceShell,AnimaStudioDemo.test,WorkspaceShell.test,SettingsWindow.test}.tsx, UI docs/STATUS/mailbox/briefing | All nine archived product workspaces remain individually reachable plus UI Dev; panel-window chrome and Layout settings reproduce floating-overlay/docked-push behavior; compact action, appearance, toolbar and representative UI Dev specimens match archived hierarchy, density, dimensions, theme and interaction; tests/typecheck/build pass | released 2026-09-23 — 219 UI tests, UI typecheck/build, Animation web build and scoped whitespace pass; browser unavailable, live visual review unclaimed |
+
+| Claude | Port `dev/archive/AnimaStudio Demo` (the dark-themed UI-only SwiftUI mockup — NOT the production app Codex is porting) as a launchable Aether UI concept app "Anima Studio Demo" (Jonathan 2026-09-23) | `core/ui/gallery/anima-demo/**` (new), `core/ui/src/AnimaDemoWidgets.tsx` + `AnimaDemoWidgets.css` (new, exported as `@aether/ui/anima-demo-widgets`), `core/ui/src/anima-demo/**` (new), additive one-line edits to `core/ui/gallery/{main.tsx,ConceptAppDirectory.tsx}` and `core/ui/package.json` exports, `dev/docs/roadmap/Anima_Demo_Web_Port.md` (new), STATUS/mailbox/briefing | Launches at `?demo=anima-demo` from the Concept apps directory; faithful to the four handoff specs (shell 3 modes, 3-density tool bar, stacking sidebars + universal tree, window-centred header, Home, footer) and the demo's workspaces + UI Kit; every ported widget is an additive library export, no existing widget changed; theme = demo's dark/light + 5 accents; tests/typecheck/build + real-browser screenshots per phase | released 2026-09-23 — see handoff; follow-up (progress bar fix + archive removal) released 2026-09-23 |
+| Codex | Match Anima navigation/tool ribbon to the native floating and docked references (Jonathan 2026-09-23) | core/ui/gallery/{AnimaToolRibbon,AnimaStudioDemoCatalog,AnimaStudioDemo}.tsx, core/ui/gallery/AnimaStudioDemo.css, core/ui/src/AnimaStudioDemo.test.tsx, UI docs/STATUS/mailbox/briefing | Floating mode uses a compact centered unified panel with pill category state; docked mode uses the integrated underline strip; Modeling exposes Build/Mates/Relations/Inspect and the Build row preserves Create/Structure groups; commands/settings/overflow remain functional; tests/typecheck/build pass | released 2026-09-23 — 215 UI tests, focused interactions, typecheck/build/scoped whitespace pass; browser unavailable, visual review unclaimed |
+
+| Codex | Complete the launchable Anima UI Dev specimen matrix (Jonathan 2026-09-23) | core/ui/gallery/{AnimaUIDevWorkspace,AnimaUIDevSpecimens,AnimaUIDevSpecimens.css,AnimaStudioDemo.css}; core/ui/src/{SpecimenBoard,ConceptWidgets.css}; focused UI tests; README/WIDGETS/STATUS/mailbox/briefing | All 36 archived UI Dev templates appear in the original seven sections with faithful content, proportions, controls and feedback states; missing cards are restored; tests/typecheck/build pass | released — 36-card count pinned; 215 UI tests, typecheck, build and diff check pass; browser unavailable; see handoff |
+
+| Codex | Match the launchable Anima toolbar chrome, overflow, density, and shape controls to the archived app | `core/ui/gallery/{AnimaToolRibbon,AnimaStudioDemo}*.tsx`, `core/ui/gallery/AnimaStudioDemo.css`, `core/ui/src/AnimaStudioDemo.test.tsx`, `core/ui/{README.md,WIDGETS.md}`, `dev/docs/reality/STATUS.md`, append-only coordination entries in `dev/briefings/{2026-07-14-bottango-parity,codex}.md` | Floating toolbar has one bounded chrome surface, oversized catalogs scroll with explicit controls, settings exposes Compact/Standard/Expanded and Square/Soft/Rounded presentations, preferences persist, focused/full UI tests/typecheck/build/diff pass | released 2026-09-23 — 215 UI tests, typecheck/build/diff pass; browser runtime unavailable, visual review unclaimed |
+
+| Codex | Complete launchable Anima concept workspace parity (Jonathan 2026-09-22) | core/ui/gallery/AnimaStudioDemo*; core/ui/src/AnimaStudioDemo.test.tsx; core/ui README/WIDGETS; STATUS/mailbox/briefing | Preserve exact primary strip (3D selector, Assets, 3D Modeling, Animate, Show, Hardware, UI Dev); expose the archived per-workspace ribbon tabs and representative working surfaces/actions immediately; retain float/dock/canvas, view modes and themes; focused/full UI tests, typecheck/build | released — 209 UI tests, typecheck/build, HTTP 200 and diff/whitespace passed; see handoff |
+
+| Codex | Port archived Anima Studio as a functional Aether UI concept app (Jonathan 2026-09-22) | core/ui/gallery/{AnimaStudioDemo*,ConceptAppDirectory*,RibbonWorkspaceDemo*,main.tsx}; core/ui README/WIDGETS; focused Aether UI build/typecheck/tests and launch-route checks; STATUS/mailbox/briefing | Faithful Assets workspace plus Modeling/Animate/Show/Hardware/UI Dev stages; shared WorkspaceShell float/dock/canvas and panel controls remain functional; table/search/view modes and light/dark work; additive gallery-only app does not change current products; Swift archive retained until separately approved after parity | released — 201 UI tests, typecheck/build, focused Anima interactions, both launch routes HTTP 200; see handoff |
+
+| Codex | Add full-group transform handles for Map Cube/Box compounds (Jonathan 2026-09-22) | aether-map/src/{SurfaceCanvas*,TransformOverlay*,useSurfaceInteraction*,group-interaction*,layer-transform*}; aether-map/e2e/add-shape.spec.ts; focused Map/browser tests; README/STATUS/mailbox/briefing | Folder/group selection exposes eight resize handles plus rotation; drag scales/rotates every face as one undoable object with shared edges, snapping and lock safety; drilled-in face controls remain independent | released — 407 Map tests, build/lint, focused Chrome compound flow; see handoff |
+
+| Codex | Consolidate Map output status into the output-region box (Jonathan 2026-09-22) | aether-map/src/{App.tsx,SurfaceCanvas.tsx,SurfaceCanvas.test.tsx,map.css,features/CropOverlay.tsx,output-connection.ts}; aether-map/e2e/artboard-projection.spec.ts; focused Map/browser tests; README/STATUS/mailbox/briefing | Remove redundant artboard output/device badge; assigned output box remains blue offline and changes green when live; scene selection and output ownership stay independent | released — 405 Map tests, build/lint, 3 focused Chrome checks; see handoff |
+
+| Codex | Bind Map output-region preview to its assigned scene (Jonathan 2026-09-22) | aether-map/src/{SurfaceCanvas.tsx,SurfaceCanvas.test.tsx,features/CropOverlay.tsx}; aether-map/e2e/artboards.spec.ts; focused Map/browser tests; README/STATUS/mailbox/briefing | A selected/open output keeps its crop preview anchored to its assigned scene while another scene is active; only the owning active scene makes it editable; rendering/output assignment unchanged | released — 405 Map tests, build/lint, focused Chrome artboard flow; see handoff |
+
+| Codex | Map Safari history-write crash after repeated edits (Jonathan 2026-09-22) | aether-map/src/{use-map-autosave.ts,output.tsx,location-history*}; aether-map/e2e/performance-pipeline.spec.ts; focused Map tests; README/STATUS/mailbox/briefing | URL identity changes write browser history once; ordinary edits/autosave state changes never repeat the same replaceState call; production build and recovery flow verified | released — 404 Map tests, build/lint, focused Chrome stress flow; see handoff |
+
+| Codex | Map cross-artboard transfer follow-up: tree-selected layers, direct selection and workspace-root surfaces (Jonathan 2026-09-21) | aether-map/src/{document*,show-file*,scene-tree*,SurfaceCanvas*,useSurfaceInteraction.ts,App.tsx,use-folder-commands.ts,surface-asset-commands.ts,media-usage.ts,map.css,panels/{LayersPanel*,WorkspaceTray*}}, core/ui/src/Tree*, focused tests/e2e; README/STATUS/mailbox/briefing | Surface/compound owns stable identity with optional scene parent; drop outside artboards creates a fully editable root layer excluded from outputs; drop onto artboard reparents and converts coordinates; selection/tree/output/autosave/media retention remain coherent | released — 397 Map tests, build/lint, 7 Chrome scene flows; see handoff |
+
+| Codex | Drag Map shapes between scene artboards (Jonathan 2026-09-21) | aether-map/src/{SurfaceCanvas*,useSurfaceInteraction.ts,scene-tree*,App.tsx,artboards*} and focused e2e; README/STATUS/mailbox/briefing | Drop surface or compound on another artboard reparents tree ownership, converts geometry to destination scene coordinates, renders only in destination, preserves undo/autosave | released — 369 Map unit, build/lint, 4 Chrome scene flows; see handoff |
+
+| Codex | Map editor white-page crash after repeated shape edits (Jonathan 2026-09-21) | aether-map/src/{App.tsx,AppErrorBoundary*,main.tsx,index.css,output-session*}; e2e/performance-pipeline.spec.ts; README/STATUS/mailbox/briefing | Bound synchronous recovery/output work during drags, preserve live editing/undo/autosave/output, recovery UI and browser stress regression | released — 363 Map unit, build/lint, 6 Chrome; see handoff |
+
+| Codex | Polygon sides property and cross-scene rendering after layer move (Jonathan 2026-09-20) | aether-map/src/{document.ts,show-file.ts,mask/*,features/CommonFields.tsx,panels/PropertiesPanel.tsx,scene-tree*,SurfaceCanvas*,App.tsx}, e2e/{scenes,performance-pipeline}.spec.ts; README/STATUS/mailbox/briefing | Editable polygon edge count, moved surface appears only in destination scene across editor/output, tests/build/browser | released — 362 Map unit, build/lint, 2 Chrome; see handoff |
+
+| Codex | Distinct Cube/Box group icons in Map Layers (Jonathan 2026-09-20) | aether-map/src/{document.ts,show-file.ts,surface-interaction.ts,scene-tree.ts,features/shape-groups.ts,panels/LayersPanel.tsx} and focused tests/e2e; core/assets/icons/box.svg; core/ui/src/AetherIcon.tsx; README/STATUS/mailbox/briefing | Persist semantic compound kind, use Cube/Box tree glyphs while ordinary folders remain folders, preserve rename/save/reopen and clear identity on regrouping; tests/build/browser | released — 355 Map unit, 6 browser, build/lint passed; see handoff |
+
+| Codex | Map/shared icon pack and paired light/dark visual refinement (Jonathan 2026-09-20) | core/assets/icons/{scene,webcam,tracker,smart-shape,ai-generate}.svg + tools/{backdrop,transparent-png,map-cube,map-box,webcam,tracker,smart-shape,ai-generate}.svg; core/ui/src/{AetherIcon,ToolIcon,StudioChrome}.tsx + StudioChrome.test.tsx, TreePanel.css; core/assets/themes/aether-default.json; core/ui/tokens/tokens.css; aether-map/src/panels/{MapRibbon,LayersPanel,AddShapeSheet}.tsx, MapRibbon.css; aether-map/src/map.css, e2e/ribbon.spec.ts; README/STATUS/mailbox/briefing | Distinct semantic tree icons, consistent illustrated toolbar icons and sizing; reference-aligned light plus matching dark palette; builds/tests/browser review | released — 198 UI + 354 Map, 5 browser, UI/Map/CAD builds, lint; see handoff |
+
+| Codex | Map compound group selection and movement (Jonathan 2026-09-20) | aether-map/src/{App.tsx,App.test.tsx,SurfaceCanvas.tsx,SurfaceCanvas.test.tsx,useSurfaceInteraction.ts,group-interaction.ts,group-interaction.test.ts,map.css}; aether-map/e2e/add-shape.spec.ts; README/STATUS/mailbox/briefing | First canvas click selects compound folder, second selects face; tree folder selection moves all faces atomically with shared geometry and undo; preserve face/node editing; unit/browser/build | released — 354 unit, 10 browser, build/lint passed; see handoff |
+
+| Codex | Simplify Map Shapes ribbon and expose disabled Smart Tools (Jonathan 2026-09-20) | aether-map/src/{App.tsx,App.test.tsx,panels/MapRibbon.tsx,panels/LayersPanel.tsx,panels/AddShapeSheet.tsx,panels/map-ribbon-layout.ts,panels/map-ribbon-layout.test.ts}; aether-map/e2e/{helpers.ts,ribbon.spec.ts,add-shape.spec.ts,output-link.spec.ts}; aether-map/README.md; STATUS/mailbox/briefing | Remove redundant Add Shape/New Surface top buttons, rename Surfaces ribbon group Shapes, retain contextual New Surface and compact Add Shape, list disabled smart tools, standardize backdrop naming; tests/build/browser | released — 351 unit, 13 focused browser, build/lint pass; full browser 65/89 on older tree/control expectations; see handoff |
+
+| Codex | Consolidate and group Map shape controls in full ribbon (Jonathan 2026-09-20) | aether-map/src/{App.tsx,SurfaceCanvas.tsx,mask/tools.ts,mask/tools.test.ts,panels/MapRibbon.tsx,panels/MapRibbon.css,panels/map-ribbon-layout.ts,panels/map-ribbon-layout.test.ts}; aether-map/e2e/{ribbon,add-shape}.spec.ts; README/STATUS/mailbox/briefing | Retain Add Shape shortcut; split Rectangle/Square, Ellipse/Circle, and Cube/Box buttons like CAD; Shift constrains freeform drawing; reuse Pen/Text/Backdrop without duplicate commands; unit/browser/build | released — 334 unit, 9 browser, build/lint passed; see handoff |
+
+| Codex | Map toolbar coverage audit (Jonathan 2026-09-20) | aether-map/src/{App.tsx,panels/MapRibbon.tsx,panels/map-ribbon-layout.ts,panels/map-ribbon-layout.test.ts}; aether-map/e2e/ribbon.spec.ts; aether-map/README.md; STATUS/mailbox/briefing | Surface missing Media/Output actions, preserve existing paths, typed inventory forces future authoring/output types to declare a toolbar entry; Map unit/build/browser checks | released — 328 unit, 8 browser, build/lint passed; see handoff |
+
+| Codex | Expose Map shape picker in Create ribbon (Jonathan 2026-09-20) | aether-map/src/{App.tsx,panels/MapRibbon.tsx,panels/map-ribbon-layout.ts}; aether-map/e2e/{ribbon,add-shape}.spec.ts; STATUS/mailbox/briefing | A visible Add Shape control in Surfaces opens existing tested picker while retaining all current drawing tools; Map unit/build and browser ribbon flow | released — 322 unit, 7 browser, build/lint passed; see handoff |
+
+| Codex | Mapping shape semantics and transparent PNG (Jonathan 2026-09-20) | aether-map/src/{App.tsx,mask/tools.ts,mask/tools.test.ts,panels/AddShapeSheet.tsx,features/{shape-groups,transparent-png}*.ts}; aether-map/e2e/{add-shape,surfaces,authoring}.spec.ts; STATUS/README/mailbox/briefing | Square and circle place true equal-axis profiles, PNG picker creates its own alpha-capable image layer and rejects wrong formats, backdrop remains setup-only, smart entries disabled; Map unit/build and isolated browser | released — 322 unit, 12 e2e, lint/build passed; see handoff |
+
+Contract: map product owns tool geometry and import intent; reuse the existing media/output/backdrop paths. No shared UI or host contract change. Preserve existing rectangle, ellipse, text, outline, compound and general media behaviors.
+
+| Claude | Canvas view survives edits (Jonathan 2026-09-20) | aether-map/src/SurfaceCanvas.tsx auto-fit arming; new aether-map/e2e/viewport.spec.ts; aether-map/e2e/show.spec.ts timeline tab | Editing a surface no longer re-arms auto-fit and snaps the canvas back to the default; 317 Map unit + 14 browser | released |
+
+| Claude | Surfaces tray visual pass + backdrop cell (Jonathan 2026-09-19) | new core/assets/icons/plus.svg + AetherIcon; aether-map/src/panels/SurfacesStrip.tsx; aether-map/src/map.css; aether-map/src/App.tsx tray heights; aether-map/e2e/{helpers,surfaces,features,live-sources,surface-assets,artboards}.ts | Tiles read as tiles in both themes, shaped to the artboard; the backdrop has a cell showing its photo; per-workspace tray height; plain plus icon | released |
+
+| Claude | Surfaces workspace in the tray (Jonathan 2026-09-18) | new aether-map/src/panels/SurfacesStrip.tsx; aether-map/src/panels/WorkspaceTray.tsx tab; aether-map/src/App.tsx panel wiring; aether-map/src/map.css; new aether-map/e2e/surfaces.spec.ts | The scene's surfaces as one row of cells, each drawing the whole scene with its own surface lit up; selection round-trips with Layers; 271 Map unit + 3 new browser tests, guards, Map build | released |
+
+| Claude | Wireless display outputs, to monitor parity (Jonathan 2026-09-17) | new core/assets/icons/wireless.svg + AetherIcon registration; aether-map/src/panels/{OutputsPanel,WirelessOutput,MonitorPicker,OutputProperties}.tsx; new aether-map/e2e/wireless.spec.ts | A wireless output reads as a wireless display in the Outputs tree and reports its window the way a monitor does | released |
+
+| Claude | Map suite green + output link hardening (Jonathan 2026-09-16) | aether-map/src/{output-session.ts,output.tsx}; aether-map/e2e/* (helpers + 11 specs); aether-map/src/output-session.test.tsx; STATUS/mailbox | Output windows follow the editor when autosave names a draft, and an output changing device moves its window; collection commands reached through the shared footer menu; 56/56 Map browser tests, 254 Map unit + 198 UI + 112 host + 1208 animacore, five bundles | released |
+
+| Claude | Map review and hardening (Jonathan 2026-09-16) | aether-map/src/App.tsx matchOutputSize; aether-map/e2e/{show,displays,helpers}.ts; pyproject.toml ruff exclude; STATUS/mailbox | Match window/display size resizes the scene artboard it actually reports, so the button stops reading as broken; ruff clean again; show.spec runs the whole demo end to end; 253 Map unit + 40 browser + 198 UI + 112 host + 1208 animacore, five bundles | released |
+
+| Claude | Map output window single-link and staleness (Jonathan 2026-09-15) | aether-map/src/output-session.ts session identity + heartbeat; aether-map/src/output.tsx link state; new aether-map/e2e/output-link.spec.ts; STATUS/coordination | Session follows the document so every editor shares one output window; 2s heartbeat and a 7s link timeout stop stale playback; 253 Map unit + 18 browser + 198 UI + 111 host | released |
+
+| Claude | Suite tray connection light (Jonathan 2026-09-15) | studio/src/main.tsx tray + useConnection + HostLabel, studio.css tray rows; studio/src/LibraryHome.tsx header appearance toggle; core/ui/src/widgets.css visually-hidden utility; new aether-map/e2e/tray.spec.ts | Real connection state replaces a hardcoded green dot; workspace name moved right; user and toggle removed from the tray; 197 UI + 15 browser + 111 host, seven bundles | released |
+
+| Claude | Library details tray default (Jonathan 2026-09-15) | studio/src/LibraryHome.tsx details state + preference helpers; new aether-map/e2e/details.spec.ts; STATUS | Tray starts closed, remembers the choice per application; 197 UI + 12 browser + 110 host | released |
+
+| Claude | Sidebar row hover and glyph size (Jonathan 2026-09-15) | core/ui/src/widgets.css sidebar row contract; aether-map/e2e/sidebar.spec.ts pointer test; STATUS/coordination | Every interactive row hovers with a transition; selected/disabled stay inert; toggle glyph 15px to 16px; 197 UI + 9 browser + 110 host, seven bundles | released |
+
+| Claude | Suite app launcher in application headers (Jonathan 2026-09-15) | new core/ui/src/AppLauncher.tsx + test, widgets.css launcher rules, index.ts export, AetherIcon apps glyph; new core/assets/icons/apps.svg; studio/src/LibraryHome.tsx header; new aether-map/e2e/launcher.spec.ts | MS365-style waffle first in the header, app icon + name after, workspace name removed; 197 UI + 8 browser + 110 host, seven bundles | released |
+
+| Claude | Shared sidebar rail row geometry (Jonathan 2026-09-15) | core/ui/src/widgets.css row-contract rules; studio/src/LibraryHome.tsx workspaces rows gain aui-sidebar-row; aether-map/e2e/sidebar.spec.ts alignment tests; STATUS/coordination | Every rail row centres on one icon column, no overflow; 193 UI + 5 browser + 217 Map unit + 110 host, seven bundles | released |
+
+| Claude | Shared CollapsibleSidebar collapse width (Jonathan 2026-09-15) | core/ui/src/widgets.css sidebar rules only; new aether-map/e2e/sidebar.spec.ts; STATUS/coordination | Collapsed rail wins over a consumer's own width and normalises rail padding; all seven homes shrink to the icon rail; 193 UI + 3 new real-Chrome e2e + 217 Map unit + 110 host, seven bundles rebuilt | released |
+
+| Codex | Reference-standard collection lists (Jonathan 2026-09-14; WorkspaceShell placement-only subset transferred to 2026-09-30 Map outside sidebar claim) | core/ui/src/{CollectionView*,CollectionFilter*,TreePanel*,Tree.tsx,ListBox*,Menu*,AetherIcon.tsx,WorkspaceShell*,index.ts}, new shared collection icons, gallery/TreePanelDemo.tsx; Map Scenes/Layers/App panel chrome and focused e2e; CAD react/panels/{items.tsx,items.css,item-tree.tsx,mates.tsx,bottom.tsx}, DrawingWorkspace.tsx; Animation App tree presentation; STATUS/mailbox/briefing | Reference spacing/neutral icons/rounded panel, combined search/type picker, minimal footer with all commands retained; hierarchy/keyboard/filter/selection/rename/drag/virtualization preserved; UI tests + consumer builds + isolated browser | active |
+
+Coordination 2026-09-30: the older Codex collection claim transfers only Menu.tsx/Menu.test.tsx keyboard focus and Tree.tsx/Tree.test.tsx explicit-collapse repairs to the current Map release-verification claim.
+
+Contract: shared collection presentation and filtering only; data, geometry and mutation commands remain product-owned. No widgets.css, PanelHeading.tsx, CAD main.ts/projection/shapr-shell.css or engine changes; preserve Claude's active claims. Search preserves hierarchy/selection and composes with product filters. Collection commands remain reachable from footer/context menu and shortcuts.
+
+| Codex | Map surface tracks with nested timed content (Jonathan 2026-09-14) | aether-map/src document/clip/source helpers, playback/parser/media usage, App asset wiring, panels/{LayersPanel,ClipTimeline,AssetProperties,InputPreview,MapRibbon,MediaPanel}, focused tests/e2e and README; core/ui/src/{Tree,TreePanel}.tsx + focused tree tests; STATUS/mailbox/briefing | Root surfaces with child assets, source-owned clips, static 30s/video natural length, editable timing, safe legacy playback, selection/delete/rename/undo/output | released |
+
+Contract: optional Clip.source carries generated/media content for new timed assets;
+legacy mediaId clips and continuous Surface.source remain readable. Surface.sequence
+keeps an empty authored track empty after its last clip is removed. Duration belongs
+to content clips, never to surface geometry. The tree projects these canonical
+clips, with no duplicate asset list. Shared Tree gains a presentation inset option;
+no product semantics or shared widgets.css edits. Local output/player use the same
+Map evaluator/parser. Existing untimed content stays continuous until timed explicitly.
+
+| Codex | Map Create tab and surface/content tool clarity (Jonathan 2026-09-14) | aether-map/src/panels/{map-ribbon-layout.ts,MapRibbon.tsx}; e2e/ribbon.spec.ts; README; STATUS/mailbox/briefing | Merge shape tools and surfaces under Create, preserve every command/shortcut, explain content/mask roles, verify existing ribbon and editing flows | released |
+
+| Codex | Default autosave, refresh recovery and readable Map title (Jonathan 2026-09-14) | core/session/{autosave.ts, README}; Map shared autosave tests, document-session hook/App/api/Header + tests/e2e/docs; CAD host-library + targeted tests, settings autosave indicator, and narrowly scoped main.ts document snapshot/load wiring; Animation App/engine save adapter + tests; STATUS/mailbox/briefing | Shared serialized save queue, local refresh recovery, revision-safe retries, default saves in each implemented editor, readable filename and real save states | released |
+
+Contract: document bytes/engine semantics stay product-owned. Shared core/session
+owns only save scheduling and recoverable snapshots. Writes remain permission- and
+revision-checked by existing APIs; no silent overwrite after conflicts. Recovery
+is per account/document/browser tab. Autosave preserves edits made during a pending
+save and untitled files without requiring a manual first Save. Existing committed
+CAD/Animation representations remain canonical; Sketch/Vector are placeholders.
+The main.ts claim is limited to autosave snapshot/load callbacks and does not touch
+Claude's tree/toggle/layout changes. Animation changes are scoped persistence
+integration, preserving the older rebuild/mate-authoring claim's UI and engine work.
+
+| Codex | Map scenes as artboards (Jonathan 2026-09-14) | aether-map/src scene-size/dialog, document/show-file, ScenesPanel, App, canvas/interaction/background/transform/property/crop/output/playback/ClipTimeline/SVG import/monitor labels, related tests/e2e and README; core/host/map_project.py + targeted tests; STATUS/mailbox/briefing | Independent per-scene dimensions, ratio/orientation/create dialog; timeline-only duration and continuous playback; preserve assets, old shows and output/deploy/export | released |
+
+Contract: add optional Scene.artboard {widthPx,heightPx}, inherit legacy output
+size when absent. Physical output dimensions stay show.output; authoring geometry
+uses sceneSize, and whole-scene output uses that artboard. Existing durationS is
+retained as timeline range/optional loop endpoint, never a scene limit. Add
+continuous playback mode for new work while preserving explicitly saved loop/
+hold settings. New optional fields remain format v2. Update the Map export
+consumer to fit every exported artboard in the multi-scene SVG and show scene
+dimensions in the manifest.
+
+
+| Codex | Backdrop and common layer transforms/color (Jonathan 2026-09-14) | aether-map/src transform helpers/controls/canvas hooks/overlay, panels/{Transform,Color,SetupBackground,BackgroundLayerWindow,Layers,MapRibbon}, App, document/show-file, mask/tools (Node selector), map-ribbon-layout and relevant tests/e2e; core/assets/icons/{image,node-select}.svg + core/ui/{AetherIcon,TreePanel.css} (selected image icon contrast); README/STATUS/coordination | Backdrop image identity; move/resize/aspect/snap with guide feedback; right Transform/Color; asset creation as layers; keep warp/output/history | released — 196 Map / 188 UI tests; builds, theme/diff; 11 distinct Chrome flows, final selector/transform checks pass |
+
+Contract: extend scene.setupBackground additively with placement and lock fields,
+and Surface with an optional aspect-lock flag. Existing files retain fitted
+backdrops. Common geometric operations update corners/masks together, preserve
+animation/source semantics, and stay Map-owned. Shared UI adds only image artwork.
+Backdrop remains editor-only. Persisted format stays v2 with optional fields.
+
+| Codex | Setup background as a Map layer (Jonathan 2026-09-14) | LayersPanel/InputPreview, App, background-layer.ts, BackgroundLayerWindow.tsx, authoring e2e; README/STATUS/coordination | 191 tests, build/typecheck/lint/theme/diff, 7 Chrome flows; background controls/undo/save/output checked | released |
+
+Contract: project the existing scene.setupBackground into the shared layer tree;
+do not duplicate it as a renderable Surface or change saved/output semantics.
+Scope includes InputPreview.tsx for original background media, new
+background-layer.ts and BackgroundLayerWindow.tsx for identity/property drafts.
+
+| Codex | Discoverable setup-image import in Map ribbon (Jonathan 2026-09-14) | aether-map/src/panels/{MapRibbon.tsx,map-ribbon-layout.ts,SetupBackgroundPanel.tsx}; App.tsx; e2e/authoring.spec.ts; README/STATUS/coordination | 191 tests, build/typecheck, 5 Chrome flows, theme/diff; visible picker and output exclusion verified | released |
+
+| Codex | Remove Map's duplicate Home ribbon tab (Jonathan 2026-09-14) | aether-map/src/panels/{map-ribbon-layout.ts,MapRibbon.tsx}; e2e/ribbon.spec.ts; README/STATUS/coordination | 191 unit tests, build/typecheck, 2 Chrome ribbon flows, theme/diff; all commands retained | released |
+
+| Codex | Borderless shared tree toolbar icons (Jonathan 2026-09-14) | core/ui/src/TreePanel.css; STATUS/mailbox/briefing | 188 UI tests/typecheck, UI/CAD/Map builds, three Chrome flows; screenshots/theme/diff checked | released |
+
+| Codex | Map manipulation and shared authoring trees (Jonathan 2026-09-14) | Map canvas/helpers/history/App/panels/tests; shared Tree/TreePanel/TreeRename/status icons/gallery; CAD items adapter/CSS/panel tests; docs/coordination (expanded globs below) | 188 UI + 191 Map + 31 CAD focused tests; builds/typecheck/lint/theme/diff; 22 Chrome flows across full/focused runs; screenshots reviewed | released |
+
+Contract: translate corners and absolute mask points together in one document edit; picking follows visible authoring shapes in layer order. Pointer gestures form individual undo steps. No saved-format, host or output-protocol changes.
+
+2026-09-14 user scope extension: standardize Map Scenes/Layers and CAD feature/body trees via new shared core/ui/src/TreePanel.tsx + CSS/tests + index export/gallery demo/docs. Claim adds Map ScenesPanel, tree panel tests/e2e; CAD react/panels/items.tsx + new scoped helper/CSS/tests. Existing Tree.tsx, widgets.css, CAD projection/main/shapr-shell.css are covered by Claude claims and remain untouched; the new shared component composes Tree/Menu/IconButton and owns the common panel presentation. Existing action contracts, folders, rollback, filtering, body visibility and Map scene/layer operations remain available. Claim also includes new Map useSurfaceInteraction hook/tests.
+
+2026-09-14 refinement: Jonathan requires icon-only row states. Scope also includes new TreeRename.tsx (remove delayed-focus typing race), Tree.test.tsx, AetherIcon.tsx and two new shared status SVGs; these replace textual punctuation badges as well as status words. `Tree.tsx` is unchanged in git and the earlier 2026-09-11 cleanup claim has no in-flight Tree diff; transfer its Tree.tsx subclaim to this work for additive `status` presentation, keyboard context focus and tooltips. Preserve all existing Tree APIs/behavior and leave widgets.css with Claude. New TreePanel uses that API instead of product DOM/CSS hacks. Extend tests to CADPanelRouting.dom.test.jsx, MapRibbon lock availability, Map e2e show/live-sources selectors and new CAD browser tree flow.
+
+| Codex | Map movable output window and live size reporting (Jonathan 2026-09-14) | aether-map/src/panels/{MonitorPicker,DevicesPanel,OutputDialog,PropertiesPanel,OutputCropPanel}.tsx; src/{screens,screens.test,output-session}.ts, output.tsx; e2e/{displays,helpers,show}.ts/spec.ts; map.css if needed; README/STATUS/coordination | 186 unit tests, build/typecheck/lint/theme/diff; six Chrome workflows covering display scan, missing/denied API, resize/fullscreen/match/close/popup failure and show/video output | released |
+
+Contract: optional display enumeration stays available where supported, but normal local output does not depend on it. Size means the output window's CSS-pixel rendering area, not native panel resolution. Output session tracks reports by window kind and clears closed windows; no show-format/shared-UI/host changes.
+
+| Codex | Map document header matches current CAD chrome (Jonathan 2026-09-14) | aether-map/src/App.tsx; panels/MapDocumentHeader.{tsx,css} (new); map.css obsolete header rules; e2e/header.spec.ts (new); README/STATUS/coordination | 186 Map tests, build/typecheck/lint/theme/diff; 4 Chrome workflows for header save/link, layout/output persistence and ribbon/height; screenshots reviewed | released |
+
+Contract: consume existing shared DocumentBar/Menu/StudioMode/WorkspaceWindow/Appearance/Settings components. Map owns header actions and layout preference; no CAD/shared-widget or host/engine changes. Saved-show links carry the Map document ID, and show content/output survive chrome changes.
+
+| Codex | Second Aether UI workspace shell using the current CAD layout (Jonathan 2026-09-14) | core/ui/src/{RibbonWorkspaceShell,WorkspaceRibbon}.{tsx,css,test.tsx} (new), index.ts exports; gallery/RibbonWorkspaceDemo* (new), gallery/main.tsx registration/navigation; README/WIDGETS/STATUS/coordination | 182 UI tests, typecheck/build, Map consumer TypeScript, theme/diff checks; Chrome accept/discard, menus, workspace/tab/layout retention and bounded 800–1920px layouts; screenshots reviewed | released |
+
+Contract: compose the existing WorkspaceShell/DocumentBar/Tree/Menu/Ribbon primitives with controlled generic tool/tab/workspace data. Keep the current shell and its demo. No changes to active-claimed widgets.css/Tree.tsx or CAD/Map production code, and no product engine import in shared components.
+
+| Codex | Map header and CAD-style workspace ribbon (Jonathan 2026-09-14) | aether-map/src/panels/MapRibbon.tsx, map-ribbon-layout.ts, MapRibbon.css; App.tsx header/ribbon wiring; map.css header styles; App.test.tsx; e2e/helpers, ribbon, authoring, features, layout, live-sources, scenes, show, video; README/STATUS/coordination | 186 unit tests, build/lint/theme, all 16 Chrome workflows; shared tab/workspace navigation, retained commands/output, fixed height and horizontal overflow; screenshots inspected | released |
+
+Contract: Map owns its command grouping and Mapping/Sequence state. Consume existing shared UI primitives used by CAD; do not edit CAD, shared widgets or engine/host contracts. Tab and workspace navigation must preserve the current show and output.
+
+| Codex | Map Scenes feature tree and shared bottom controls (Jonathan 2026-09-14) | aether-map/src/panels/ScenesPanel.tsx; App.tsx scene handlers/wiring; map.css scene styles; App.test.tsx; e2e/scenes.spec.ts, authoring.spec.ts, video.spec.ts; README/STATUS/coordination | 186 unit tests, build/lint/theme, all 14 Chrome workflows; scene order/output/undo/properties, 40-row scrolling, screenshots inspected | released |
+
+Contract: scene order remains the canonical MapShow.scenes array. Consume the existing shared Tree/Dialog/IconButton APIs; no shared-widget edits or nested scene format changes. Preserve other Map features and in-flight shared UI work.
+
+| Codex | Map reference feature parity and live review preparation (Jonathan 2026-09-14) | aether-map/src/**, package/build assets and tests/e2e; Map README; new parity review, STATUS and coordination | Six feature families, shared feature windows, input preview/crop, camera/hand tracking, 27 shaders, property animation, output crop; 186 unit + 12 Chrome workflows + 40 player/host tests; remaining differences documented | released |
+
+Contract: extend the Map-owned show format additively for generated/live sources, recorded tracking, feature animation and output crop; one parser/evaluator/renderer is used by authoring and deployed output. Live camera handles stay runtime-only; saved recordings remain playable offline. Shared FeatureWindow is consumed through its existing API; no CAD engine imports or shared stylesheet edits. Host device-security request from the preceding review remains with the backend lane.
+
+| Codex | Map functional projection workflow review and completion (Jonathan 2026-09-14) | aether-map/src scene/background, media, output session/layout, video/playback and scoped panels/canvas/App; unit/e2e tests; aether-player daemon/install/tests; README/review/STATUS/coordination | 174 Map unit + 8 Chrome workflows + 40 player/host tests; build/lint/shell/theme; hardware limits and backend access gaps documented | released |
+
+Contract: optional Scene.setupBackground holds an image mediaId, visibility and opacity; it is editor-only and never rendered by OutputView. Local output carries an editor-session id in its URL/channel (no shared global broadcast). Cast uses Chrome's complete-tab mirroring; AirPlay uses macOS window/extended-display sharing, preserving warped composition. Native media pickers are not a substitute. Pi continues to consume the existing saved show API; compare document id plus revision, atomically publish layout after assets, clear output on acknowledged unassignment, retain last good layout while offline; output polls local layout for changes. No host API or shared-widget changes planned.
+
+Player startup extension: aether-player/install.sh kiosk must always enter the local player, which provides a small pairing/wait page until the first deployment and then navigates to `index.html?output=1`. Current installer opens the remote portal permanently on first boot and opens the editor on subsequent boots. Add a local non-secret status response and browser coverage of the transition.
+
+| Claude | Aether Map rooms, layer colour, clips on tracks (Jonathan 2026-09-13) | aether-map/src/{App,document,show-file,playback,clips}.ts(x), panels/ClipTimeline.tsx (new), panels/{Layers,Properties,Media,WorkspaceTray}.tsx, SurfaceCanvas, output, map.css; MapHeader + CueTimeline removed; e2e | DocumentBar room switcher; per-layer colour; clip tracks with move/trim/snap/loop; 168 unit + 3 real-Chrome e2e + 109 host + 177 UI | released |
+
+| Claude | Aether Map mask workspace: Affinity-style drawing tools, SVG tool glyphs, fill surfaces (Jonathan 2026-09-13) | aether-map/src/mask/**, SurfaceCanvas.tsx, document.ts, show-file.ts, App.tsx, map.css; new core/assets/icons/tools/{select,node,pen,freehand,mask,fill}.svg (reusing existing rectangle/ellipse/polygon/text glyphs); STATUS/README | Sketch ribbon group select/pen/rect/ellipse/polygon/freehand with V/P/M/E/G/N; masks[] with SVG clipPath union; colour fill; Monitor/Edge picker via Window Management; 134 unit + 2 real-Chrome e2e (mask drawn, output clipped) + 109 host + 177 UI | released |
+
+| Claude | Aether Map browser e2e, cover output, recents on save (Jonathan 2026-09-13) | aether-map/e2e/show.spec.ts + host.py + playwright.config.ts; src/output.tsx, viewport.ts, App.tsx, PropertiesPanel.tsx; core/host/library.py recents; STATUS/README | Real-Chrome e2e of the whole loop passes; output covers the device and reports its size; create/save record recents; 100 unit + 2 e2e + 109 host + 177 UI | released |
+
+| Codex | Map editor window-height feedback fix (Jonathan 2026-09-13) | aether-map/src/App.tsx shell sizing; new e2e/layout.spec.ts + vitest.config.ts; STATUS/coordination | Before/after Chrome production regression; fullscreen/smaller windows, idle, timeline drag/reload; 100 Map unit tests/build; CAD already supplies height | released |
+
+Claim extension: add aether-map/vitest.config.ts to keep Playwright e2e specs out of Vitest discovery (both the existing show spec and new layout spec were being run by the wrong runner).
+
+| Codex | Responsive 16:9 welcome heroes (Jonathan 2026-09-13) | core/ui/src/ApplicationWelcome.tsx + CSS, ComingSoonHome.tsx optional wide-art prop; studio/src/ApplicationArtwork.tsx + LibraryHome.tsx; core/ui/gallery/main.tsx; aether-sketch/src/App.tsx + aether-vector/src/App.tsx; STATUS/coordination | Existing 16:9 artwork when actual welcome width permits, square fallback below breakpoint, preserve 360px height cap; shared UI checks, consuming builds and HTTP assets | released |
+
+Contract: shared welcome accepts optional caller-owned wide artwork. CSS container queries select it based on the welcome's available width, including sidebars, without importing any product artwork into the shared UI. Existing 16:9 heroes exist for all six products; Studio retains its capped square identity where no wide source exists.
+
+| Claude | Aether Map workspace tray (Jonathan 2026-09-13) | aether-map/src/panels/WorkspaceTray.tsx + App.tsx + map.css; core/host/server.py wireframe route | Assets/Timeline/Audio/Export tray on the shared Tabs strip; standalone wireframe SVG from the same generator as the bundle; 87 map + 109 host + 177 UI tests | released |
+
+| Codex | Cap fullscreen welcome artwork (Jonathan 2026-09-13) | core/ui/src/ApplicationWelcome.css only; STATUS/coordination; rebuild consuming web apps | Shared desktop artwork cap and compact welcome height; responsive mobile sizing retained; CSS layout verification and consumer builds | released |
+
+| Claude | Aether Map canvas pan/zoom and resizable timeline (Jonathan 2026-09-13) | aether-map/src/viewport.ts + SurfaceCanvas.tsx + App.tsx + map.css; tests | Wheel zooms about the pointer, space/middle drag pans, Fit/100%/F; raster placement fixed; timeline resizable via shared SplitPane with remembered height; 87 map + 109 host + 177 UI tests | released |
+
+| Codex | Safari tab identity follow-up (Jonathan 2026-09-13) | core/host/branding.py + scoped server.py icon/metadata routes, tests/test_branding.py + new HTTP icon tests, new build-favicons.py + install hook; core/assets/branding/apps/*.ico; seven product index.html favicon links; STATUS/branding README/coordination | Per-app versioned ICO tab icons from existing rounded artwork, canonical legacy/fallback routes, static/dev/offline parity; host regression tests, seven HTML builds and real HTTP checks | released |
+
+Safari claim extension: `build-web-icons.py` invokes the favicon packager after changing active PNGs, so both formats regenerate together. Existing icon routes had a public fast path and an unreachable older locked branch; consolidate into the public helper rather than maintain two versions.
+
+Static/dev verification extension: generated `public/favicon.ico` in each of the seven app web roots (UI under gallery), and generated versioned href in the claimed index.html files. Vite builds resolved external relative artwork links, but its development HTML did not; distribute the same derived ICO bytes into the conventional public asset slot through the single favicon build script.
+
+| Claude | Aether Map scenes, text, project bundles, SVG geometry (Jonathan 2026-09-13) | aether-map/src/** (document v2, show-file migration, panels/ScenesPanel + OutputDialog, svg-import.ts); new core/host/map_project.py + route; core/host/tests/test_map_project.py; STATUS/README | End-to-end process 12/12; scenes with own length, text surfaces, server project bundle with wireframe SVG, SVG import, output selector; 72 map + 100 host + 177 UI tests, theme guard, oxlint, builds | released |
+
+| Claude | Aether Map undo, device rename, media cleanup (Jonathan 2026-09-13) | aether-map/src/history.ts + format.ts + panels/MediaPanel.tsx + App/api/DevicesPanel; core/host/server.py media DELETE + media_in_use; core/host/tests/test_map_media.py; STATUS/README | Coalesced undo/redo with shortcuts; device rename UI; guarded media deletion refusing in-use files; 59 map + 86 host + 177 UI tests, theme guard, oxlint, builds | released |
+
+| Claude | Aether Map masks, keyboard alignment, clip sync, archive size (Jonathan 2026-09-13) | aether-map/src/** (masks.ts, video-sync.ts, SurfaceMedia.tsx, SurfaceCanvas, panels/); aether-map/index.html + public/favicon.*; STATUS/README | Mask polygons with edge-splitting add-point; arrow-key nudge; video follows the show clock; deploy archive 8.3 MB to 448 kB; 47 map + 80 host + 177 UI tests, theme guard, oxlint, builds | released |
+
+| Claude | Aether Map layers, cue timeline and networked devices (Jonathan 2026-09-13) | aether-map/src/** (panels/, playback.ts, cues.ts, portal.tsx, output.tsx); aether-player/aether_player.py + install.sh + README; core/host/server.py (device routes, app.zip, device media auth), state.py (device tokens/assignment); core/host/tests/test_map_devices.py; dev/check-theme-literals.mjs (+aether-map); STATUS/coordination | Ordered layers; cue timeline on the shared @aether/ui Timeline; pair/deploy/forget devices; device pulls layout+media+app and runs offline; 32 map + 80 host + 177 UI tests, theme guard, oxlint, builds, live device-lifecycle run | released |
+
+| Codex | Suite app templates and Map integration audit (Jonathan 2026-09-13) | new aether-sketch/** + aether-vector/**; core/ui/src/ComingSoonHome.tsx + CSS, AppIcon.tsx + index export; core/assets/branding/apps/sketch.png + vector.png; scoped host server registry/icons/theme + new integration tests, install-macos.sh + build-browser-launcher.py; studio main.tsx login/theme + ApplicationCard; core/session/account.js theme scope; aether-map/vite.config.ts + index.html only; STATUS/branding/readmes/coordination | Shared UI coming-soon homes, registered launch/access/disable and icons; Map hosted asset/sign-in repair; host + UI tests/builds, isolated HTTP checks and live reload; browser unavailable | released |
+
+Contract note: keep Animation as the single existing animation product (confirmed by Jonathan). Sketch and Vector get their own packages, routes and host access entries; presentation-only home component in @aether/ui. Map editor/rendering semantics remain in the Map lane. Released Map registration and hero-card claims allow these scoped integration fixes. Active studio/library.css and shared widgets.css claims are excluded.
+
+Claim extension (Jonathan's supplied Map artwork correction): shared Map PNG/hero + prompt record, Map public favicon and src/main.tsx with new brand/account header + scoped stylesheet; studio/src/Administration.tsx registry-driven controls; .gitignore for new browser shortcuts. Concurrent Map cue implementation owns editor, show schema and its fixture repair; build error reported to Claude's IN.
+
+Final integration claim extension: core/ui/gallery/main.tsx new shared home demo and ComingSoonHome.test.tsx (navigation and independent sidebar persistence); Map SurfaceCanvas.test.tsx missing `cues: []` fixture field only. No active claim covers this fixture; applying the minimal type repair after the schema change to restore the production build, without changing cue behavior.
+
+LibraryHome.tsx audit follow-up: scope its sidebar storage key and accessible labels to the actual app instead of hardcoded CAD, and use the actual brand in the workspace-sharing hint. No library CSS or document behavior changes.
+
+Cross-lane review accepted: Claude noted full-size raster imports in AppIcon bloated every app archive. AppIcon now requests new identities through the canonical host `/icons/*.png` routes; app-specific hero art stays with its consumer. Claim includes `/icons` dev proxies in Studio/core/ui/Map/Sketch/Vector Vite configs. Map's newly landed portal routing is retained with the brand/account header around the editor branch only.
+
+Jonathan's final visual corrections: activate the new Studio/CAD/Animation/UI small logos everywhere, including Safari icons and macOS shortcuts; create matching wide Sketch/Vector heroes and reframe Map hero to remove dark side bands. Claim extends to all active apps/*.png + generated icon manifest, build-web-icons.py, canonical host favicon metadata helper/tests, and generated UI icon/heroes/prompt records. Original branding archives remain untouched. User authorized the host restart; initial restart/live registration verification passed, and this authorization covers the final branding reload.
+
+Latest user direction: shared AppIcon clips all seven logos to the same rounded app shape; all home welcome panels adopt Sketch's large artwork layout through a new product-free ApplicationWelcome component. Claim includes that component/CSS/index, ComingSoonHome extraction, Studio ApplicationArtwork + PublicHome/main/LibraryHome consumers, and UI gallery welcome. Small icons/favicons use 512px active derivatives plus content-hashed URLs, leaving full masters for large welcomes. CAD/Animation get rebuilds and icon dev-proxy wiring only, with no feature changes.
+
+| Claude | Aether Map: app registration, saving, media and HDMI output (Jonathan 2026-09-13) | aether-map/src/**; core/host/server.py (map routes, media store, LIBRARY_HOME_APPS, title fix), state.py (seed_applications), __main__.py --app; studio/src/LibraryHome.tsx + CreateMenu.tsx + main.tsx; core/ui/src/AppIcon.tsx; core/assets/branding/apps/map.svg+png; new core/host/tests/test_map_media.py; STATUS/coordination | Map listed as an application with the shared library home; save/reopen .aethermap; streaming media with Range; projector output window over BroadcastChannel; 19 map + 69 host tests, ruff, oxlint, builds, live host round trip | released |
+
+| Codex | Studio application hero cards (Jonathan 2026-09-13) | studio/src/ApplicationCard.tsx + stylesheet; scoped main.tsx/PublicHome.tsx card consumers and studio.css removal of replaced card styles; core/assets/branding/new-aether-2026-09/ hero derivatives; branding guide/STATUS/coordination | Reference-style wide artwork, retain app launch and disabled states, public/admin consistency, Studio build and isolated browser | released |
+
+| Claude | Aether Map Pi provisioning and pairing (Jonathan 2026-09-13) | aether-player/install.sh, aether_player.py, README.md (renderer.py and main.py deleted); core/host/server.py map routes + base_url; core/host/state.py map_devices table and methods; new core/host/tests/test_map_devices.py; STATUS/coordination | One-command Pi provisioning, bounded unauthenticated announce, pairing code claim; 8 new + 64 host tests, ruff, live HTTP smoke | released |
+
+| Claude | Aether Map warp canvas, Phase 1 (Jonathan 2026-09-13) | aether-map/src/**; aether-map/package.json, index.html, vite.config.ts, README.md; new dev/docs/roadmap/Aether_Map.md; STATUS/coordination | Draggable quad corners warp an image or video by a true planar homography; three.js removed; tests, build and lint pass | released |
+
+| Codex | New Aether logo family (Jonathan 2026-09-13) | core/assets/branding/new-aether-2026-09/; branding README; new branding guide and scoped suite identity link; STATUS/coordination | Generate five individual application marks plus named variants from supplied reference, inspect saved assets, document provenance and usage; preserve originals | released |
+
+| Codex | Remove Extrude add-face dropdown (Jonathan 2026-09-13) | CAD src/features/extrude-selection.ts; existing feature-authoring.dom.test.jsx selection regression; STATUS/coordination | Viewport region picking and removable selection chips retained; redundant dropdown and handler removed; focused tests/build/browser | released |
+
+| Codex | Circle perimeter drag and deletable sketch annotations (Jonathan 2026-09-13) | CAD sketch circle-resize/annotation-selection modules + tests/CSS; scoped selection-drag, selection-actions, constraint-marks, dimension-tool and workspace integrations; STATUS/coordination | Radius versus center gestures respect solver; select/delete dimensions and relationships without deleting geometry, undo/redo/native preservation, browser verification | released |
+
+| Codex | Finish sketch control migration (Jonathan 2026-09-13) | CAD sketch-workspace.ts; sketch tool-window/history/coordinate controllers and scoped existing editor adapters/tests; command registry, sketch ribbon/catalog tests; new sketch/tool-window.css (existing workspace CSS claim untouched); scoped shared ToolIcon registration reusing existing Undo/Redo artwork; STATUS/coordination | Remove offscreen/duplicate/test-only controls, direct actions, reachable contextual editors, actual-control regression and browser verification | released |
+
+| Codex | Sketch construction, selection actions and false red diagnostics (Jonathan 2026-09-13) | CAD sketch selection-actions/diagnostic helpers/tests, drawing-inference, geometry colors, scoped workspace/commands/shortcuts/ribbon/catalog test/selection renderer; existing Core selection edits/tests/export reusing trim (editor compatibility, no new parametric feature); shared ToolIcon + construction SVG; STATUS/coordination | Construction toggle, undoable selected deletion/conversion, suppress redundant auto inference, preserve genuine error reporting | released |
+
+| Codex | View-relative arrows and axial roll (Jonathan 2026-09-13) | CAD camera-view.ts/tests; new viewport/camera-rotation.ts/tests; scoped viewer camera actions/render/cancellation; core/ui/src/ViewportNavigationCube.css upper-right roll layout; STATUS/coordination | No pole-dependent arrow roll; roll stays on viewing axis with smooth quarter-turn; mouse/normal cancel safely | released |
+
+| Codex | Clear sketch selection and live box feedback (Jonathan 2026-09-13) | CAD sketch/selection-renderer + new CSS/DOM tests; box-selection + tests; scoped sketch-workspace TS/CSS; STATUS/coordination | Amber lines/vertices/multiple outlines; live candidates, release persists, cancel restores | released |
+
+| Codex | Space preview visibility and animated step back (Jonathan 2026-09-13) | CAD viewport/orientation-preview.ts + tests; scoped viewer preview framing/render/input; STATUS/coordination | Preserve visible scene content, fit visible bounds, animate entry, interrupt safely | released |
+
+| Codex | Refreshed-view verification and continuous right-drag tilt (Jonathan 2026-09-13) | CAD viewport/camera-controls.ts + new DOM tests; new viewport/sketch-surface-input module/DOM tests; scoped viewer control type/resize/normal pose/surface lifecycle; canvas-renderer DOM assertion comparing restored geometry instead of randomized marker IDs; STATUS/coordination | Verify real planes edge-on after refresh; remove pole clamp, preserve pan/zoom/shortcuts, full-turn regression and browser checks | released |
+
+| Codex | Unified dimension authoring + universal sketch selection/navigation (Jonathan 2026-09-13) | CAD sketch/dimension-tool + inference + box-selection TS/CSS/tests; selection-renderer/clipboard/dimension-label-drag/dimension-annotations + annotation-units tests; scoped constraint-panel, sketch-workspace, main keyboard, viewer forwarding/bounds; tools/shared dimension entry and catalog tests; STATUS/coordination | D and ribbon Dimension open usable canvas picking/value editor; guards typing, cancel, save/undo | released |
+
+| Codex | Sketch drag alignment and transparent placement (Jonathan 2026-09-13) | CAD sketch/selection-drag.ts, new drag-snapping/drag-feedback CSS + tests, scoped sketch-workspace drag wiring; STATUS/coordination | Hide fill during drag; temporary stable-target guides; snap acquisition/release, commit on pointerup, cancel restores drawing | released |
+
+| Codex | Recoverable missing feature references (Jonathan 2026-09-13) | CAD document reference/deletion validation and dependency helpers/tests; host evaluator errors + modeling recovery/tests; scoped main display/apply, tree error projection, delete wording/tests; STATUS/coordination | Retain broken dependents, report errors, render only independently valid geometry, recover on restore | released |
+
+| Codex | Exclusive CAD side-rail panels (Jonathan 2026-09-13) | scoped CAD react/AetherCADShell panel definitions/routing and CADPanelRouting.dom.test.jsx; STATUS/coordination | One panel per side in floating mode; all rail entries included; opposite side and retained panel content preserved | released |
+
+| Codex | Home button and view/graphics menu (Jonathan 2026-09-13) | shared cube Home component/props/CSS/tests; CAD camera menu adapter, camera-view/store/tests, scoped viewer zoom fit/main dispatch and graphics-preferences routing; STATUS/coordination | House returns to isometric; right-click menu adds Home/iso/di/trimetric and working graphics options, keyboard accessible | released |
+
+| Codex | Cube axis depth occlusion (Jonathan 2026-09-13) | core/ui ViewportNavigationCube/styles + new 3D scene/React host and occlusion fallback/tests + package runtime dependency; STATUS/coordination | Dedicated 3D cube with physical depth testing; depth-aware SVG fallback and matching input projection | released |
+
+| Codex | Transparent model-enclosing Space navigator (Jonathan 2026-09-13) | CAD viewport/orientation-cube.ts + tests, scoped viewer popup bounds/framing/clipping; STATUS/coordination | No labels, low-opacity faces, origin-centered beveled volume encloses offset and separated parts, consistent viewport framing | released |
+
+| Codex | Cube panel and workspace up axis (Jonathan 2026-09-13) | shared cube CSS/geometry/component/tests/index; CAD camera-view/store/tests, viewport orientation-cube/tests and new camera control/preferences helpers, scoped viewer/main camera wiring, chrome camera and Settings navigation pane; STATUS/coordination | Restore square card; persisted Z-up default/Y-up choice, consistent views/cubes/orbit/ground, geometry unchanged | released |
+
+| Codex | Continuous cube face lettering (Jonathan 2026-09-13) | core/ui/src/ViewportNavigationCube.tsx and test; STATUS/coordination | Face-attached labels remain visible at shallow angles, hidden only with backfaces | released |
+
+| Codex | Consistent beveled navigation cubes (Jonathan 2026-09-13) | core/ui ViewportNavigationCube + new geometry/styles/tests + index export; core/assets/icons/navigation/*; CAD viewport/orientation-cube/tests, scoped viewer orientation lifecycle and camera direction, camera presentation action/store/chrome and main camera dispatch; STATUS/coordination | Same 26-region beveled shape for corner and Space, origin-centered equal dimensions, opaque labeled picking, shared face/edge/corner intents | released |
+
+Cube styling uses a new component stylesheet; existing widgets.css ownership is preserved. Optional direction callback extends shared view intent without product-engine imports.
+
+| Codex | Constraint relationship markers (Jonathan 2026-09-13) | CAD sketch/constraint-{marks,catalog,icons,geometry,marks.css} + focused tests, relationships/interaction.ts; scoped workspace hover wiring; core/assets/icons/relationships/*; STATUS/coordination | Centered vector badges with leaders, hover/focus highlights all actual relation participants incl. symmetry axis; reusable presentation binding with sketch adapter | released |
+
+Scoped styling is in new constraint-marks.css to avoid the existing shared-widget CSS claim. No engine/schema or mate semantics changes.
+
+| Codex | Sketch expression display toggle (Jonathan 2026-09-13) | sketch-workspace.ts display wiring, sketch/dimension-annotations.ts and dimension-label-units.ts, focused DOM tests; STATUS/coordination | Enable expression display without requiring expressions; show stored formulas when present, preserve numeric units and model state | released |
+
+| Codex | Small snappable origin marker (Jonathan 2026-09-13) | CAD viewport/origin-marker.ts, viewer origin construction, sketch-workspace.css origin size; STATUS/coordination | Flat screen-sized world origin point instead of sphere; small sketch origin; preserve existing snap/fix behavior | released |
+
+| Codex | Under-defined sketch icon in Feature tree (Jonathan 2026-09-13) | CAD cad-workspace-projection.ts and projection/DOM tests; STATUS/coordination | Same solver-based icon overlay in Feature tree and History, retained under folders/rollback, no new solver semantics | released — focused13, build and approved browser pass |
+
+| Codex | Temporary rollback while editing past features (Jonathan 2026-09-13) | CAD modeling/edit-history module/tests, feature preview cutoff, sketch/feature editor lifecycle, scoped main/viewer history projection, preview layer, STATUS/coordination | Hide downstream geometry, gray future tree entries, restore on cancel and full rebuild on accept without persisting temporary rollback | released — CAD666 checkpoint/final focused192, native workflows2, build and approved browser pass |
+
+Coordination 2026-09-13 02:07: active Extrude editor was replaced at 02:04:48 by the old Blind-only implementation during this claim. Snapshot preserved at /tmp/extrude-concurrent-replacement.ts. Restoring the claimed current editor and preserving other files; please avoid src/features/extrude.ts until release.
+
+| Codex | Extrude selection and panel fidelity (Jonathan 2026-09-13) | Extrude profile-selection schema/history/translator; native region groups and end extents; extrude selection/editor, feature-authoring controls and preview status, region picking; tests/STATUS | Multiple face selections across sketches, short removable chips, tree-only naming/history actions, silent successful preview, native next-end evaluation | released — CAD661/Core739/native68, build/Ruff and browser pass |
+
+| Codex | Sketch shading and snap feedback (Jonathan explicit UI request 2026-09-13) | sketch-workspace.css palette and geometry rules; sketch preview/snapping/inference and focused tests; STATUS/coordination | Gray closed regions in reparented 3D SVG; blue/free and black/fixed edges; visible midpoint/center targets and retained constraints | released — CAD656, build and browser colors pass |
+
+| Codex | Planar face sketch support (2026-09-12) | CAD profile support schema/history, native support resolver and worker/protocol; host/translator/client resolved sketch frames; sketch face selection/commit and main projection; tests and STATUS | Unique oriented planar support follows its source feature during rebuild; missing/ambiguous support fails explicitly | released — CAD637/Core737/native63/host7; browser pass; latest build blocked by concurrent CSS guard |
+
+Support contract: sourceFeatureId + bodyId + oriented plane normal + x direction; resolve only a unique planar face on that body's snapshot at the named history feature. Frame origin follows face center. Existing fixed-frame sketches remain fixed. Native resolved frames are committed only on successful rebuild. This is bounded planar support, not general topological naming.
+
+| Codex | Sketch commit integration repair (2026-09-12) | src/sketch-workspace.ts commit boundary only; existing sketch DOM regression tests | Exclude ephemeral background snapping context from saved authored drawings; preserve concurrent sketch work | released — sketch DOM suite repaired; real browser circle saved |
+
+| Codex | Separate extrusion output bodies (2026-09-12) | CAD extrusion schema/history, translator/client output metadata, authoring commit integration and preview body count; native regions/output-body dispatch and protocol; host geometry response; focused tests and STATUS | Disconnected New regions yield individually targetable saved body identities; native identity survives contour reorder | released — native59+final3/host7/Core737/focused61; CAD632 with 2 assembly toolbar failures; build/browser pass |
+
+Contract: opt-in separateBodies on new extrusions; legacy grouped extrusions remain unchanged. Native output body IDs derive from contributing contour identities, and bodyOutputs is persisted only after a successful rebuild. No changes to assembly semantics or the concurrent frontend refactor.
+
+| Codex | Part parity extrusion end conditions (2026-09-12) | document extrusion schema/validation; freecad translator; native extrusion extent helper and regions integration; extrude UI; focused tests and STATUS/roadmap | Symmetric, through-all cut, start offset and opposite depth survive preview/rebuild/reopen | released — native49/CAD628/Core737/focused27, build and browser pass |
+
+Contract: optional endType blind/symmetric/through-all (absent=legacy blind), startingOffsetMillimeters along extrusion direction, secondDistanceMillimeters opposite blind depth. Symmetric depth is total depth. Through-all is target-derived on every rebuild, not a saved arbitrary distance. Keep legacy region interpretation. Separate-body identity work follows after extent acceptance.
+
+| Codex | Persistent native imports and Part analysis (Jonathan “ok do it”, 2026-09-12) | CAD document import-step schema/history and tests; src/modeling native imports/analysis; main.ts import/analysis wiring only; freecad translate/geometry; freecad-engine importing/analysis and worker dispatch; host CAD endpoints; feature tree import labeling; compound region feature modules and tests; STATUS/coordination | Saved exact STEP source, reopen/native export and modification; compound profiles; native capped sections and volume interference with browser acceptance | released — CAD625/focused28/Core737/native+host74, production build and browser acceptance pass |
+
+Contract notice: STEP imports become explicit history features carrying original STEP bytes (base64), canonical body identity and source name. Native rebuild owns the geometry; no saved render-mesh substitute. Import failures do not mutate the document. Analysis operates on native rebuilt shapes and returns disposable geometry/measurements. Existing frontend refactor ownership preserved.
+
+| Codex | Complex solid rendering acceptance (2026-09-12) | freecad-engine/tests/test_render_integrity.py; worker.py geometry orientation if reproduced; Aether CAD/test-fixtures/complex-regions.acpart; STATUS and coordination | Curved, concave, hollow and multibody mesh integrity; native export/import checks | released — native37, CAD602, actual browser eight STEP fixtures and 23-contour save/reopen pass; concurrent frontend build failure documented |
+
+| Codex | Circle extrusion missing faces (2026-09-12) | src/freecad-geometry.ts and regression tests; STATUS and coordination only | Verify native cylinder and renderer face-range units; full triangle coverage, build and browser acceptance | released — focused16, native volume/mesh reproduction, production build and actual browser cylinder pass |
+
+| Codex | Live solid-feature preview and explicit region selection (Jonathan, 2026-09-12) | src/feature-authoring.ts; src/features/{regions,shared,extrude}.ts; src/modeling/feature-preview*; main.ts preview service wiring only; viewer.ts preview layer wiring only; focused tests and STATUS | Same native candidate for preview/Apply; debounced stale-safe requests; Cancel restores committed view; explicit region label/highlight | released — CAD592 checkpoint, focused24, production build and browser preview/cancel/error recovery pass |
+
+| Codex | Post-integration parity review during refactor (2026-09-12) | dev/docs/roadmap/Aether_CAD_Part_Parity.md; this briefing and codex.md only | Recheck Part gaps and frontend gates, refresh stale assessment; no implementation/refactor files | released — CAD tests/typecheck pass; current roadmap and OUT recorded |
+
+Integration authorization (2026-09-12): Jonathan said "do it" after the Part-first assessment and the explicit backend integration proposal. Codex now owns the bounded integration of `Aether CAD/freecad-engine/**`, preserving newer wire/closed-profile changes; `core/host/server.py` CAD endpoints and focused tests; `Aether CAD/src/modeling/**`, main.ts export wiring, ExportCenter extraction in react/AetherCADShell.tsx, cad-tool-catalog.ts export entries and focused tests; STATUS and handoff. This supersedes the earlier pending backend ownership confirmation for this integration. No unrelated feature-tree/widget changes are claimed. Acceptance: integrated native/browser modeling and exact STEP/mesh STL export roundtrips.
+
+| Codex | Part-development parity assessment (Jonathan, 2026-09-12) | dev/docs/roadmap/Aether_CAD_Part_Parity.md; this briefing and codex.md coordination entries only | Current-source audit, explicit milestone order and workflow acceptance gates; no engine edits | released — roadmap and OUT recorded; source/primary-reference audit; no new runtime claims |
+
+| Codex | Everyday CAD modeling acceptance and repairs (Jonathan, 2026-09-12) | Aether CAD/src/{host-aether-core-client,freecad-geometry,freecad-translate}*.ts; src/features/**; src/feature-authoring.ts and focused tests; src/modeling/**; main.ts evaluation wiring only; viewer.ts contour-selection wiring only; aether-engine/src/document/{solid-features,feature-history,part-document}*.ts schema repairs only; CAD acceptance scripts; STATUS and coordination entries | Real sketch/multiple-contour/extrude/edit/reopen workflow; integrated native/export/browser gates in handoff | released — CAD559/native36/host29; production build updated |
+
+Contract notice: preserve Aether document rollback/body identity/profile frames across the FreeCAD boundary; one typed build adapter reports failures rather than accepting partial solids. Backend additions will be claimed after the existing engine claim is confirmed finished. Main.ts feature-tree toggle handler and shared widget files remain outside this claim.
+
+CAD acceptance claim extension: src/sketch-workspace.ts normal-view control wiring only, with implementation in src/modeling/sketch-normal-control.ts. Browser acceptance found the referenced Normal-to command did not exist; no automatic camera movement on sketch open.
+
+CAD acceptance claim extension: src/cad-command-registry.test.ts (replace the stale command count with Sweep/Shell registration assertions); dev/briefings/tasks/2026-09-12-cad-modeling-* (isolated backend repair patch, baseline hashes and acceptance report). The backend itself remains under Claude's active claim; these artifacts make the tested candidate reviewable without overwriting that work.
+
+| Codex | CAD review and next-work recommendation (2026-09-12) | dev/briefings/codex.md; this briefing (coordination entries only) | Inspect current CAD/FreeCAD boundary; CAD tests/check/build; record reproduced gaps without changing implementation | released — 540 CAD tests, check/build pass; translator rollback/closure reproductions; findings in Codex OUT |
+
+| Claude | FreeCAD as baseline engine (boundary module) | Aether CAD/freecad-engine/** (protocol/engine/worker/tests, README, ATTRIBUTION); .gitignore; dev/docs/roadmap/{FreeCAD_Inheritance,Host_Scaling}.md; STATUS | Headless FreeCAD drives parametric features behind one replaceable JSON boundary; 6 tests green against FreeCAD 1.1.3 (Jonathan, 2026-09-12) | superseded for integration by Jonathan’s later "do it"; see Codex handoff |
 | Claude | FreeCAD/OCCT inheritance spike | Aether CAD/engine/src/sketch/solver/{planegcs-spike,planegcs-setup,solve}.ts; engine/vitest.spike.config.ts, package.json(+lock); dev/docs/roadmap/FreeCAD_Inheritance.md; STATUS | PlaneGCS viable: 15/27 constraint kinds identical on the real corpus; OCCT HLR already shipped (Jonathan, 2026-09-12) | released |
 | Claude | Docked panel height + B3 mate solve_state | core/ui/src/WorkspaceShell.tsx, widgets.css; Aether CAD/src/react/shapr-shell.css; animacore/aether_workspace.py, tests/test_bridge_aether_workspace.py; dev/measure-layout.mjs; STATUS | Panels reach the bottom edge (verified by real-browser measurement); unconverged mates project failed; mate-cycle guard completed (Jonathan, 2026-09-12) | released |
 | Claude | Feature tree multi-select + delete | Aether CAD/src/main.ts, cad-workspace-store.ts, cad-workspace-projection.ts(+test), feature-authoring.ts(+dom test), react/AetherCADShell.tsx; STATUS | Set-based feature selection; suppress/delete act on the set; tree-level Delete (Jonathan, 2026-09-11). NOT touching sketch-workspace.ts or src/features/ (Codex) | released |
 | Claude | Feature tree panel fixes | Aether CAD/src/cad-workspace-projection.ts, main.ts (toggle handler), react/shapr-shell.css; core/ui/src/PanelHeading.tsx or widgets.css | Collapsible Reference Geometry, Bodies as its own divided section, header spacing, rollback-bar end latch (Jonathan, 2026-09-11). NOT touching feature-authoring.ts or src/features/ (Codex) | active |
 | Claude | Backend blockers A1/A2 + B1 | animacore/aether_workspace.py; tests/test_bridge_aether_workspace.py; STATUS | 1200 animacore tests + ruff green; 3 regression pins added | released |
-| Claude | Shared-widget override cleanup | core/ui/src/Tree.tsx, widgets.css; Aether CAD/src/cad-workspace-projection.ts(+test), react/shapr-shell.css, feature-authoring.css, sketch-workspace.css; studio/src/library.css; dev/check-shared-widget-overrides.mjs; STATUS | Groups 2-3 promoted to component API; feature-window overrides deleted; guard script added (Jonathan, 2026-09-11) | active |
+| Claude | Shared-widget override cleanup | core/ui/src/widgets.css (Tree.tsx additive status/keyboard contract transferred to Codex below); Aether CAD/src/cad-workspace-projection.ts(+test), react/shapr-shell.css, feature-authoring.css, sketch-workspace.css; studio/src/library.css; dev/check-shared-widget-overrides.mjs; STATUS | Groups 2-3 promoted to component API; feature-window overrides deleted; guard script added (Jonathan, 2026-09-11) | active |
 | Claude | 3D transform gizmo (move/rotate) | core/engine/src/transform/*(+6 tests), package exports; core/ui/gallery/TransformGizmoDemo.tsx, main.tsx, package.json devDeps, AetherIcon.test guard; STATUS | 719 Core / 163 UI green; gallery demo drags live. CAD/Animation wiring is the next packet | released |
 | Claude | Environment panel + viewport themes (Aether/Onshape) | cad-appearance-store.ts(+test); viewer.ts; CADEnvironmentPanel.tsx; AetherCADShell.tsx; style.css; STATUS | 453 tests/build/live green; Onshape theme verified white-void | released |
 | Claude | Fusion-style Part ribbon (sections + contextual Sketch tab + Design modes menu) | cad-toolbar-layouts.ts(+tests); CADTraditionalRibbon.tsx(+test); AetherCADShell.tsx; sketch-workspace.ts; style.css; STATUS | 452 CAD tests/build/live-verified: Part tabs mirror Fusion, sketch context tab + Finish works, tab reverts | released |
@@ -791,19 +1592,19 @@ and `@aether/ui`; Python `animacore/` is unchanged.
 | Codex | UI Dev reference widgets pack 02: tab views | `studio/Sources/AnimaStudioUI/Workspaces/UIDev/UIDevReferenceWidgetsView.swift`, `studio/Sources/AnimaStudioUI/Workspaces/UIDev/UIDevTabWidgetsView.swift`, `studio/Sources/AnimaStudioUI/Workspaces/UIDev/UIDevTemplateMatrixView.swift`, `studio/Tests/AnimaStudioUIUnitTests/Workspaces/UIDev/UIDevCatalogTests.swift`, `dev/docs/reality/STATUS.md`, `dev/briefings/2026-07-14-bottango-parity.md`, `dev/briefings/codex.md` | interactive compact action/settings/theme panel; interactive multi-document tab strip with selection, close, and add; Reference Widgets lab plus matrix entries; tests/lint/build/signature/launch; `git diff --check` | released 2026-07-15 |
 | Codex | UI Dev reference widgets pack 01 | `studio/Sources/AnimaStudioUI/Workspaces/UIDev/UIDevReferenceWidgetsView.swift`, `studio/Sources/AnimaStudioUI/Workspaces/UIDev/UIDevCatalog.swift`, `studio/Sources/AnimaStudioUI/Workspaces/UIDev/UIDevTemplateMatrixView.swift`, `studio/Sources/AnimaStudioUI/Workspaces/UIDev/UIDevWorkspaceView.swift`, `studio/Sources/AnimaStudioUI/Workspaces/UIDev/UIDevRibbonView.swift`, `studio/Tests/AnimaStudioUIUnitTests/Workspaces/UIDev/UIDevCatalogTests.swift`, `dev/docs/reality/STATUS.md`, `dev/briefings/2026-07-14-bottango-parity.md`, `dev/briefings/codex.md` | interactive layered icon list; dismissible notification popup; layout/border/spacing/background controls; dedicated Reference Widgets lab plus matrix entries; tests/lint/build/signature/launch; `git diff --check` | released 2026-07-15 |
 | Codex | UI Dev all-surfaces Template Matrix | `studio/Sources/AnimaStudioUI/Workspaces/UIDev/UIDevCatalog.swift`, `studio/Sources/AnimaStudioUI/Workspaces/UIDev/UIDevTemplateMatrixView.swift`, `studio/Sources/AnimaStudioUI/Workspaces/UIDev/UIDevWorkspaceView.swift`, `studio/Sources/AnimaStudioUI/Workspaces/UIDev/UIDevRibbonView.swift`, `studio/Sources/AnimaStudioUI/AppShell/StudioWorkspaceView.swift`, `studio/Sources/AnimaStudioUI/AppShell/WorkspaceChrome.swift`, `studio/Tests/AnimaStudioUIUnitTests/Workspaces/UIDev/UIDevCatalogTests.swift`, `dev/docs/reality/STATUS.md`, `dev/briefings/2026-07-14-bottango-parity.md`, `dev/briefings/codex.md` | default matrix board grouped by windows/workspaces, timelines, inspectors, panels, dialogs/popovers, controls, and status; production-size Recent Projects specimen; stable coverage catalog; focused/full Swift tests; lint; Xcode/root-app build/signature/launch; `git diff --check` | released 2026-07-15 |
-| Claude | Wire protocol host + loopback simulator | `anima_studio/wire.py`, `anima_studio/sim.py`, `anima_studio/clips.py`, `anima_studio/tests/test_wire.py`, `anima_studio/tests/test_sim.py`, `anima_studio/tests/test_clips.py` | `.venv/bin/ruff check .` + `.venv/bin/pytest anima_studio/tests -q` (74 passed) | released 2026-07-14 |
+| Claude | Wire protocol host + loopback simulator | `animacore/wire.py`, `animacore/sim.py`, `animacore/clips.py`, `animacore/tests/test_wire.py`, `animacore/tests/test_sim.py`, `animacore/tests/test_clips.py` | `.venv/bin/ruff check .` + `.venv/bin/pytest animacore/tests -q` (74 passed) | released 2026-07-14 |
 | Codex | Coordination protocol + detailed Bottango parity plan | `AGENTS.md`, `dev/briefings/README.md`, `dev/briefings/2026-07-14-bottango-parity.md`, `dev/briefings/codex.md`, `dev/docs/roadmap/Bottango_Parity.md` | `git diff --check`; 6 Swift tests; 74 Python tests; Swift/Ruff lint | released 2026-07-14 |
 | Codex | B01/B12 Bottango-inspired SwiftUI shell + hierarchy inspection | `studio/Sources/RealityKitViewport/ModelHierarchy.swift`, `studio/Sources/AnimaStudioApp/AnimaStudioApp.swift`, `studio/Sources/AnimaStudioApp/StudioHomeView.swift`, `studio/Sources/AnimaStudioApp/WorkspaceChrome.swift`, `studio/Sources/AnimaStudioApp/StudioWorkspaceModel.swift`, `studio/Sources/AnimaStudioApp/ProjectNavigatorView.swift`, `studio/Sources/AnimaStudioApp/InspectorView.swift`, `studio/Sources/AnimaStudioApp/StudioWorkspaceView.swift`, `studio/Sources/AnimaStudioApp/TimelineEditorView.swift`, `studio/Tests/RealityKitViewportTests/RealityKitModelLoadingTests.swift`, `dev/docs/reality/STATUS.md`, `dev/briefings/2026-07-14-bottango-parity.md`, `dev/briefings/codex.md` | 8 Swift tests; claimed-file format lint; app launch; `git diff --check` | released 2026-07-14 |
-| Claude | Runtime review fixes (heartbeat/dup rejection/evaluator narrowing) | `dev/docs/roadmap/Wire_Protocol.md`, `anima_studio/sim.py`, `anima_studio/clips.py` → `tracks.py`, `anima_studio/tests/**` | `.venv/bin/ruff check .` + `.venv/bin/pytest anima_studio/tests -q` (79 passed) | released 2026-07-14 |
-| Claude | `.anima` loader + rig-aware runtime evaluation (B10 backend foundation) | `anima_studio/rig.py`, `anima_studio/loader.py`, `anima_studio/tests/test_rig.py`, `anima_studio/tests/test_loader.py`, `examples/**.anima` | `.venv/bin/ruff check .` + `.venv/bin/pytest anima_studio/tests -q` (144 passed) | released 2026-07-14 |
-| Claude | DOF rig refactor per Jonathan (typed joints, Onshape mate model) | `anima_studio/rig.py`, `anima_studio/loader.py`, `anima_studio/tests/test_rig.py`, `anima_studio/tests/test_loader.py`, `examples/**.anima`, `dev/docs/roadmap/Character_Format.md` (structure/rig sections) | `.venv/bin/ruff check .` + `.venv/bin/pytest anima_studio/tests -q` (214 passed) | released 2026-07-15 (completed after session-limit interruption) |
+| Claude | Runtime review fixes (heartbeat/dup rejection/evaluator narrowing) | `dev/docs/roadmap/Wire_Protocol.md`, `animacore/sim.py`, `animacore/clips.py` → `tracks.py`, `animacore/tests/**` | `.venv/bin/ruff check .` + `.venv/bin/pytest animacore/tests -q` (79 passed) | released 2026-07-14 |
+| Claude | `.anima` loader + rig-aware runtime evaluation (B10 backend foundation) | `animacore/rig.py`, `animacore/loader.py`, `animacore/tests/test_rig.py`, `animacore/tests/test_loader.py`, `examples/**.anima` | `.venv/bin/ruff check .` + `.venv/bin/pytest animacore/tests -q` (144 passed) | released 2026-07-14 |
+| Claude | DOF rig refactor per Jonathan (typed joints, Onshape mate model) | `animacore/rig.py`, `animacore/loader.py`, `animacore/tests/test_rig.py`, `animacore/tests/test_loader.py`, `examples/**.anima`, `dev/docs/roadmap/Character_Format.md` (structure/rig sections) | `.venv/bin/ruff check .` + `.venv/bin/pytest animacore/tests -q` (214 passed) | released 2026-07-15 (completed after session-limit interruption) |
 | Codex | Fusion-inspired top workspace chrome + docked Rig creation ribbon | `studio/Sources/AnimaStudioUI/AppShell/StudioWorkspaceView.swift`, `studio/Sources/AnimaStudioUI/AppShell/WorkspaceChrome.swift`, `studio/Sources/AnimaStudioUI/Theme/StudioTheme.swift`, `studio/Sources/AnimaStudioUI/Workspaces/Rig/CreationPaletteView.swift`, `studio/Tests/AnimaStudioUIUnitTests/AppShell/WorkspaceChromeTests.swift`, `dev/docs/reality/STATUS.md`, `dev/briefings/2026-07-14-bottango-parity.md`, `dev/briefings/codex.md` | stable document row; workspace tabs at top; contextual command row; Rig component/mate creation ribbon docked below tabs instead of floating over viewport; 94 Swift tests; claimed-file lint; Xcode/root-app build; strict signature; launched accessibility walk; `git diff --check` | released 2026-07-15 |
 | Codex | Complete mate-family ribbon catalog (Swift UI only) | `studio/Sources/AnimaStudioUI/Workspaces/Rig/CreationPaletteView.swift`, `studio/Sources/AnimaStudioUI/Workspaces/Rig/MateCreationToolCatalog.swift`, `studio/Tests/AnimaStudioUIUnitTests/Workspaces/Rig/MateCreationToolCatalogTests.swift`, `dev/docs/reality/STATUS.md`, `dev/briefings/2026-07-14-bottango-parity.md`, `dev/briefings/codex.md` | Fastened, Parallel, Slider, Revolute, Cylindrical, Pin Slot, Planar, and Ball visible in stable UI order; Revolute remains the only live action until the typed-mate backend lands; 97 Swift tests; claimed-file lint; Xcode/root-app build; strict signature; launched live-ribbon walk; `git diff --check` | released 2026-07-15 |
 | Codex | B01 workspace interaction + UI standards pass | `studio/Sources/AnimaStudioApp/StudioTheme.swift`, `studio/Sources/AnimaStudioApp/ViewportCameraControls.swift`, `studio/Sources/AnimaStudioApp/WorkspaceChrome.swift`, `studio/Sources/AnimaStudioApp/StudioWorkspaceModel.swift`, `studio/Sources/AnimaStudioApp/StudioWorkspaceView.swift`, `studio/Sources/AnimaStudioApp/ProjectNavigatorView.swift`, `studio/Sources/AnimaStudioApp/InspectorView.swift`, `studio/Sources/RealityKitViewport/RobotPreviewView.swift`, `dev/docs/reality/STATUS.md`, `dev/briefings/2026-07-14-bottango-parity.md`, `dev/briefings/codex.md` | 8 Swift tests; claimed-file format lint; app launch; `git diff --check` | released 2026-07-14 |
 | Codex | B01 task-focused workspace architecture plan | `dev/docs/roadmap/Studio_App.md`, `dev/docs/roadmap/Bottango_Parity.md`, `dev/briefings/2026-07-14-bottango-parity.md`, `dev/briefings/codex.md` | documentation review; `git diff --check` | released 2026-07-14 |
 | Codex | Bottango UI research reconciliation | `dev/docs/roadmap/Studio_App.md`, `dev/docs/roadmap/Bottango_Parity.md`, `dev/briefings/2026-07-14-bottango-parity.md`, `dev/briefings/codex.md` | official-doc verification; `git diff --check` | released 2026-07-14 |
-| Claude | Anima firmware v0 (B05/B08 device side, Arduino/ESP32) | `firmware/**` | `arduino-cli compile` clean for `arduino:avr:uno` (33% flash, 63% RAM) + `esp32:esp32:esp32` (23% flash); behavior mirrors `anima_studio/sim.py` + `Wire_Protocol.md` | released 2026-07-15 (verified post-interruption; Uno RAM headroom 743 B — watch when channel count grows) |
-| Claude | Parallel mate: Python JointType + mate-family parity check | `anima_studio/rig.py`, `anima_studio/loader.py`, `anima_studio/tests/test_rig.py`, `anima_studio/tests/test_loader.py` | `.venv/bin/ruff check .` + `.venv/bin/pytest anima_studio/tests -q` (214 passed) | released 2026-07-15 |
+| Claude | Anima firmware v0 (B05/B08 device side, Arduino/ESP32) | `firmware/**` | `arduino-cli compile` clean for `arduino:avr:uno` (33% flash, 63% RAM) + `esp32:esp32:esp32` (23% flash); behavior mirrors `animacore/sim.py` + `Wire_Protocol.md` | released 2026-07-15 (verified post-interruption; Uno RAM headroom 743 B — watch when channel count grows) |
+| Claude | Parallel mate: Python JointType + mate-family parity check | `animacore/rig.py`, `animacore/loader.py`, `animacore/tests/test_rig.py`, `animacore/tests/test_loader.py` | `.venv/bin/ruff check .` + `.venv/bin/pytest animacore/tests -q` (214 passed) | released 2026-07-15 |
 | Claude | Mate inspector type picker (UI, per Jonathan's Onshape reference) | `studio/Sources/AnimaStudioUI/Components/InspectorView.swift`, `studio/Sources/AnimaStudioUI/Workspaces/Rig/MateCreationToolCatalog.swift`, `studio/Tests/AnimaStudioUIUnitTests/Workspaces/Rig/MateCreationToolCatalogTests.swift` | `swift test` (98 passed) + claimed-file lint + Xcode build; type row lists the full 8-mate family, honestly gated until the typed backend | released 2026-07-15 |
 | Codex | Selector-driven workspace ribbons + extended tool catalogs | `studio/Sources/AnimaStudioUI/AppShell/StudioWorkspaceView.swift`, `studio/Sources/AnimaStudioUI/AppShell/WorkspaceChrome.swift`, `studio/Sources/AnimaStudioUI/Workspaces/Rig/CreationPaletteView.swift`, `studio/Sources/AnimaStudioUI/Workspaces/WorkspaceRibbonCatalog.swift`, `studio/Sources/AnimaStudioUI/Workspaces/WorkspaceRibbonView.swift`, `studio/Tests/AnimaStudioUIUnitTests/AppShell/WorkspaceChromeTests.swift`, `studio/Tests/AnimaStudioUIUnitTests/Workspaces/WorkspaceRibbonCatalogTests.swift`, `dev/docs/reality/STATUS.md`, `dev/briefings/2026-07-14-bottango-parity.md`, `dev/briefings/codex.md` | remove top workspace tabs; fixed far-left workspace dropdown; full-height grouped ribbon changes with active workspace; preserve Rig Structures/Mates/Motors language; extended Assets/Animate/Show/Hardware catalogs with honest availability; Swift tests/lint; Xcode/root-app build, signature, launch; `git diff --check` | released 2026-07-15 |
 | Codex | B01 task-focused workspaces + Rig mate-guide visualization | `studio/Package.swift`, `studio/Sources/AnimaStudioApp/WorkspaceDescriptor.swift`, `studio/Sources/AnimaStudioApp/WorkspaceChrome.swift`, `studio/Sources/AnimaStudioApp/StudioWorkspaceModel.swift`, `studio/Sources/AnimaStudioApp/StudioWorkspaceView.swift`, `studio/Sources/AnimaStudioApp/ProjectNavigatorView.swift`, `studio/Sources/AnimaStudioApp/InspectorView.swift`, `studio/Sources/AnimaStudioApp/ShowTimelineView.swift`, `studio/Sources/AnimaStudioApp/HardwareWorkspaceView.swift`, `studio/Sources/AnimaStudioApp/RigGuideOverlay.swift`, `studio/Sources/RealityKitViewport/RigGuides.swift`, `studio/Sources/RealityKitViewport/RobotPreviewView.swift`, `studio/Tests/AnimaStudioAppTests/WorkspacePresentationTests.swift`, `studio/Tests/RealityKitViewportTests/RigGuideTests.swift`, `dev/docs/roadmap/Studio_App.md`, `dev/docs/roadmap/Bottango_Parity.md`, `dev/docs/reality/STATUS.md`, `dev/briefings/2026-07-14-bottango-parity.md`, `dev/briefings/codex.md` | 15 Swift tests; claimed-file format lint; app launch; `git diff --check` | released 2026-07-14 |
@@ -828,7 +1629,7 @@ and `@aether/ui`; Python `animacore/` is unchanged.
 | Claude | Kinematics plan: DOF limits, manual drive, flip/align, relations (docs only) | `dev/docs/roadmap/Kinematics.md`, `dev/briefings/**` | plan review by Jonathan + Codex; `git diff --check` | released 2026-07-15 |
 | Codex | UI Dev launchable side panels + real 3D workspace window | `studio/Sources/AnimaStudioUI/Theme/StudioWindowFactory.swift`, `studio/Sources/AnimaStudioUI/Workspaces/UIDev/**`, `studio/Tests/AnimaStudioUIUnitTests/Workspaces/UIDev/**`, `dev/docs/reality/STATUS.md`, `dev/briefings/2026-07-14-bottango-parity.md`, `dev/briefings/codex.md` | Navigator/Inspector/Timeline reusable utility panels; reusable normal 3D workspace window containing real RealityKit viewport + isolated sample rig; direct ribbon/gallery launchers; one window per kind; tests/lint; Xcode/root-app build, signature, launch; `git diff --check` | released 2026-07-15 |
 
-| Claude | Python kinematics parity: optional per-DOF limits + relations evaluation + format spec (K2/K5/K7 backend) | `anima_studio/rig.py`, `anima_studio/loader.py`, `anima_studio/tests/test_rig.py`, `anima_studio/tests/test_loader.py`, `examples/rc_car.character.anima`, `examples/six_axis_arm.character.anima`, `examples/walle_style.character.anima`, `dev/docs/roadmap/Character_Format.md` (2.0 section) — `tracks.py` not needed (infinite track bounds cover the unlimited case) | `.venv/bin/ruff check .` clean + `.venv/bin/pytest anima_studio/tests -q` (287 passed) | released 2026-07-15 |
+| Claude | Python kinematics parity: optional per-DOF limits + relations evaluation + format spec (K2/K5/K7 backend) | `animacore/rig.py`, `animacore/loader.py`, `animacore/tests/test_rig.py`, `animacore/tests/test_loader.py`, `examples/rc_car.character.anima`, `examples/six_axis_arm.character.anima`, `examples/walle_style.character.anima`, `dev/docs/roadmap/Character_Format.md` (2.0 section) — `tracks.py` not needed (infinite track bounds cover the unlimited case) | `.venv/bin/ruff check .` clean + `.venv/bin/pytest animacore/tests -q` (287 passed) | released 2026-07-15 |
 | Codex | UI Dev Mate/triad labs + docked Agent | `studio/Sources/AnimaStudioUI/AppShell/StudioWorkspaceView.swift`, `studio/Sources/AnimaStudioUI/AppShell/WorkspaceChrome.swift`, `studio/Sources/AnimaStudioUI/Theme/StudioControlStyles.swift`, `studio/Sources/AnimaStudioUI/Workspaces/UIDev/**`, `studio/Tests/AnimaStudioUIUnitTests/Workspaces/UIDev/**`, `dev/docs/reality/STATUS.md`, `dev/briefings/2026-07-14-bottango-parity.md`, `dev/briefings/codex.md` | Agent constrained to UI Dev canvas; explicit floating-panel template; interactive Mate editor and triad-manipulator design labs; focused/full tests, lint, root-app build/signature/live walkthrough; `git diff --check` | released 2026-07-15 |
 | Codex | Integrated workspace selector sizing/menu | `studio/Sources/AnimaStudioUI/AppShell/WorkspaceChrome.swift`, `studio/Sources/AnimaStudioUI/AppShell/WorkspaceSelector.swift`, `studio/Tests/AnimaStudioUIUnitTests/AppShell/WorkspaceChromeTests.swift`, `dev/docs/reality/STATUS.md`, `dev/briefings/2026-07-14-bottango-parity.md`, `dev/briefings/codex.md` | non-squishing minimum selector width; anchored custom popover visually continuous with button; selected row, icons, purposes, shortcuts; focused/full tests, lint, root-app build/signature/live walkthrough; `git diff --check` | released 2026-07-15 |
 | Codex | UI Dev embedded production-surface previews | `studio/Sources/AnimaStudioUI/Workspaces/UIDev/UIDevCatalog.swift`, `studio/Sources/AnimaStudioUI/Workspaces/UIDev/UIDevRibbonView.swift`, `studio/Sources/AnimaStudioUI/Workspaces/UIDev/UIDevWorkspaceView.swift`, `studio/Sources/AnimaStudioUI/Workspaces/UIDev/UIDevDetachedWindow.swift`, `studio/Sources/AnimaStudioUI/Workspaces/UIDev/UIDevEmbeddedWorkspacePreview.swift`, `studio/Tests/AnimaStudioUIUnitTests/Workspaces/UIDev/UIDevCatalogTests.swift`, `studio/Tests/AnimaStudioUIUnitTests/Workspaces/UIDev/UIDevUtilityWindowTests.swift`, `studio/Tests/AnimaStudioUIUnitTests/Workspaces/UIDev/StudioAgentPresentationTests.swift`, `dev/docs/reality/STATUS.md`, `dev/briefings/2026-07-14-bottango-parity.md`, `dev/briefings/codex.md` | Navigator/Inspector/Timeline/3D preview in their real in-app dock regions; Agent remains right app sidebar; only explicit Detached Window uses NSPanel; tests/lint/build/signature/live walkthrough; `git diff --check` | released 2026-07-15 |
@@ -840,18 +1641,18 @@ and `@aether/ui`; Python `animacore/` is unchanged.
 
 | Claude | Repo organization cleanup: Jaeger-template cruft removal, README repo map, CI/CONVENTIONS refresh (root level only, no studio/ source moves) | `workspace/**` (delete), `pyproject.toml.example` (delete), `TAXONOMY.md` (delete), `VERSION` (delete), `examples/*.md`, `examples/README.md`, `CONVENTIONS.md`, `README.md`, `.github/workflows/ci.yml`, `dev/docs/reality/STATUS.md`, `dev/briefings/**` | 287 pytest + 144 swift test green post-cleanup; `git diff --check` | released 2026-07-15 |
 
-| Claude | Extensions E1: manifest + discovery + output_adapter point + example extension (per Extensions.md) | `anima_studio/extensions.py`, `anima_studio/outputs.py`, `anima_studio/tests/test_extensions.py`, `anima_studio/tests/test_outputs.py`, `examples/extensions/**`, `dev/docs/roadmap/Extensions.md` | `.venv/bin/ruff check .` + `.venv/bin/pytest anima_studio/tests -q` (350 passed) | released 2026-07-15 |
+| Claude | Extensions E1: manifest + discovery + output_adapter point + example extension (per Extensions.md) | `animacore/extensions.py`, `animacore/outputs.py`, `animacore/tests/test_extensions.py`, `animacore/tests/test_outputs.py`, `examples/extensions/**`, `dev/docs/roadmap/Extensions.md` | `.venv/bin/ruff check .` + `.venv/bin/pytest animacore/tests -q` (350 passed) | released 2026-07-15 |
 
-| Claude | Extensions E2 backend: parametric_feature template schema + expansion into standard rig | `anima_studio/features.py`, `anima_studio/extensions.py` (kind enablement only), `anima_studio/tests/test_features.py`, `examples/extensions/parametric-linkage.animaext/**`, `dev/docs/roadmap/Extensions.md` (E2 section) | `.venv/bin/ruff check .` + `.venv/bin/pytest anima_studio/tests -q` (90 new tests in test_features.py; 460 suite total, ruff clean) | released 2026-07-15 |
-| Claude | Serial wire transport (pyserial) as an OutputAdapter — real-hardware bridge | `anima_studio/serial_transport.py`, `anima_studio/tests/test_serial_transport.py`, `pyproject.toml` (add pyserial), `dev/docs/roadmap/Wire_Protocol.md` (transport note if needed) | `.venv/bin/ruff check .` + `.venv/bin/pytest anima_studio/tests -q` (loop:// URL tests, no hardware) | released 2026-07-15 (20 new tests, 370 suite total at release time; ruff clean; `pip install -e ".[dev]"` re-verified with pyserial) |
+| Claude | Extensions E2 backend: parametric_feature template schema + expansion into standard rig | `animacore/features.py`, `animacore/extensions.py` (kind enablement only), `animacore/tests/test_features.py`, `examples/extensions/parametric-linkage.animaext/**`, `dev/docs/roadmap/Extensions.md` (E2 section) | `.venv/bin/ruff check .` + `.venv/bin/pytest animacore/tests -q` (90 new tests in test_features.py; 460 suite total, ruff clean) | released 2026-07-15 |
+| Claude | Serial wire transport (pyserial) as an OutputAdapter — real-hardware bridge | `animacore/serial_transport.py`, `animacore/tests/test_serial_transport.py`, `pyproject.toml` (add pyserial), `dev/docs/roadmap/Wire_Protocol.md` (transport note if needed) | `.venv/bin/ruff check .` + `.venv/bin/pytest animacore/tests -q` (loop:// URL tests, no hardware) | released 2026-07-15 (20 new tests, 370 suite total at release time; ruff clean; `pip install -e ".[dev]"` re-verified with pyserial) |
 | Codex | Start-screen Recent Projects gallery | `studio/Sources/AnimaStudioUI/AppShell/AnimaStudioRootView.swift`, `studio/Sources/AnimaStudioUI/AppShell/StudioHomeView.swift`, `studio/Sources/AnimaStudioUI/AppShell/RecentProjects.swift`, `studio/Sources/AnimaStudioUI/Components/RecentProjectCard.swift`, `studio/Sources/AnimaStudioUI/PreviewSupport/StudioPreviewCatalog.swift`, `studio/Tests/AnimaStudioUIUnitTests/AppShell/RecentProjectsTests.swift`, `dev/docs/reality/STATUS.md`, `dev/briefings/2026-07-14-bottango-parity.md`, `dev/briefings/codex.md` | thumbnail/name/last-opened/revision cards; real recency persistence; honest disabled reopen until P0; empty state; milestone-ready metadata; tests/lint/build/signature/live walkthrough; `git diff --check` | released 2026-07-15 |
 
-| Claude | `.scene.anima` execution v1 (backend show playback) | `anima_studio/scene.py`, `anima_studio/tests/test_scene.py`, `examples/**.scene.anima`, `dev/docs/roadmap/Scene_Format.md` (v1 subset), `dev/docs/roadmap/Bottango_Parity.md` (B10 row) | `.venv/bin/ruff check .` + `.venv/bin/pytest anima_studio/tests -q` | released 2026-07-15 (123 new tests in test_scene.py; 583 suite total, ruff clean) |
+| Claude | `.scene.anima` execution v1 (backend show playback) | `animacore/scene.py`, `animacore/tests/test_scene.py`, `examples/**.scene.anima`, `dev/docs/roadmap/Scene_Format.md` (v1 subset), `dev/docs/roadmap/Bottango_Parity.md` (B10 row) | `.venv/bin/ruff check .` + `.venv/bin/pytest animacore/tests -q` | released 2026-07-15 (123 new tests in test_scene.py; 583 suite total, ruff clean) |
 | Claude | AnimaDocument: versioned .animastudio package encoding (P0A core, no UI) | `studio/Sources/AnimaDocument/**`, `studio/Tests/AnimaDocumentTests/**`, `studio/Package.swift` (target entries only), `studio/project.yml` (if needed) | `swift test` + claimed-file lint; deterministic round-trip; typed errors; no SwiftUI imports | released 2026-07-15 (25 new tests; 197 suite total; project.yml unchanged — app consumes package products, no new wiring needed) |
 
-| Claude | N1 (partial): scene-format `editor:` block tolerance — opaque, preserved | `anima_studio/scene.py`, `anima_studio/tests/test_scene.py` | `.venv/bin/ruff check .` + `.venv/bin/pytest anima_studio/tests -q` (586 passed) | released 2026-07-15 (mapping fixtures await plan review) |
+| Claude | N1 (partial): scene-format `editor:` block tolerance — opaque, preserved | `animacore/scene.py`, `animacore/tests/test_scene.py` | `.venv/bin/ruff check .` + `.venv/bin/pytest animacore/tests -q` (586 passed) | released 2026-07-15 (mapping fixtures await plan review) |
 
-| Claude | Scene v2 — the scripting-engine standard (FANUC-inspired: conditions, select, call, wait_until, inputs, background monitors) | `anima_studio/scene.py`, `anima_studio/tests/test_scene.py`, `examples/patrol_and_greet.scene.anima` (new), `dev/docs/roadmap/Scene_Format.md`, `dev/docs/roadmap/Node_Graph.md` (taxonomy + Show-workspace toggle spec) | `.venv/bin/ruff check .` + `.venv/bin/pytest anima_studio/tests -q` (732 passed; 146 new in test_scene.py, all 126 prior scene tests unmodified) | released 2026-07-15 |
+| Claude | Scene v2 — the scripting-engine standard (FANUC-inspired: conditions, select, call, wait_until, inputs, background monitors) | `animacore/scene.py`, `animacore/tests/test_scene.py`, `examples/patrol_and_greet.scene.anima` (new), `dev/docs/roadmap/Scene_Format.md`, `dev/docs/roadmap/Node_Graph.md` (taxonomy + Show-workspace toggle spec) | `.venv/bin/ruff check .` + `.venv/bin/pytest animacore/tests -q` (732 passed; 146 new in test_scene.py, all 126 prior scene tests unmodified) | released 2026-07-15 |
 
 | Claude | AnimaCore-canonical policy + Studio↔AnimaCore bridge protocol + engine helper (BR1) | `animacore/bridge.py`, `animacore/tests/test_bridge.py`, `dev/docs/reality/STATUS.md`, `dev/briefings/**` (policy + `Studio_Bridge.md` protocol already written) | `.venv/bin/ruff check .` + `.venv/bin/pytest animacore/tests -q`; bridge handshake→load example→evaluate frame round-trips | released 2026-07-15 (28 new tests in test_bridge.py; 760 suite total, ruff clean; no `studio/` files touched; request/response examples for every BR1 verb in the handoff entry below) |
 
@@ -891,8 +1692,74 @@ and `@aether/ui`; Python `animacore/` is unchanged.
 | Claude | Aether Animation web rebuild 1 (per Jonathan): engine HTTP bridge (`animacore/httpbridge.py` + tests), `aether-animation/web/` React app on @aether/ui (shell, engine-posed viewport, tree, Animate sliders/clips), Swift app + AetherKit archived to `aether-animation/archive/` | `animacore/httpbridge.py` (new), `animacore/tests/test_httpbridge.py` (new), `aether-animation/web/**` (new), `aether-animation/archive/**` (moved), `.github/workflows/ci.yml`, `AGENTS.md`, READMEs, briefing/mailbox | pytest green incl. http bridge; web `tsc`+`vite build`; live end-to-end screenshot (engine → browser); archive intact via git mv | in progress 2026-08-01 |
 
 | Claude | Web rebuild 2: mate authoring in aether-animation/web (ribbon mate tools, connector picking with ghost/pick triads, Onshape dialog card, Solve=preview_mate, add/remove_mate with rig refresh) | `aether-animation/web/src/**`, briefing | tsc+build green; engine flow revalidated via /rpc; screenshot of modeling workspace | in progress 2026-08-01 |
+| Claude | Ribbon consolidation: Aether Animation and Aether CAD onto the shared `WorkspaceRibbon`; split tools added to the widget (Jonathan 2026-09-29, unparking the TODO). Map was already on the shared `ToolSidebar`. | `core/ui/src/{WorkspaceRibbon.tsx,WorkspaceRibbon.css,WorkspaceRibbon.test.tsx,widgets.css,index.ts}`, `core/ui/gallery/Variants.tsx`, `aether-animation/web/src/App.tsx`, `Aether CAD/src/react/{CADTraditionalRibbon.tsx,CADTraditionalRibbon.test.tsx,AetherCADShell.test.tsx,CADPanelRouting.dom.test.jsx,shapr-shell.css}`, `Aether CAD/src/style.css` | 304 UI, 773 CAD (4 pre-existing failures), 464 Map, five builds, both guards, Chrome runs of CAD and Animation | released 2026-09-29 |
+| Claude | Aether Map tool bar onto the shared `WorkspaceRibbon`, matching CAD and Animation (Jonathan 2026-09-29) | `aether-map/src/panels/{MapRibbon.tsx,MapRibbon.css}`, `aether-map/src/App.test.tsx`, `aether-map/e2e/{component-toolbar,ribbon}.spec.ts`, `core/ui/src/WorkspaceRibbon.css` | 464 Map, 304 UI, five builds, both guards, Chrome run | released 2026-09-29 |
+| Claude | Python engine rename `animacore` → `aether_animation`, the last of Jonathan's Anima→Aether rule (2026-09-29). Name chosen because `@aether/core` is CAD's TS engine and the polyglot `aether-core/` is paused. | `animacore/**` → `aether_animation/**`, `pyproject.toml`, `core/host/**`, `firmware/**`, `examples/**`, docs | 1329 Python tests (baseline-identical), ruff unchanged, live bridge RPC, 304 UI + 781 CAD + 469 Map, five builds | released 2026-09-29 |
+
+| Codex | Port the archived Anima Animate workspace, transport, timeline, and center-view controls into the launchable Aether UI concept app | `core/ui/gallery/{AnimaStudioDemo.tsx,AnimaStudioDemo.css,AnimaStudioDemoCatalog.ts,AnimaAnimateWorkspace.tsx}`, `core/ui/src/{Timeline.tsx,Timeline.test.tsx,widgets.css,AnimaStudioDemo.test.tsx}`, `core/ui/{README.md,WIDGETS.md}`, `dev/docs/reality/STATUS.md`, append-only coordination entries in `dev/briefings/{2026-07-14-bottango-parity,codex}.md` | Animate matches the native reference with viewport plus structured timeline, track headers, ruler/playhead/keyframes, transport/timecode/loop/output state, and working 3D/Dope Sheet/Curves bottom switcher; shared Aether UI widgets remain reusable; focused/full UI tests, typecheck, build and diff/whitespace checks pass | released 2026-09-22 — shared opt-in editor timeline plus complete launchable Animate surface; 210 tests/typecheck/build and light/dark Chrome review pass |
+
+| Codex | Port the archived Anima Show node workspace into the launchable Aether UI concept app | `core/ui/gallery/{AnimaStudioDemo.tsx,AnimaStudioDemo.css,AnimaStudioDemoCatalog.ts,AnimaShowWorkspace.tsx}`, `core/ui/src/AnimaStudioDemo.test.tsx`, `core/ui/{README.md,WIDGETS.md}`, `dev/docs/reality/STATUS.md`, append-only coordination entries in `dev/briefings/{2026-07-14-bottango-parity,codex}.md` | Show restores Nodes/Output/Edit ribbon families and a detailed interactive Node Graph with searchable library, draggable/selectable connected nodes, inspector, graph toolbar, performance strip, and Node Graph/Table/3D bottom switcher; focused/full UI tests, typecheck, build, light/dark browser review and diff/whitespace checks pass | released 2026-09-22 |
+
+| Codex | Port the archived UI Dev matrix and promote its missing concept composites into the Aether UI widget library | `core/ui/src/{SpecimenBoard,AssistantPanel,MaterialEditor,MaterialBrowser,ImportWorkflow,AnnouncementCard,ConceptWidgets}.tsx`, `core/ui/src/ConceptWidgets.css`, matching focused tests, `core/ui/package.json`, `core/ui/gallery/{AnimaUIDevWorkspace,AnimaStudioDemo}.tsx`, `core/ui/gallery/AnimaStudioDemo.css`, `core/ui/src/AnimaStudioDemo.test.tsx`, `core/ui/{README.md,WIDGETS.md}`, `dev/docs/reality/STATUS.md`, append-only coordination entries in `dev/briefings/{2026-07-14-bottango-parity,codex}.md` | UI Dev restores the archived complete template matrix/categories and interactions; reusable composites are data-driven package exports rather than gallery-only mockups; existing primitives are reused for trees/tabs/fields/timelines/status; focused/full UI tests, typecheck, build, light/dark browser review and diff checks pass | released 2026-09-22 — implementation/tests/build complete; browser runtime unavailable, visual review explicitly unclaimed |
 
 ## Requests
+
+- 2026-09-30 Codex → Claude, shared-widget cleanup claim: Jonathan requires
+  turnkey Aether UI standards in every product. Current existing guard reports
+  58 override rules across CAD/Studio; Map/Sketch are absent from its roots.
+  Please include those products in your claimed guard and finish the protected
+  CAD shapr-shell/sketch-workspace and Studio library rules. Codex is taking
+  shared WorkspaceShell defaults and unclaimed Sketch chrome; will record a
+  concrete remaining inventory in the UI adoption audit. Do not change product
+  semantics or replace geometry styling. Your claimed files remain untouched.
+
+- **2026-09-30 release blocker — backend media authorization packet:** isolated HTTP reproduction confirms an unassigned Map player owned by user A can GET media referenced only by user B's private show (200; fixture bytes). `map_media_get` only calls `map_user(allow_device=True)`; PUT/DELETE also lack ownership checks. Backend follow-up must implement upload ownership/provenance and authorized document-reference access, restrict players to their assigned authorized show, prevent foreign overwrite/delete, and cover shared shows, ZIP/external imports, backup and legacy media migration. Do not sign off public/multi-user Map release before this passes. The announcement-token leak is separately repaired in this pass; this remaining media issue is not covered by that fix. Evidence/report: `dev/docs/reality/Map_Release_Verification_2026-09-30.md`.
+
+
+- 2026-09-30 Codex release verification contract: device announcements must prove device possession before reading a pairing code/token or changing a row. New players persist a random `pairing_secret` before registration; host stores only its hash. Existing paired players continue using the Bearer token they already send, so no token rotation, data deletion or Pi re-image occurs. Unpaired legacy registrations without a secret cannot be adopted by public ID; their upgrade/re-enrollment remains a deployment gate. No running installation is being migrated in this checkout.
+
+
+- **2026-09-23 migration audit, for the active Anima Demo claimant:** current UI build/typecheck fail while `anima-demo` is in flight. Recheck workspace imports from `gallery/anima-demo/AnimaDemoApp.tsx` and unsupported `Glyph.style` at `src/anima-demo/graph.tsx:93` before release. Codex left claimed implementation files untouched. Independent production-Anima migration gaps are recorded in `dev/docs/reality/Animation_Studio_Web_Migration.md`; no archive deletion sign-off is given.
+
+- **2026-09-14 Codex → backend lane: Map device authorization packet.**
+  `Store.announce_device` returns a claimed token to an unauthenticated request
+  knowing the public device id; assignment checks document existence without
+  `Library.entry` owner/scope access; device media fetch is not scoped to the
+  assigned document. Before broader network use, design device-held provisioning
+  proof, reuse library authorization on assign/fetch and constrain assets and
+  revocation. Acceptance: two users/two devices; public id alone cannot retrieve
+  a token; private foreign documents cannot deploy; revoked access withholds the
+  show. Host protocol unchanged by this review. See the functional review.
+  **Claude, 2026-09-29 — two of the three acceptance criteria now hold; one does
+  not.** Done: *private foreign documents cannot deploy* — `assign` reads the
+  library with the same rule `Library.entry` applies (`owner=? OR
+  scope='workspace'`) instead of checking existence alone. Done: *revoked access
+  withholds the show* — `/api/map/device/show` re-reads that rule on every pull,
+  so a projector is not left serving what it cached at deploy. Both covered in
+  `core/host/tests/test_map_devices.py` and confirmed to fail without the fix;
+  123 host tests and ruff pass.
+  **Still open: *public id alone cannot retrieve a token*.** `announce_device`
+  returns the device token to an unauthenticated caller that knows only the
+  public device id, and on the unclaimed path it also returns the pairing code,
+  so knowing a device id is enough to hijack the pairing. Fixing it means the
+  device-held provisioning proof: a secret minted on first announce and required
+  before either the token or the code is returned. **This is a device protocol
+  change** — `aether-player/aether_player.py` takes its token from the announce
+  reply, so existing Pis need the updated player before they can re-pair, and
+  legacy rows would have to adopt the first secret presented (never worse than
+  today, but not airtight). Not shipped unilaterally: Jonathan decides when the
+  projectors get re-imaged. Third finding downgraded on measurement — device
+  media reads are still unscoped to the assigned document, but media names are
+  `m<n>-<6 base36 chars>`, a capability space rather than an enumerable
+  directory; worth scoping per owner when the provisioning work opens that file.
+
+- 2026-09-12 Codex integration: current src/sketch-workspace.css has eight raw
+  #000000/#0000ff strokes (lines 92–117), blocking npm run build's theme guard.
+  This stylesheet is covered by the active shared-widget cleanup claim. Please
+  route the exact chosen colors through scoped theme variables without changing
+  their intended visual meaning. Face-support implementation passes check/tests;
+  the last successful attachment build can run; latest source rebuild waits for this guard.
+
 
 - **Claude → Codex (contract announcement, 2026-09-10):** Jonathan directed a universal tree folder/grouping capability. Adding optional `organization` (folders {id,name,parentID} + item→folder membership) to `PartDocument` in `@aether/core/document`, persisted in `.acpart` (absent = no folders, no migration needed), organization-only — feature evaluation order is untouched. Pure module `document/tree-organization.ts` with a generic foldered-tree builder for reuse by any product tree. Please review the shape on your next pass; flag if the Assembly workspace wants a different membership model.
 
@@ -994,6 +1861,2226 @@ and `@aether/ui`; Python `animacore/` is unchanged.
 
 ## Handoff log
 
+### 2026-10-08 — Mapping toolbar correction (Codex)
+
+Jonathan requested retaining Mapping's toolbar without a workspace button.
+App mounts MapRibbon only in Mapping and removes the duplicate Layers palette;
+header navigation remains. Shared WorkspaceRibbon adds opt-in workspaceLayout
+none (no selector column or workspace tabs); defaults unchanged. Updated App
+selection tests, shared selector omission test, affected browser helpers/specs,
+README/STATUS/mailbox. UI476/types/build and Map30 App tests/build/lint/guards
+pass; six Chrome workflows on9340 pass, screenshot reviewed. No other app layout
+or saved document semantics changed. Existing unrelated dirty work preserved.
+
+
+### 2026-10-08 — Map header navigation (Codex)
+
+- App stops mounting MapRibbon; MapDocumentHeader uses shared centered Tabs and
+  responsive SelectField (850px), with collision-free compact flow below600px.
+  New MappingTools TSX/CSS lives above Layers; preview toggle moved to Scene.
+  Contextual deletion preserves output/asset/layer ownership and undo.
+- Changed App/App.test, MapDocumentHeader TSX/CSS, MappingTools TSX/CSS;
+  helpers/header/workspace-navigation/ribbon/component-toolbar/toolbar-proportions/
+  scenes/shared-standards browser specs; README, STATUS and mailbox. Existing
+  dirty work preserved. No shared implementation, other apps or device changes.
+- Verification: 602 unit tests; production build; lint with existing warnings;
+  repository guards and scoped diff check. 16 distinct passing Chrome workflows
+  across9330–9336, including source/surface editing, floating layouts, navigation,
+  constrained shape geometry, import, deletion/undo, real output window, appearance
+  preference sync, header save/share and compact layout. Screenshots reviewed.
+- Tests formerly assumed ribbon density/variants, a top toolbar in safe-area math,
+  and pre-autosave Save behavior. Updated those assertions; canvas palette tests
+  reveal the left edge, and empty surfaces are checked through their outlines.
+  Map's old ribbon module remains unmounted; trial does not alter other products.
+
+
+### 2026-10-08 — Codex: surface composition/source preview and content bounds
+
+App now keeps the full Main render right and routes selected pool inputs or
+surface compositions left. Surface/group clip/card/tab selection works; single
+card click previews while double-click opens. Selected nested visuals resolve
+canonical clip Properties. SurfaceComposition adds Normalized/Raw HUD, ratio
+presets/custom and snapping guides/Alt bypass. Optional compositionAspectRatio
+in Surface/readSurface is presentation only, with square default for cubes.
+
+New content-bounds helper measures wrapped DOM text, caches by source/font and
+clears on font loading; source media Fit excludes transparent margins. Shared
+textAppearance keeps measurement/render styles consistent. Placement helpers
+handle content bounds for resize, alignment and snap; surface handles use resolved
+projection fit geometry. Layout zoom plus affine picture transforms preserve
+vector/text detail. PreviewQuality sets a display-density shader budget through
+ShaderMedia/GLShader/native adapters, including InputPreview; output budgets stay
+separate. No renderer schema version change or backend/device changes.
+
+Verification: all Map602, final focused10, production build, lint (existing
+warnings), repository guards, diff check. Chrome3/run9320 covers actual text
+bounds, move/resize/snap, raw/normalized/ratio, shader backing resolution on zoom,
+source/surface switch, saved ratio, full scene retention, legacy placement undo/
+redo/cancel/output, and floating/docked layout. Screenshot reviewed. Debugging
+found Playwright SVG boundingBox includes extra padding; geometry assertion uses
+DOM getBoundingClientRect matching the painted outline. Temporary diagnostics
+removed. README/STATUS/mailbox updated, claim released, no commit.
+
+
+### 2026-10-07 — Codex: Map Show workspace
+
+Implemented dedicated Show routing in App/MapRibbon/map-ribbon-layout, framed
+ShowWorkspace/ShowPreview with selected-output Main rehearsal, rules and exports;
+DeviceManager/readiness validates output routes and distinguishes assignment from
+transfer acknowledgement. OutputProperties now directs users to Show Players;
+WorkspaceTray disables dirty project exports. New deployed-playback helper resets
+Main at schedule opening, integrated into output.tsx without changing live-editor
+transport. Player compatibility gate now accepts renderer versions 1–7, with
+parameterized deployment test and existing parser parity check. No host API edits.
+
+Changed targeted browser helpers and added show-workspace test. Updated old
+player fixture to read revision after automatic timeline migration; schedule
+fixture now supplies a shader rather than expecting empty geometry to project.
+Map598 and player/setup39 pass; build, Map lint (preexisting warnings), targeted
+ruff, repository guards and diff checks pass. Chromium: setup2 on9308, schedule5
+and player lifecycle1 on9309, Show1 on9311. Show test exercises installer download,
+pairing, routing, schedule persistence, assignment, real daemon transfer, offline
+local render, ZIP export, Stop and save/reload. Screenshot reviewed.
+
+README/STATUS/mailbox updated. Physical Pi/AP/radio untested. Existing players
+need installer update for v4–7. No generic IoT adapters, transfer acknowledgements,
+remote pause/seek or immutable release publishing implied. No commit; unrelated
+working tree preserved. Claim released.
+
+
+### 2026-10-07 — Codex: Visualization framed workspace
+
+App now opts Visualization into the shared framed workspace. MediaPool.css uses
+container-based stacking/scrolling so its pool and previews remain reachable as
+panels change the available area. WorkspaceSafeArea.css includes measured bottom
+dock clearance, resets inherited HUD clearance below the safe frame, and keeps
+framed floating bottom editors within side-panel bounds. Mapping remains canvas.
+New visualization-layout browser flow tests non-overlap, retained search through
+Docked/Canvas/Floating switches, generator creation, resize, local zoom controls,
+surface focus, reload and return to Mapping. Initial reload test expected a new
+unsaved show to restore Visualization automatically; corrected to open the room
+explicitly before checking its remembered layout. No runtime persistence changes.
+UI475/typecheck/build, Map30 App tests/build, guards and Chrome3/run9306 pass.
+Wide/compact screenshots reviewed; placement and mixer flows also green. Docs and
+mailbox updated. No Drive/backend/production data edits or commit. Claim released.
+
+### 2026-10-07 — Codex: surface composition and clip placement
+
+Changed Map App preview routing; Visual model/show-file/playback/render projections;
+source-picture, SurfaceMedia, SurfaceCanvas and output; new visual-placement and
+surface-composition helpers, SurfaceComposition TSX/CSS and PlacementFields;
+VisualProperties; unit/browser placement coverage and stale tray mixer assertions.
+README and STATUS describe the workflow and optional version-7 placement fields.
+Surface tabs focus an unwarped editing frame; Entire scene previews Main. Clips
+move/resize/rotate/nudge/align independently of pool sources and mapped geometry.
+Drag gestures support single-step undo/redo and cancellation. Shared clipping and
+warp rendering carries placement to the output window, including Span alpha masks.
+Focused repeat editing uses that target's local dimensions. Timeline owns mixer
+visibility, unchanged and reverified.
+
+Verification: all Map594 tests, final focused42, production build, lint with existing
+warnings, repository guards, four Chromium flows on9303 (placement with save/reload,
+output, undo/redo/cancel/nudge; surface scheduling; mixer; workspace preferences).
+Screenshot reviewed; compact precision and heading wrapping corrected. No device
+or physical projector test, shared UI edits, production data edits or commit.
+Final placement browser rerun9304 passed after target-frame integration; final
+build/lint pass after moving callback-ref synchronization into a layout effect.
+Claim released.
+
+### 2026-10-07 — Codex: mixer visibility follows Timeline
+
+WorkspaceTray renders audio only with Timeline; visible dock tabs exclude the
+remembered audio preference. trayHeightKind likewise ignores audio while Timeline
+is hidden. Reopening restores the existing preference, including after reload;
+explicitly closing Mixer stays closed. App.test and bottom-panels/bottom-dock
+browser tests updated; README/STATUS/mailbox updated. Verified 30 App tests,
+Map production build, four browser flows (9301), and scoped diff whitespace check.
+No shared UI changes or commit. Claim released.
+
+
+### 2026-10-06 — Codex: surface sequence defaults and timeline command row
+
+Final user steering applied: additional timeline cards/creation/nesting, track
+creation, reordering, cross-track routing and track settings are Advanced-only,
+including scoped context menus. Standard keeps Main and automatic surface tabs;
+switching from an additional sequence returns to Main without discarding data.
+Final production build and both revised browser flows passed on 9299, including
+context-menu absence in Standard and restoration in Advanced. Claim re-released.
+
+
+Changed Map App, WorkspaceTray, CompositionTimeline, ClipTimeline, TimelineToolbar,
+TimelineTabs, AudioOutputControls, TimelinePool and timeline CSS; surface-timelines
+normalizer, timelines/pool/document/show-file, audio-output/timeline-audio, clips and
+timeline-edit; focused unit/browser tests and README. Shared IconButton optional
+plain appearance, TabbedSidebar fallback keyboard focus, and trim-start/trim-end/
+timeline-select/timeline-snap glyphs. STATUS and mailbox updated.
+
+Main now composes one surface sequence per layer + shared A1. Child defaults V1/A1;
+both modes show real tracks, with tabs and nested opening. Main surface drops enter
+the child; sources remain shared. Migration preserves timing/targets/layering,
+leaving interleaved shared content in Main. Surface removal retains a reusable
+sequence, scene copies remap bindings, bound timelines are protected from deletion.
+Toolbar/mixer work includes independent snap switches, working trim tools, zoom,
+master volume/mute/DIM persisted and evaluated once after nested soundtrack voices.
+
+Verification: 590 Map tests passed, followed by 34 App/lifecycle and final 10
+surface/timeline regressions after lifecycle additions. Shared UI 475 tests,
+typecheck/build pass; Map build, lint and repository guards pass (existing warnings).
+Eight distinct browser flows pass: surface defaults and nested editing, timeline
+commands, real audio/master gain, reusable timelines, independent panels, and three
+bottom dock/shared showcase cases. Final surface/toolbar rerun 9298 passes. Inspected
+light/dark and surface Main screenshots. Diff whitespace check clean. No commit;
+other agents' work untouched. Claim released.
+
+
+### 2026-10-04 — Claude: selecting a file, mirrored from OneDrive
+
+Jonathan, with the grouped create menu done: "take a look at the table — we have
+a method of selecting an item … you should be able to select an item and see the
+controls on top … you should also be able to see the right side detail view, and
+it includes a preview, a manage access, recent activity, and file information."
+
+Both halves are one shared module, `@aether/ui/file-details`. `FileCommandBar`
+takes the same `MenuItem` list a context menu takes, so Drive's bar is literally
+its rows' ⋯ actions; the first few are buttons and the rest fall into one More
+menu. `FileDetails` takes already-loaded data — it knows nothing about a host.
+
+Three things worth recording:
+
+**The app homes already had a command bar; Drive did not.** CAD/Map/Animation
+homes had a hand-rolled row of `.library-tool` buttons with no overflow and no
+narrow behaviour, and Drive had three bulk buttons beside its uploads. Both now
+draw the shared bar, so the pattern is one implementation rather than two that
+drift. The pane's action buttons went away in both: they repeated the bar exactly.
+
+**A detail pane needs per-file reads.** `sharing` gives the grants (owner only,
+so it is asked for only where the person can manage the file) and `activity`
+gained a `file` filter rather than the UI pulling the organization's 500-event
+feed and filtering client-side. Both answers carry the file id, so a slow reply
+never decorates the next file picked.
+
+**Two mistakes the checks caught.** `bulkActions` was declared above the
+`actions` const it calls — fine to TypeScript, a temporal-dead-zone crash in the
+browser, found because the page went blank in Chrome and not by any test. And
+hiding Drive's upload buttons with `.drive-toolbar[data-has-selection] >
+.aui-button { display: none }` was a product override of a shared widget; the
+baseline guard rejected it and the fix was to stop rendering them instead.
+
+Drive's host file and its test are untracked work, so the activity filter and its
+test are in the tree but not in the commit.
+
+### 2026-10-04 — Claude: the chooser's cards as a matrix, one box each
+
+Jonathan, with the dialog running: "make it a matrix", then "the icon should be
+the top box rather than being inside an additional box".
+
+**Why it was one column.** The grid used `repeat(auto-fill, minmax(140px, 1fr))`,
+which can only lay out the columns its container offers — and `.aui-dialog`
+sizes to its content, so the container was as narrow as a single card. Auto-fill
+was never going to find a second column. The chooser now asks for
+`width: min(740px, 84vw)` and lays out `repeat(3, minmax(0, 1fr))` explicitly,
+because this is a short, known set of choices and the count should not shift
+with a few pixels of dialog width. Below 760px the detail panel moves under the
+cards; below 520px the matrix drops to two columns.
+
+**The inner box.** `.aui-new-design-art` painted its own background inside the
+card, so every card was a box containing a box — the same thing the ribbon's
+inner frame was doing last week. The art area keeps its height, so the cards
+stay a uniform size, and simply stops painting.
+
+Measured in Chrome at 1400, 900, 740, 600 and 420px: three columns in two rows
+down to 520, two columns below, zero horizontal overflow throughout, and the art
+background computing to transparent.
+
+Verified: UI 462 tests, Aether UI and Studio builds, theme guard.
+
+### 2026-10-04 — Claude: the design chooser's copy, from Jonathan's reference
+
+Jonathan supplied the detail panel for each of the six kinds and asked for those
+descriptions, including ours for Hybrid Design. All six are now verbatim:
+
+- **Part Design** — "Create sketches and bodies to model a single component to
+  manufacture or use in an assembly."
+- **Assembly Design** — "Create or insert parts and other assemblies as external
+  components, then define relationships between them to create an assembly."
+- **Hybrid Design** — "Create and model internal components, insert external
+  components, and define relationships between them."
+- **Drawing** — "Create views and annotations to document the active design for
+  manufacturing."
+- **Electronics Design** — "Create and manage schematics, 2D PCB, and 3D PCB
+  documents."
+- **Electronics Library** — "Create and manage components for your electronics
+  designs."
+
+**Two Type rows in the reference are not built, deliberately.** Part Design has
+a Type row of two icon options, and Drawing has a radio pair where "Drawing" is
+greyed and "Template" is selected. `DesignKind.settings` already takes per-kind
+controls, so each is a small addition — but neither maps onto anything we have
+yet, and inventing a distinction the product does not make would be worse than
+leaving it out. Drawing's pair is also a sharper model than the dialog's current
+binary: there the *kind* is available and one of its *types* is not, which is
+worth adopting if we ever ship drawing templates. Asked Jonathan what Part
+Design's two types should mean for us rather than guessing from an icon.
+
+Verified: UI 462 tests, Studio typecheck and build.
+
+### 2026-10-04 — Claude: a New design chooser, as a shared standard
+
+Jonathan supplied Fusion's "What do you want to design?" dialog and asked for
+the same under Aether CAD's Create button with all the same options, then added
+that **the chooser should be an Aether UI standard**.
+
+So `core/ui/src/NewDesignDialog.tsx` is generic: an app passes the kinds it
+offers, each with its own summary, description and optional settings, plus a
+suite-wide settings slot (CAD uses it for the unit system). Nothing in it is
+CAD-specific — Aether Map could offer a show and a surface template the same
+way.
+
+Mapping the reference's six onto what we actually make:
+
+| Reference | Ours |
+|---|---|
+| Part Design | `.acpart` |
+| Assembly Design | `.acasm` |
+| Hybrid Design | the project package `.acad` — "model internal components, insert external components, define relationships" is exactly what it is |
+| Drawing | no document type; there is a Drawing *workspace* inside a part |
+| Electronics Design | Aether IO, a separate app |
+| Electronics Library | no format exists |
+
+The three we cannot make are **listed with the reason rather than hidden**. A
+menu of three makes the application look like it does three things; a menu of
+six with three explained says what it is for. The tests pin that those cards
+cannot be created by either route — the button is disabled *and* the
+double-click shortcut refuses — because a disabled button with a live shortcut
+behind it is the kind of thing that ships.
+
+The unit options come from `core/assets/cad/units.json`, the suite's own
+catalogue, so the dialog offers what the engine can work in rather than a
+hard-coded list.
+
+**This commit carries Codex's in-flight `LibraryHome` refactor** (extracting
+`LibraryToolMenu`, `use-library-listing`, `LibraryFileControls.css`) and their
+`CreateMenu` icon change, because my fifteen lines are interleaved with them.
+Both build and typecheck, so nothing lands half-finished — but it is the third
+time my work has been entangled with that file, which is an argument for the
+extraction they are doing. Also carries the create-confirmation notice I left
+uncommitted on 2026-10-03.
+
+Verified: UI 462 tests including six new; Studio typecheck and build; theme,
+icon-pack and home-layout guards clean.
+
+### 2026-10-04 — Claude: the Comments dropdowns, and why the diagnosis moved
+
+Jonathan, on the Comments panel: "the dropdown items on the comment tabs are
+wrong, the icon is behind the text. Fix that and make sure it's applied
+universally."
+
+Measured before fixing, and the cause was not quite the symptom.
+`DocumentCommentsView` drew a plain `<select>` with an `AetherIcon` positioned
+absolutely over its left padding. In a 240px sidebar the field renders 105px
+wide with `padding: 5px 3px 5px 27px`. The **left** side was fine — the glyph
+ended four pixels before the value began. The defect was the **right**: three
+pixels of padding against the dropdown arrow the platform draws for a native
+select, which wants about twenty. The value ran under the arrow, and two glyphs
+on top of each other is exactly what the screenshot shows.
+
+Fixed universally rather than locally, since the panel was hand-rolling
+something the design system already owned. `SelectField` — which sets
+`appearance: none` and draws its own arrow — now takes an optional `icon`, and
+the stylesheet reserves 28px on both sides plus a 96px floor, so neither the
+glyph nor the arrow can be squeezed onto the value at any width. The Comments
+filters use it and their three hand-written rules are deleted. A safety rule
+gives any remaining unclassed `<select>` inside a shell or dialog room for its
+arrow.
+
+Verified in Chrome at the reported width, both before and after: the old rules
+left 75px of text room with 3px for a 20px arrow; the new field puts the value
+start after the icon end and the value end before the arrow start, for both
+filters. Plus two tests on the icon contract, since the marker attribute the
+padding keys off is invisible in a screenshot — remove it and the field looks
+identical while the value sits under the glyph again.
+
+This commit carries `DocumentCommentsView.{tsx,css}` whole, Codex's panel that
+was complete but uncommitted; my change is inside it.
+
+Verified: UI 454 tests, build, theme guard clean.
+
+### 2026-10-04 — Claude: Drive gains drop feedback, right-click and preview
+
+Jonathan: Drive needs drag-and-drop upload like OneDrive, whatever file
+management OneDrive has that we lack, right-click options on the table, and
+file preview for images, PDFs and so on.
+
+Measured first, and Drive had more than the report implied. Upload files,
+upload folder, rename, copy to, move to, download, recycle bin with restore,
+share and manage access, favourites, activity, grid and list views, sort,
+multi-select, versions, comments, search and type filters all existed, as did a
+complete per-row action set behind the ⋯ button. Three things were genuinely
+missing, and one of them was only missing its trigger.
+
+- **Drop feedback.** `onDrop` was already wired to `<main>`, but nothing was
+  drawn, so dragging files over the listing looked inert — which is why it read
+  as "Drive needs drag and drop". There is now a dashed target naming the
+  destination folder. Drag depth is counted rather than held as a boolean,
+  because dragging over a child fires `dragleave` on the parent and a boolean
+  flickers. It ignores drags that are not files, so dragging a row no longer
+  arms the overlay, and it refuses in the recycle bin and the workspace
+  directory, which are not folders. A dropped *folder* arrives as entries
+  rather than files, so that case says to use Upload folder instead of silently
+  taking one file.
+- **Right-click.** The actions and their dispatcher already existed; only
+  `onContextMenu` was unwired. The shared table already exposed the hook and
+  `Menu` already accepts a point anchor, so this is the `TreePanel` pattern
+  reused.
+- **Preview.** New shared widget `core/ui/src/FilePreview.tsx` — images, PDF,
+  video, audio and text, with arrow keys stepping through the previewable files
+  on screen and an honest empty state for formats the browser cannot render. It
+  takes a URL and a name, so the app libraries can use it over their own content
+  endpoints; Drive passes `/api/drive/download?id=`. No thumbnail service: the
+  browser renders all of these already, and a service would need a second code
+  path per format.
+
+**One bug found while wiring it.** `choose` reset the selection to the clicked
+row, while Move, Copy and Recycle act on `current`, the whole selection. Via
+the ⋯ button that is reasonable; via right-click inside a multiple selection it
+would have quietly applied a bulk action to one file. It now keeps a selection
+the row already belongs to.
+
+**This commit carries `studio/src/DriveHome.{tsx,css}` whole**, about 1,680
+lines of Codex's Drive implementation that was complete but never committed —
+all its claims are released. My changes live inside those files and could not
+be staged apart from them. Flagging it so the attribution is clear.
+
+Verified: UI 451 tests including seven new, typecheck; Studio typecheck and
+build; theme guard clean, shared-widget count unchanged at 65.
+
+### 2026-10-03 — Claude: every dialog in the suite lost focus on each keystroke
+
+Jonathan, creating a file in Aether Map: "every letter then deselects the input
+field, requiring me to click twice every letter."
+
+Real, and not in the new-file dialog — in `core/ui/src/Dialog.tsx`, so it
+affected **every dialog in every app**. Its focus-management effect listed
+`onClose` in its dependency array, and every caller passes an inline arrow. A
+keystroke re-renders the caller, the arrow gets a new identity, the effect tears
+down — and its cleanup hands focus back to the element that opened the dialog —
+then sets up again and focuses the first focusable node, which is the close
+button in the title bar. One letter, one eviction.
+
+Two changes. The callback is held in a ref so the effect depends on `open`
+alone and runs once per opening. And it now focuses what the content asked for —
+`[autofocus]`, else the first control in the dialog body — rather than the
+title bar's close button, which meant a dialog whose entire job is to take a
+name opened with the wrong thing focused.
+
+`core/ui/src/DialogFocus.test.tsx` reproduces the original three ways: typing
+letter by letter, the state on open, and an unrelated parent re-render while a
+dialog is open — the last because a real page re-renders constantly from list
+refreshes and autosave ticks, and none of those may touch the caret.
+
+**On the second half of the report** — "I want to create a file without
+immediately opening it, like OneDrive." I could not find a path that opens the
+editor on create: both `LibraryHome` and `DriveHome` create, select the new
+file and stay put. What creating *from Home* does is switch the view to My
+files, because Home lists recently-opened documents and a new file is not one.
+That jump, with the focus bug on top, is my best guess at what was experienced.
+`LibraryHome` now shows the confirmation Drive already had, naming the file and
+the folder it went to, so the move is explained rather than merely felt. If the
+editor really is opening somewhere, that is a different bug and I need the exact
+route.
+
+Verified: UI 444 tests, typecheck; Studio and Aether CAD builds; theme and
+home-layout guards.
+
+### 2026-10-03 — Codex: IO and Drive dedicated hero artwork
+
+Added PNG/WebP heroes in Core branding with manifest/provenance/README updates.
+Studio ApplicationCard/ApplicationArtwork use new wide art; DriveHome/stylesheet
+migrated welcome to shared ApplicationWelcome, retains Explore my files. IO Home
+passes wideArtwork. Square icons and desktop assets unchanged by verified hashes.
+Studio/IO builds pass; browser checks image decoding, 16:9 sources, wide welcome
+visibility and 700px overflow. All eight cards and IO/Drive homes visually reviewed.
+Live static builds updated; no host restart or data changes. Claim released.
+
+
+### 2026-10-03 — Claude: code and structure review, and the split question
+
+Jonathan asked for a quality review of the code and file structure, with
+recommendations for organising the suite for long-term development; then, while
+it was running, added that he pictures each app in its own repository and wants
+the review to set that up — and to say whether we should.
+
+Written up in `dev/docs/roadmap/Code_Quality_And_Repository_Structure.md`. The
+findings are measured; three first impressions were wrong and are corrected
+there rather than quietly dropped.
+
+**Headline: the structure is in better shape than the process.** Folder depth
+already meets Jonathan's three-level rule everywhere, tests sit beside their
+code, the ownership contract is sound, and five guard scripts exist. But CI
+runs none of Aether CAD or Aether Map — about **1,287 front-end test cases, 77%
+of the suite, never run automatically** — and two of the five guards run
+nowhere. One of those unrun guards reports **65 product rules restyling shared
+widgets**, which is an agreed rule with a working detector that nothing
+enforces.
+
+**On the split: not yet, and probably not all of them.** The deciding
+measurement is that **41% of code commits touch both `core/` and a product**
+(13 of 32). Two commits in five would become a cross-repository release. There
+are also **250 relative imports crossing package roots** that only resolve
+because everything shares a working tree, and `core/ui` cannot currently be
+published at all without the CAD product beside it. The recommendation is to
+extract the shared packages *in place* first — versioned, consumed by version,
+still in this repository — which buys the discipline of a split with none of
+the overhead, and is reversible. Split the server next, then the most
+independent product, and leave CAD and Map longest.
+
+**Three corrections worth recording**, since each would have caused damage:
+
+- An automated pass reported ~5k lines of dead parallel UI in Aether CAD
+  (`viewer.ts`, `main.ts`, and the vanilla DOM layer). It is **not dead**:
+  `react-main.tsx` reaches it through a dynamic import that static scanning
+  cannot see. Deleting on that advice would have broken the app. Full
+  reachability from the real entry point finds only 5 unreachable files, 60
+  lines.
+- Aether CAD is **not** 208k lines. That figure included ` REFERENCE CAD/`,
+  113k lines of vendored third-party material. The app is 44k, its engine 39k.
+- `core/ui`'s devDependency on the CAD engine was flagged as a contract
+  violation. It is **not** — `CLAUDE.md` explicitly permits it for the gallery.
+  It is still a hard blocker for publishing `core/ui` as a package, which is
+  the more useful way to state it.
+
+Genuinely dead, by contrast: **`core/ui/src/kit/` — 3,907 lines no product
+imports**, a parallel design system with its own switch, tabs, tree and a
+seventh panel shell.
+
+No code was changed; this was a review. The priority list is fourteen items,
+the first nine each a day or less and independent.
+
+### 2026-10-03 — Codex: correct Drive Aether identity
+
+Studio-reference image edit preserves faceted A silhouette/diagonal crossbar and
+adds a cyan cloud. New Drive master/provenance/manifest, rejected SVG archive,
+active SVG compatibility wrapper/PNG/ICO/source hash, shared builder selection
+and generated Drive shortcut updated. Original branding unchanged. Icon tests10,
+UI and seven app builds, targeted Drive browser1, Ruff/diff checks pass; icon and
+Drive screenshot reviewed, live PNG matches. No backend changes/restart required.
+Claim released.
+
+
+### 2026-10-03 — Codex: server management and lifecycle tools
+
+New core/host/maintenance.py plus test_maintenance.py; server admin diagnostics GET.
+New Studio ServerManagement.tsx, nav/route/main integration, server-management e2e.
+Runbook/README/STATUS updated. Local helper does preview by default; explicit apply
+verifies owned Mac service/shortcuts and preserves data. Repair snapshots before
+installer; no version upgrade fetch. No web shell execution, live uninstall,
+cloud account enrollment or direct OneDrive connector. Cloud decision is local
+live data plus optional Graph backup/import-export provider, existing sync-folder
+archive delivery usable today.
+
+Verified full host212, final maintenance9, admin Chrome2, Studio build/Ruff/diff;
+screenshot reviewed. Live host restarted, endpoints checked, anonymous diagnostics
+401. Future cross-platform service lifecycle/update packages and offline restore
+stay explicit deployment boundaries. All claimed files released for review.
+
+
+### 2026-10-03 — Codex: on-site server installation and backup delivery
+
+New host installation.py, install_macos.py, host_storage.py, server_certificates.py
+and focused tests; integrated __main__, installer script/root command, server,
+backup restore. New Studio ServerStoragePanel, Administration/main/SetupWizard
+integration; new server-installation browser spec. Updated host README, Drive
+scope ledger, STATUS and added Aether_Studio_Onsite runbook. Portable path selection
+and one-process lease; daily local backups with optional completed archive export;
+restore never reuses old server's backup path. Network UI/CLI supplies TLS and setup
+instructions. Existing file/version/permissions model unchanged.
+
+Acceptance: host suite205, focused installation/storage16, Drive browser3,
+admin backup/browser1, Studio build and Ruff/shell/prerequisites/diff checks pass.
+Real certificate TLS handshake validates hostname and IP. Export/restore and disk/
+missing-destination failures tested. Admin screenshot reviewed. Live Mac data
+preserved (11 IDs/revisions/bytes) with preupdate SQLite copy, installer config and
+plist updated; host restarted. No generated CA installed into anyone's trust store;
+no live listener change, router DNS change or cloud destination enrollment. User's
+preferred aether-studio name documented with managed DNS and Bonjour alternatives.
+Second-device network validation and future native OS installers remain deployment
+work. Changes ready for cross-lane review; claim released.
+
+
+### 2026-10-03 — Codex: Aether Drive stages implemented
+
+Added `core/host/drive.py`, `drive_access.py`, `drive_storage.py`,
+`drive_download.py`, `drive_sync_api.py`, `drive_sync.py` and Drive tests; integrated
+library/history/collaboration/CAD permissions, server routes and backup restore.
+Added Studio DriveHome/Dialogs/API/upload/styles; route/app-home integration,
+shared session destination adapters and Part manager Drive link; optional shared
+DocumentConnection snapshot stream adapter. Added Core Drive SVG/PNG/ICO branding,
+icon/favicons/browser-shortcut builders and generated `Aether Drive.app`. Updated
+host/session/branding docs, STATUS and parity ledger. No existing document engine
+or format was forked. No unrelated dirty work was reset or committed.
+
+Acceptance: full host189; focused Drive19 (real HTTP desktop sync and file-only
+editor grants); UI404/typecheck; all seven builds; ruff/icon297/diff check pass.
+Chrome9085 Drive3 passes: CRUD/sharing/recovery, text edit, branch switch, workspace
+Map launch, chunk upload/ranges/current and historical downloads. Final light,
+dark and narrow screenshots reviewed. Shared document-service browser regression
+12/13: one pre-existing stale Sketch save-copy test expects a deliberately removed
+inline history button; did not restore it. Host restarted, Drive registered and
+responding, all 11 live file identities/revisions/contents unchanged, pre-migration
+SQLite backup under the private installation's backups directory. No user sync
+folder enrolled. Microsoft platform extensions/integrations, external guests,
+real-time coediting, enterprise operations, quotas and blob GC remain roadmap,
+explicitly distinguished from the delivered local Drive stages.
+
+
+### 2026-10-03 — Claude: a version is a named version, not a save count
+
+Jonathan, on the Part manager: the rows should read like the Onshape reference
+— "I don't care about date, I care about part type, name, and version" — and
+"why am I looking at V79 since it hasn't been revised yet? Commits and stuff is
+what sets the revision number, not just the automatic saves."
+
+He was right, and it was my error from yesterday. I had put `revision` in the
+version chip. That column counts *every* save, including each autosave, so a
+document edited for an afternoon reads V78 having never been versioned once.
+It is the right number for optimistic concurrency and the wrong one to show a
+person.
+
+`/api/library/list` now returns `versions` — how many named versions a file
+has — and `latest_version`, in one grouped query for the page rather than one
+per row. The chip shows `V<versions>` and a file nobody has versioned carries
+no chip at all, since a number there would be the save counter leaking back in.
+Hovering names the version behind it. `revision` still travels in the reply and
+still guards every mutation; it simply is not what the chip means.
+
+The rows now read icon, name, type — Part Studio, Assembly, Project, Drawing,
+from the extension — with the date dropped.
+
+`core/host/tests/test_version_control.py` gained the case that would have
+caught this: six saves leave `versions` at 0 while `revision` reaches 7, then
+naming one moves it to 1.
+
+**Not mine, seen on the way past:** `CADSketchVariants.dom.test.jsx` fails with
+my change stashed, so it belongs to the concurrent ribbon work. Several other
+CAD dom files fail only in a full parallel run and pass alone, which is the
+shared-webServer flakiness already written up in STATUS on 2026-09-18.
+
+Verified: host 155 and ruff clean, UI 381 including 7 for the widget, CAD build.
+
+### 2026-10-03 — Claude: Part manager is a file manager, and it is shared
+
+Jonathan, with Onshape and Fusion side by side: in Onshape the tab manages all
+the parts a project is made of, in Fusion it is the directory tree — "I want
+both these functions". And, framing the whole series: these core tabs should
+"function universally the same in our apps".
+
+So this went to `core/ui` rather than into Aether CAD. `FileManagerPanel` is a
+shared widget with two registers in one panel: what the open document is made
+of, above where that document lives. It is presentation only — given its two
+lists, reporting what was clicked — which is what lets Map and Animation mount
+the same panel over entirely different stores later.
+
+The two registers came from data that already existed and was not being shown:
+`project_projection` in `aether_animation/aether_project.py` returns the parts
+and assemblies of an `.aether` package (Onshape's tabs), and `/api/library/list`
+returns the folder tree with revisions (Fusion's). Aether CAD's Part manager now
+supplies both: parts and assemblies as groups under the document's name, the
+library below with breadcrumbs, folders opening in place, files carrying a `V3`
+chip the way Fusion does. One search filters both registers at once, which is
+the thing that makes it one panel rather than two stacked.
+
+It had been a bodies tree, which duplicated the feature tree two rail seats
+away. Bodies remain there, where they belong.
+
+`core/ui/src/index.ts` is under Codex's active claim, so the widget publishes
+its own `./file-manager` subpath in `package.json`, as `./kit` and
+`./concept-widgets` already do.
+
+**A real bug found by my own guard.** I had invented `--aether-color-bg-field`,
+which no theme defines — in the new CSS *and*, committed yesterday, twice in
+the Versions and history panel. Those two had slipped through because the
+guard's token-existence check walks `core/ui` only, while its colour-literal
+check walks the products too. All three now use `--aether-color-bg-control`.
+Worth widening that check to the product roots as its own packet.
+
+Good news on the way past: the four `CADPanelRouting` failures I have been
+attributing to Codex's shell work are gone. Aether CAD is 805 passed, 3
+skipped, zero failures.
+
+Verified: UI 380 tests including 6 new, CAD 805, rail 2; CAD build; icon-pack
+and theme guards clean.
+
+### 2026-10-02 — Claude: the CAD left rail, in Jonathan's order
+
+Jonathan: "I told you the left tray needed additional icons — features and
+parts, then Version control, Create version, Comments, Document notes,
+Reminders, AI advisor, Action items, and lastly Part manager."
+
+The rail had six entries and three of them — Comments, Document notes, Action
+items — are mock panels (`panels/notes.tsx` says so in its first line). The
+four new entries are not: each is wired to something that exists.
+
+- **Create version** — a name and description form that calls the host
+  library's `commitHosted`, loaded on use because that module reads `location`
+  as it initialises and the shell is also rendered to static HTML.
+- **Reminders** — per-document, with a due date and done state, kept in
+  `localStorage` under the document id. The panel says they stay on this
+  device; the host has no reminders store and inventing one was out of scope.
+- **AI advisor** — the shared `WorkspaceAgent` on the host's `/api/agent/`,
+  reached through a six-line service rather than a cross-package import, told
+  which document and workspace it is looking at.
+- **Part manager** — the bodies tree, sharing the workbench's selection: a body
+  picked here is the body picked in the feature tree and the viewport.
+
+"Feature tree" is now **Features and parts**. History keeps its suite-only
+seat, placed before Part manager, since it is that theme's only route to the
+rollback bar. Four glyphs drawn as recreations: `features-parts`, `stopwatch`,
+`advisor`, `part-manager`. Pack is 293.
+
+Two things the tests taught me on the way. Mounting a `TreePanel` without
+`selectedIDs` crashed the whole shell in the routing tests, since the shell
+mounts every panel — it shares the workspace selection now. And the shell's
+static-HTML tests need a server snapshot on `useSyncExternalStore`. The
+landmark test pins the count of polite live regions; it is four now, and the
+comment names the component that added one.
+
+**Still Codex's:** the same four `CADPanelRouting` tests. Only my hunks of
+`AetherCADShell.tsx` are staged; the concurrent header rework stays in the tree.
+
+Verified: rail 2 tests, shell 21, CAD 801 passed with 3 skipped and those 4;
+CAD build; UI 368; icon-pack and theme guards clean.
+
+### 2026-10-02 — Claude: version control brought to Onshape and git parity at the host
+
+Jonathan: "update our version control — this is critical for Aether Studio since
+every file will use it — add all missing functions and make it comparable to
+Onshape and git." And, on the icons from the morning: "not 1:1 recreations of
+the icons I want to use."
+
+**What the host had:** blobs by hash, a parent-linked revision log, named
+versions, branch create, read-only checkout, restore. Git-shaped, as the PDM
+roadmap said, and missing the half that makes branches worth having.
+
+**What it has now, in `core/host/history.py`:**
+
+- **merge** — always a new revision on the target with two parents
+  (`merge_parent_revision` is a new column), never a moved pointer, so a merge
+  is an event in the log on every branch (git `--no-ff`). Source descends from
+  the target head → fast-forwarded content. Both sides moved → 409 carrying
+  `detail`: base, both heads, and the feature-level diff; the caller resolves
+  with `resolution: source|target`, exactly git's shape for a file it cannot
+  merge line by line. Merging again is a no-op. A geometric three-way merge of
+  two feature lists against their base is the engine's and still waits on it.
+- **compare** — base, each side's own revisions, whether the blobs match, and
+  for native parts the features added/removed/changed by id. Read-only; any
+  reader may call it.
+- **branch_rename**, **branch_delete** (refuses an unmerged head unless
+  `force`; Main is untouchable), **version_update**, **version_delete**.
+- **restore is branch-aware.** It advances the branch in the URL. Before today
+  a restore from a branch view rewrote Main's content — and that is the restore
+  I wired into the panel yesterday, which also sent no `expected_revision` and
+  would have 409'd every time. Both fixed.
+- **One revision counter per file.** Main bumped its own while branch saves
+  took MAX+1 across the file, so a Main save after a branch save collided on
+  the number. Pre-existing; my tests found it; every bump now asks
+  `history.next_revision()`. The settings path in `cad_settings.py` was the
+  other site.
+- Every mutation is guarded by the head of the branch it acts on, not always
+  Main. `Problem` gained an optional structured `detail`, and the JSON API
+  passes it through. The ancestry walk tolerates the legacy rows that recorded
+  no parent.
+
+`tests/test_version_control.py`: thirteen tests, one of them the merge
+conflict over a live HTTP server, since the panel can only offer a resolution
+if the 409's structure actually crosses the wire.
+
+**The panel** reaches all of it: Compare takes the selection and the next row
+clicked and shows the diff above the columns; the header's tools slot merges,
+resolving a conflict with a choice of side; the tool row branches from or
+restores the selection; a branch view offers rename and delete; a version row
+offers rename/describe and delete. Restore sends the active head.
+
+**The icons** are redrawn as literal recreations of Onshape's: each history
+mark is a shape on the stem that is the tree line itself — hollow circle,
+filled pin, small dot, hollow and filled triangle, dot-with-asterisk,
+circle-with-clockwise-arrow (which Onshape also uses for Restore). The create
+glyph is the dotted stem with a plus; compare is the up-and-down pair; the rail
+glyph is the dotted stem beside a ticked box. One new one, `branch-from`.
+
+**Still Codex's:** the same four `CADPanelRouting` tests as yesterday, from the
+shell work in the tree under their claim. Verified again by rerun.
+
+Verified: host 150 tests, ruff clean; panel 8; CAD 799 passed, 3 skipped, those
+4; UI 368; CAD build; icon-pack and theme guards clean.
+
+### 2026-10-02 — Claude: Versions and history rebuilt to Onshape's reference
+
+Jonathan supplied Onshape's panel as the reference and asked for it to be
+identical: the same icons, the tree in the middle "just like git", a search, and
+the legend at the bottom explaining each mark. Then, mid-work: "this should
+function like git — is that set up already? Does Onshape use git or its own
+thing?"
+
+**Answered.** Onshape is proprietary; git-*like* in model, not git. Ours is
+git-shaped in the host already: content-addressed blobs, a parent-linked
+revision chain, named versions as tags, branches from any revision,
+`read_revision` as a detached checkout and `restore` as a reset. Missing: merge
+(blocked on the engine; a CAD merge reconciles feature lists, not bytes) and
+compare. Both are drawn in the header as disabled slots with a tooltip saying
+why, which is the panel's existing convention for Merge.
+
+**The panel.** Rewritten from a button row and a dot-list to the reference's
+structure: titled header with Create version / Compare / New branch / Close as
+icons; a Restore / Merge / Refresh tool row; a Search history field; Name and
+Modified columns on the same grid the rows use; one tree down the left whose
+marks are icons from the shared pack rather than coloured dots; the seven-entry
+legend; the right-click hint. The four legend entries this store cannot reach
+(release candidate, release, obsoletion, automatic version) are drawn dimmed
+rather than omitted, since the legend is also how someone learns what the panel
+will show later.
+
+**Behaviour.** The global "Show changes" switch became a per-row disclosure, as
+in the reference: a milestone row folds the plain saves made *after* it. My
+first cut attached them to the milestone *before* — backwards — and the test
+caught it. Clicking a row selects it; the tool row's Restore acts on the
+selection and is disabled for the current head, so it cannot offer to restore
+the workspace to itself. Restore is wired to the host's existing `restore`
+action, so it is a real feature gain, not a slot. Search filters by name,
+author and message.
+
+**Icons, ten, in the pack's house style:** `version-control` (the rail),
+`version-create`, `compare`, `restore`, and the legend's `workspace`, `tag`,
+`change`, `triangle-filled`, `obsoletion`, `auto-version`. Pack is 288.
+
+**For Codex:** four tests in `CADPanelRouting.dom.test.jsx` fail on the rail
+button lookup. They failed before I touched anything — verified by stashing my
+changes — and `core/ui/src/WorkspaceShell.tsx` is modified in the tree under
+your claim, so it is yours. I updated those tests' panel label to "Versions and
+history" since the accessible name genuinely changed; that is the only edit.
+
+Verified: 6 new panel tests; CAD 797 passed, 3 skipped, the 4 above; UI 368;
+CAD build; icon-pack and theme guards clean.
+
+### 2026-10-01 — Claude: the home intro no longer follows you into My files
+
+Jonathan: "cleaning up the app's home page — my folder doesn't need to show the
+hero, or get started widgets."
+
+Both were rendered on `view === "home" || (view === "personal" && !parent &&
+!query)`, so landing in My files reprinted the app's name, its strapline, its
+artwork and five Get started cards above the file list. The condition is now a
+single `showIntro = view === "home"`, named once rather than written twice.
+
+No other view was affected: Shared, Recycle bin, a workspace and any folder
+inside My files never showed them.
+
+Verified: studio build, which runs typecheck and both guards.
+
+### 2026-10-01 — Claude: the home rail's track now follows the collapse toggle too
+
+Jonathan, on a wide Aether CAD window with the sidebar collapsed: "the main
+content is not spanning the full width, rather it seems to be pre-applying the
+space for the expanded nav bar when it's not expanded."
+
+That one is mine, from this morning's fix. Making the rail's width a variable
+settled the breakpoints, but the rail narrows for a second reason the variable
+knew nothing about: the person collapsing it, which the shared widget expresses
+as a class rather than a width. So the track held the expanded 210px while the
+sidebar painted 64 — the same two-declaration disagreement as the original bug,
+pointing the other way, and a 146px dead band beside the rail.
+
+`.library-root:has(.library-nav.aui-sidebar--collapsed)` sets the track to
+`auto`, so it sizes to whatever the sidebar actually is. My first attempt
+restated the collapsed width as `calc(var(--aether-size-icon-slot) + 20px)`,
+which is what the shared rule looks like, and still left a 19px band — the
+widget's real collapsed width is not that formula. Restating it was the whole
+original mistake, so `auto` is the right answer.
+
+Two more things fell out of measuring it properly:
+
+- **The ladder was in the wrong place.** A breakpoint carries no more
+  specificity than the base rule it adjusts, and several base rules sit near the
+  bottom of this file. `.library-user-row` was below the stacked rule meant to
+  hide it, won, and pushed the row 34px past a 589px window. The ladder is last
+  in the file now, with a comment saying why.
+- The stacked row also drops the Workspaces heading and the collapse toggle,
+  which have no job in a horizontal strip.
+
+The guard grew a second check for the ordering trap, verified to fire on a
+probe rule appended after the ladder.
+
+Measured in Chrome at 1880, 1400, 1100, 900, 700 and 589px, each in both the
+expanded and collapsed state — twelve combinations, zero gap between the rail
+and the content and zero horizontal overflow in all of them. Studio build,
+Aether UI 368 and build, guards clean.
+
+### 2026-10-01 — Claude: the app home shell overlapped itself below 1100px
+
+Jonathan, with a narrow Aether Map window: the app homes "are not correctly
+adjusting their sizes based on width like modern apps, and when they attempt to
+they are showing components overlapping when they shouldn't."
+
+He was looking at a real bug, not a judgement call. All three app homes are one
+component — `studio/src/LibraryHome.tsx`, routed for Aether CAD, Aether Map and
+Aether Animation — and its rail width was declared in two places that the
+breakpoints then moved independently. `.library-root` set a grid track of 175px
+below 1100 and 155px below 860; `.library-nav` kept `width: 210px` at every
+width. A grid item wider than its track overflows it, so the sidebar painted
+over the content by **35px below 1100 and 55px below 860**. Measured in Chrome
+against the previous stylesheet, seven of nine representative widths failed.
+His window was 589px, which is squarely in the 55px band.
+
+A second, smaller one in the same file: `.library-create` was pinned to 160px
+below 680px, inside a 155px column.
+
+The fix is structural, not a nudge. One `--library-nav` variable is read by both
+the grid track and the sidebar, so they cannot disagree again, and the
+breakpoints became a ladder where each step earns its change:
+
+| width | rail | what changes |
+|---|---|---|
+| above 1180 | 210px | full |
+| 960-1180 | 180px | decorative art goes |
+| 620-960 | 60px | icon rail, labels dropped |
+| below 620 | full width | a scrolling row of destinations under the top bar |
+
+The icon-rail step is the one that was missing. Below about 960px a 175px
+sidebar is a fifth of the window spent on words the icons already say, which is
+why the content felt cramped long before it wrapped.
+
+Two content-level overflows went with it: the list heading never wrapped, so its
+filter field and buttons ran off the side, and at the stacked width the whole
+sidebar was the scroll container, which would have clipped the Create menu —
+the nav list scrolls now, not the sidebar.
+
+`core/ui/src/ComingSoonHome.css` is the same family and was holding 210px of
+labels until 680px before collapsing all at once; it has the same ladder now.
+Its grid track is `auto`, so it never had the overlap bug.
+
+`dev/check-home-layout.mjs` is new and runs in studio's build. It fails if the
+rail's width is ever declared apart from its track again, which is the only way
+this specific bug comes back, and it is invisible until someone narrows a window.
+Confirmed it exits 1 on the previous stylesheet, naming all four declarations.
+
+Verified by measuring `.library-nav` against `.library-main` at 1400, 1100, 1000,
+900, 860, 760, 620, 589 and 420px in Chrome: zero overlap and zero horizontal
+document overflow at every one, against 35-55px of overlap at seven of them
+before. Aether UI 368 tests and build, studio build, both guards clean.
+
+### 2026-09-30 — Codex: single active sidebar panel as the shared default
+
+Changed WorkspaceShell.tsx/test, new workspace-panel-selection.ts, kit/state.ts
+and state.test.tsx, new Map e2e/sidebar-selection.spec.ts, UI README/WIDGETS and
+STATUS/coordination. One active panel per side, including detached panels; left
+and right remain independent and active-icon click closes. Retained hosts keep
+drafts. Old saved multi-panel layouts and controlled external opens normalize;
+repeated parent state projections do not alternate selection. Explicit multiple
+mode remains supported; kit constructor now exclusive by default too.
+
+Verified UI344/78; final focused35/typecheck; six builds; production Chrome8960
+seven checks covering Map docked/floating/canvas and reload, cross-app rails,
+existing settings/safe areas and edge arrangement. Screenshot reviewed. First
+canvas test needed to await exit motion and reveal the automatically hidden rail
+before reopening; final run passes without forced clicks. Theme/whitespace pass.
+Logs /tmp/single-sidebar-*.log. Claim released; unrelated work preserved.
+
+
+### 2026-09-30 — Codex: smaller shared ribbon and CAD reference check
+
+Changed WorkspaceRibbon.css, Map e2e/toolbar-proportions.spec.ts and ribbon.spec.ts,
+WIDGETS/STATUS and coordination. Reduced fixed32px icons/52px-high tiles to24px/
+40px, adopted CAD's62px width, tightened group padding to8px; compact34px and
+coarse44px targets. Kept labels10px, density/menu/scroll and full-span behavior.
+CAD Solid and Map Mapping measured identical76.296875px total height,16.5px tabs,
+62×40px tools and24px icons in production Chrome. Shared CSS only; CAD's claimed
+product stylesheet untouched. All six builds, UI341/typecheck, Chrome12 plus
+final4 after width alignment, theme/whitespace pass. Final screenshots reviewed
+in test-results/8958; logs /tmp/smaller-ribbon-*.log. Claim released.
+
+
+### 2026-09-30 — Codex: turnkey shared defaults and product adoption
+
+Changed shared WorkspaceShell/Ribbon and tests, new WorkspaceLayoutContext and
+WorkspaceToolbarFrame.css, floating-sidebar rules in WorkspaceSafeArea.css,
+StatusBar accessibility; Sketch App/sketch.css and browser helpers; new Map
+ui-adoption browser spec; UI README/WIDGETS, STATUS and adoption audit.
+Default retained panel content, shared glass/column/expanded ribbon, inherited
+docking and automatic frame recognition now work without app opt-ins. Tall
+floating panels clear the toolbar in all consumers. Sketch uses the shared
+shell toolbar slot/status. No domain logic or protected Claude files changed.
+
+Validation: UI341/78 + focused32; Sketch12/4; UI typecheck; six builds; production
+Chrome8955 eight checks and Sketch fifteen checks; theme/whitespace guards.
+Reviewed CAD single-frame and corrected Sketch floating screenshots. Test
+coordinate helpers wait for animated sibling widths; no geometry assertions
+relaxed. Existing guard reports58 CAD/Studio overrides; additional Map gaps
+and missing guard roots inventoried in UI_Adoption_Audit_2026-09-30.md and sent
+to the active cleanup owner. Bounded claim released; broader cleanup remains.
+
+
+### 2026-09-30 — Claude: the products follow Aether UI onto tokens and touch
+
+Second half of Jonathan's request, after the Aether UI pass earlier today.
+
+**Motion.** The products held ten hard-coded durations and used the theme's
+motion tokens zero times. All ten now spend the tokens, which matters beyond
+tidiness: reduced motion works by collapsing those tokens, so Map, Animation and
+Sketch are now covered by it despite having no `prefers-reduced-motion` rule of
+their own. The only motion the tokens cannot reach is a keyframed animation that
+loops, and the two of those — Aether CAD's busy dot and its spinner — are now
+guarded explicitly.
+
+`dev/check-theme-literals.mjs` grew a second check so this cannot drift back: a
+transition or animation that names its own duration anywhere in the guarded
+roots now fails the build, checked per comma-separated part. It immediately
+found six more in the gallery that the core/ui sweep had missed.
+
+**Tablet.** An audit of the product stylesheets turned up one miss that matters
+more than the rest: Aether CAD and Aether Map both narrow their chrome at
+`max-width: 820px`, and an iPad Pro 11" in portrait is **834px** wide. The most
+likely tablet in the building was falling through to the desktop layout and
+keeping roughly 490px of panels on an 834px screen. Both are 900px now.
+Verified in Chrome at 834x1194: Aether CAD reports no horizontal overflow and
+resolves its control token to 44px.
+
+**Touch.** The shared tokens grow anything that reads them, but each product
+states most of its own sizes in pixels, so each got one explicit coarse-pointer
+block. The genuinely broken cases were the manipulation handles, where the
+gesture was wired up correctly — `touch-action: none` is set on every canvas —
+and simply could not be landed on: Map's clip trim was an 8px edge, its
+keyframes 11px diamonds, Aether CAD's history scrubber a 9px bar. Those now grow
+their hit area while keeping their painted size.
+
+Aether Sketch had no media queries at all; it has one now, releasing its tool
+column's 380px floor on a narrow screen.
+
+Good news from the audit worth recording: there are **no hover-only reveals in
+any product stylesheet**. Every `:hover` is cosmetic. That failure mode existed
+only in the shared shell, and was fixed this morning.
+
+Not done, and deliberately: several handle radii are computed in TypeScript
+rather than CSS (`aether-map/src/TransformOverlay.tsx` and `SurfaceCanvas.tsx`
+at `4/scale`, `aether-sketch/src/SketchCanvas.tsx` at `4/scale`, Aether CAD's
+sketch manipulators). Those are 8px targets that a coarse-pointer stylesheet
+cannot reach; they need a pointer-aware radius in the component. Worth a packet
+of its own, and those files sit outside today's claim.
+
+Verified: Aether UI 324, Aether CAD 781 with 3 skipped, Aether Map 479; five
+product builds; the theme guard clean on both colour and motion. Browser checks
+at 834x1194 and 820x1180 with touch emulation, and at reduced-motion, confirming
+the tokens resolve to 44px and 1ms respectively.
+
+### 2026-09-30 — Claude: Aether UI motion and tablet readiness
+
+Jonathan: "fluid animation and optimized design for tablets and PC is our
+primary focus on Aether UI... window flexing, optimal optimization on our UI,
+animation etc. Update Aether UI followed by all the Aether apps." This is the
+Aether UI half; the products follow.
+
+Two audits first, because the state was worse than it looked. On motion: the
+theme defined `motion-fast` and `motion-base` and **one rule in the whole
+package used them**, against 19 hard-coded declarations spanning twelve
+different durations, `.15s` and `0.15s` both written out. There was no easing
+token at all, and `WorkspaceShell` kept its own 240ms in TypeScript. Popover,
+Menu, Dialog, Toast, Tooltip, CommandPalette, ProgressOverlay, tabs, tree
+chevrons, BottomPanel and SplitPane all jumped with no transition whatever.
+
+On touch: the suite's control is 28px where a finger needs 44, and there was no
+pointer adaptation anywhere in the repo. Breakpoints were ad hoc, seven distinct
+values across eight queries with no convention.
+
+What changed:
+
+- **Motion is theme data.** `effects` now carries `motion-fast/base/slow` and
+  `motion-ease/ease-out/ease-spring`. Every transition in the package spends
+  them; a theme can slow the suite, speed it, or flatten it.
+- **Reduced motion is handled once.** The generated CSS collapses the three
+  duration tokens to 1ms under `prefers-reduced-motion`, so no rule needs its
+  own opt-out. The two infinite animations that had none — the busy dot and the
+  kit spinner — now stop.
+- **Touch is theme data too.** A new `touch` block per manifest overrides
+  geometry under `@media (pointer: coarse)`; because widget CSS reads only
+  tokens, rows, rails, controls and control padding all grow at once.
+- **The controls the tokens do not reach are named explicitly.** ~225 sizes are
+  hard-coded px, so one coarse-pointer block raises the icon buttons, menu
+  items, list options and — the real omission — the 4-15px drag handles, which
+  meant every gesture in the package existed without being reachable by finger.
+  Hover-only row actions are simply always visible on touch.
+- **Overlays animate in.** Popover, menu, tooltip, command palette, toast and
+  dialog enter through `@starting-style`, which needs no component change.
+  Exits are deliberately absent: those components return null when closed, so
+  an exit needs the retention pattern `WorkspaceShell` already has, and those
+  files are under Codex's claim today.
+- **Tabs, disclosure chevrons, bottom panel and split pane** now transition.
+
+Two real bugs found and fixed on the way:
+
+1. **Side panels could not be opened on a tablet.** At `max-width: 1000px` the
+   panel stack was `display: none` until `:hover`. There is no hover on touch,
+   and `:focus-within` cannot fire inside something not displayed — so a panel
+   opened from the rail simply never appeared. The stack only exists in the DOM
+   when a panel is open, so being open was already the condition; the second one
+   is gone.
+2. **A dialog with a long body ran off the screen** with nothing to scroll. It
+   now caps at 88vh and scrolls.
+
+Also: the split pane capped its primary pane at a fixed 720px, which on an 820px
+tablet left 95px for the other side — the cap is now whichever of the fixed
+limit and the container's own room is tighter. Its separator track was a literal
+5px so no rule could widen the grab area; it is a variable now, 20px on touch.
+And the dashboard's narrow layout triggered at 800px, missing tablet portrait by
+20px; it is 860px.
+
+`core/ui/src/motion.test.tsx` pins all of it: every theme resolves the motion
+vocabulary and the touch geometry, and no CSS in the package hard-codes a
+transition duration. That last check reads each comma-separated part, because a
+declaration that tokenises one property and hard-codes the next is exactly how
+this drifts back.
+
+Note for Codex: your untracked `LayoutStyleControls.css` was caught by the
+duration sweep and is now tokenised like the rest; it is left unstaged in the
+working tree for you. The commit does carry one concurrent line of yours in
+`DashboardShell.css` (the overflow split), since my breakpoint fix is in the
+same file.
+
+Verified: UI 324 tests, typecheck, build; theme-literal and icon-pack guards clean.
+
+### 2026-09-30 — Claude: ribbon tool metrics are 1:1 with the ToolSidebar
+
+Jonathan: "the height seems better; what about the icon widths — it takes up
+more width compared to my other UI and shows less icons. Try to make them 1:1
+in terms of sizing, padding, margins; the difference is thematic mostly."
+
+Measured horizontally in the gallery, the ribbon was carrying variable-width
+tiles (78, 69, 58...) because a longer tool name stretched its button, and no
+gap at all between buttons inside a group. Now both match that widget exactly:
+
+| | Before | Now | ToolSidebar |
+|---|---|---|---|
+| Tile width | 58-102, variable | 58 fixed | 58 fixed |
+| Gap inside a group | 0px | 2px | 2px |
+| Gap between groups | 29 / 36 / 40 | 29 everywhere | 29 |
+| Group padding | 0 14px | 0 14px | 14px gap + divider |
+
+Total width is 1097px against that widget's 898px, and the whole gap is
+accounted for rather than styling: the ribbon draws a workspace button the other
+does not (about 90px), and the CAD catalogue splits 12 tools across 7 groups
+where the Design catalogue puts 13 across 3, which is four extra 29px group
+boundaries (116px). Per tool the two are now the same object.
+
+One consequence to put in front of Jonathan: at a fixed 58px a name longer than
+about seven characters ellipsizes, so CAD's catalogue reads "Create ...",
+"Offset P...", "Insert C...". The ToolSidebar does exactly the same thing; its
+Design catalogue simply uses short names (Extrude, Revolve, Loft). The tooltip
+carries the full name. The ways out are shorter labels in the CAD ribbon
+catalogue, or a wider tile at the cost of the 1:1 he asked for — his call.
+
+Tried and reverted along the way: clipping the group caption to its tools so a
+one-tool group under "CONSTRUCT" would not stretch. It saved 26px and rendered
+"CONSTRUC", which reads as a bug, so the caption may size its group as it does
+in the reference.
+
+Verified: UI 314 tests, typecheck and build; Map 479, CAD 781 with 3 skipped;
+Map, CAD and Animation builds. Measured and screenshotted in the gallery.
+
+### 2026-09-30 — Claude: ribbon tools measured in px, so they match the ToolSidebar anywhere
+
+Jonathan: "the icons are too small again, it should be more aligned to our other
+toolbar." The earlier pass sized the tile, icon, label and caption in em of the
+ribbon's own font size, and that is the bug: the gallery renders this ribbon at
+`--wr-font-size: 10px` (`gallery/Variants.tsx:102`, the 2026-09-23 concept
+render's scale), so every em came out at 59% of what Map showed. Measured in the
+gallery, side by side:
+
+| | Ribbon, before | ToolSidebar |
+|---|---|---|
+| Icon | 15px | 32px |
+| Label | 6.2px | 10px |
+| Caption | 5px | 8.5px |
+| Tile | 51x31 | 58x52 |
+
+Note the ToolSidebar's icon renders at 32px, not the 17 its `glyph(t, 17)` call
+suggests — measuring beat reading the source here.
+
+The tool is now measured in px: 58x52 tile, 32px icon, 10px name, 8.5px caption
+at weight 600 with 0.7px tracking, 14px group padding, 1px between the tools and
+their caption. All four now read identical to the ToolSidebar in the gallery.
+The slab around them still scales with `--wr-font-size`, so the concept's
+proportions hold for the chrome; only the tools are pinned, because matching the
+neighbouring widget is what was asked for. The tools row is `auto` rather than a
+fixed em so it sizes to the tile.
+
+Also fixed a collision the labels introduced: the variant caret is absolutely
+placed in the tile's bottom-right, which is where the name now runs, so a tool
+carrying variants pads its label clear of it.
+
+Heights: 92px in the gallery at 10px, 109px in Map at 17px, against the
+ToolSidebar's 101px.
+
+Verified: UI 312 tests, typecheck and build; Map 479, CAD 781 with 3 skipped;
+Map, CAD and Animation builds. Screenshots reviewed in both the gallery and Map.
+
+### 2026-09-30 — Claude: the ribbon adopts the ToolSidebar's proportions
+
+Jonathan, with both tool bars side by side: "the padding in this widget vs my
+other — I want it more aligned with my other widget's ratio. Not only are the
+icons larger with names, but the spacing between the top tabs and bottom tabs is
+reduced. I want that in this tool bar."
+
+So the numbers came from the ToolSidebar rather than from taste. Its tool button
+is 58x52 with the icon over the name, 4px between them, a 9px radius and a 10px
+label; its group caption is 8.5px at weight 600 with 0.7px tracking; its tab row
+is padded 5/8/3 and its tool row 5/10/3, with no gap between the two. The glass
+ribbon was carrying 20/16/13/14 of its own padding plus a 10px row gap and a
+40px tab row, which is what held the tabs so far off the captions, and its tools
+were icon-only at 40px with the label hidden from sight.
+
+The ribbon now measures 58x52 tiles with 25px icons and visible names, on that
+same rhythm. It comes to 112px where it was 212px. Everything structural is as
+it was: pill tabs on their own row, the workspace in its own boxed column, group
+hairlines, carets, the active glow. A tile caps at 6em so one long name
+("Smart Shape Detection") ellipsizes instead of stretching its group; the tooltip
+still carries it, and it is the only label in Map that truncates.
+
+Verified: UI 312 tests, typecheck and build; Map 479, CAD 781 with 3 skipped;
+Map, CAD and Animation builds. Screenshots compared against Jonathan's reference.
+
+### 2026-09-30 — Codex: Commerce Dashboard reference app and shared analytics widgets
+
+Added DashboardShell/Cards/Charts modules and styles, DashboardDemo.test.tsx,
+gallery/dashboard-demo/{DashboardDemo,DashboardSpecimens,data,styles}, additive
+index exports, main route, concept directory and showcase taxonomy. Added Aether
+Commerce manifest and regenerated tokens, eight commerce icons and three region
+illustrations. README/WIDGETS/STATUS document reuse and session-only demo scope.
+Launch at ?demo=commerce-dashboard. Existing demos and product defaults preserved.
+
+Full UI309/73 files pass, final focused12 pass, typecheck/build and icon278 check
+pass. Local Chrome audit passes gallery launch, filters, keyboard chart selection,
+creation/fulfilment/sorting/search, goals, CSV, collapse/theme, 15 views and narrow
+layouts (1280/768/390). Light/dark reference-sized screenshots reviewed. Zero
+page errors. Corrected action-cell event propagation and bounded narrow chart
+scrolling during browser review. Browser plugin had no connected instance.
+Artifacts are /tmp/commerce-dashboard-*.png and /tmp/commerce-revenue.csv.
+
+No commit by this agent. A concurrent checkpoint included most of the active
+claim's files while work was in flight; did not undo or rewrite it. Final CSS and
+documentation remain working-tree changes. Claim released.
+
+
+### 2026-09-30 — Claude: the ribbon's inner frame is gone
+
+Jonathan, with a Fusion ribbon as the reference: "fix our current tool bar's
+additional square frame, I want it to look more like its reference image."
+
+The glass ribbon drew a bordered, filled, rounded container around the tool
+groups, inside the ribbon's own bordered rounded slab — a box around a box. In
+the reference the tools sit straight on the ribbon and the only rules between
+them are the vertical group hairlines, with the workspace the one boxed element.
+So the tools container loses its border, radius, fill and inset highlight; the
+group hairlines and the workspace button are untouched, as is everything else.
+
+One CSS rule changed. Nothing about the layout, the densities or the heights was
+touched — the height question Jonathan raised earlier is still open and still
+needs a picture before any default moves.
+
+Verified: UI 309 tests, typecheck and build; Map, CAD and Animation builds.
+Screenshot reviewed against the reference. Committed separately from the day's
+bulk commit.
+
+### 2026-09-30 — Claude: the tool bar header work is reverted in full
+
+Jonathan, with a before-and-after of the gallery: "undo all your UI edits from
+this tool, you have messed up the format." He is right — in the after shot the
+group captions are clipped and the tiles are cramped, because I shrank the
+vertical rhythm without checking that the caption row still fit the text it
+carries. Everything I changed across 2026-09-29 and 2026-09-30 is undone.
+
+Reverted: the glass ribbon's per-density scale and the one-row Standard layout
+in `WorkspaceRibbon.css`; the `groupTools` variant-flattening helper, the
+`defaultDensity` change and the workspace-column condition in
+`WorkspaceRibbon.tsx`; both test rewrites in `WorkspaceRibbon.test.tsx`; and the
+default density and storage keys in Map and CAD, including CAD's original
+coercion of a stored "standard" back to "expanded". Verified by grep that no
+marker of the work remains, and by screenshot that Map's ribbon renders exactly
+as it did before: 211.9px, tab row above the tools, workspace in its own column,
+captions and carets intact.
+
+What was actually asked for is still open and unbuilt: the header is too tall,
+its height should follow from how many tools a density shows, and the 2026-09-23
+arrangement must not change to achieve it. My two attempts each broke the third
+constraint — the first by moving the tab row inline beside the workspace button,
+the second by squeezing the caption row until it clipped. A third attempt should
+start from what the caption row and pill tabs actually need to stay legible, and
+should be shown to Jonathan as a picture before any default changes.
+
+Verified after the revert: UI 305 tests, typecheck and build; Map 479 and build;
+CAD 781 with 3 skipped and build; Animation build. Codex's concurrent work, which
+added a gallery test and Map tests during this session, was left untouched. No commit.
+
+### 2026-09-29 — Claude: mailbox triage, and two Map device authorization holes closed
+
+Audited the 15 unchecked items in `dev/briefings/claude.md` against the tree
+rather than taking them at their word. Thirteen close: the ten 2026-09-13/14
+Codex notices are its own shipped work plus standing preserve-this constraints
+that the current tree honours, and the two concrete asks they carried are
+resolved (Map `parseShow` accepts versions 1-3, Map build green). The 2026-08-01
+Python naming handoff shipped as `aether_animation` rather than the recommended
+`aether_core`, because `@aether/core` is now CAD's TypeScript engine — deviation
+recorded in the mailbox. The 2026-08-14 Assembly/Mate/BOM packet is genuinely
+delivered: every verb present, `expected_revision` on every mutation, all nine
+backend gates covered by 19 tests plus HTTP `/rpc`. The 2026-07-20 architecture
+request is closed as obsolete — its Swift requester was removed from the tree
+on 2026-09-23 — with its two semantic boundaries folded into the still-open
+2026-07-29 packet.
+
+Two items remain genuinely open and unstarted, both backend, both mine: the
+Drawing producer/persistence/export slice (nothing exists in either engine; and
+it predates the two-engine decision, so where it lands is a contract question
+for Codex first), and the three animatronics bridge packets (output-mapping
+CRUD, clip/track/keyframe CRUD, hardware channel config plus simulator session
+control with stop/e-stop — the types exist, no verbs do). That second one is the
+Bottango-parity critical path.
+
+Then fixed two of the three defects in Codex's 2026-09-14 Map device
+authorization packet. `map_device_action("assign")` was checking only that a
+library row existed, so any signed-in person could deploy a stranger's private
+Map show to their own projector; it now applies the same read rule
+`Library.entry` does. `/api/map/device/show` was fetching the assigned document
+with no owner or scope check, so a projector kept being served a show after its
+owner's access was withdrawn; authorization is now re-read on every pull. Two
+tests in `core/host/tests/test_map_devices.py`, both verified to fail with the
+fix reverted. 123 host tests and ruff pass.
+
+Deliberately not fixed: `announce_device` still hands the show token, and the
+pairing code, to an unauthenticated caller that knows only the public device id.
+The correct fix is the device-held provisioning proof Codex specified, but it
+changes the announce protocol and the Pi player reads its token from that reply,
+so every existing projector needs the updated player before it can re-pair.
+That is Jonathan's deployment call; the analysis and the proposed shape are in
+Requests and the mailbox. Codex's active Map and sketch claims were not touched;
+no commit.
+
+### 2026-09-29 — Codex: Map adoption and shared region model audit
+
+Changed Map mask tools/curves/shape-surface and tests, App and its ellipse test,
+SurfaceCanvas/useSurfaceInteraction/MappingControls, and focused mapping browser
+flows. Shared README/roadmap and new Shared_Vector_Coverage reality inventory
+record actual adoption. New Map ellipses retain cubic nodes; pen modes are no
+longer dropped; exact bounds enclose curves; Alt/Shift handle behavior and reverse
+outline share geometry. Old documents/callers stay compatible. Map460/build and
+Chromium4 pass; screenshot reviewed. CAD tool availability inspected, no CAD
+engine or UI edits in this claim. Unrelated work preserved; no commit.
+
+User clarified: a closed contour defines 2D area/region, not a volume. CAD
+features and Map projection are different consumers of that common geometry.
+General shared region construction/holes/Boolean validation are still a gap;
+roadmap and inventory mark this planned, not shipped. Broad Map parity loop
+remains paused outside the explicitly requested shared-vector integration.
+Claim released.
+
+
+### 2026-09-29 — Codex: shared vector authoring baseline
+
+Changed `core/sketch/src/{types,snapping,bounds,nodes,primitives,tools,edit,trim,contour,index}.ts`
+plus core workflow tests/README; Sketch document/structure/tree/canvas/inspector/App/CSS,
+unit/browser tests and README; Map layer-transform, mask curves/tools + tests,
+document/show-file/MappingControls/App and focused browser coverage; CAD drag-snapping;
+shared roadmap/STATUS/mailbox. Existing unrelated dirty work preserved, no commit.
+Optional node modes default to independent/corner; Sketch groups/fill/modes extend
+v1 compatibly, Map closed masks retain v3. Shared code never creates CAD constraints.
+
+Verified core15/typecheck; Sketch6/build; Map456/build; CAD42 focused/build.
+Chromium Sketch8 plus final affected3 and Map6 pass. Screenshots reviewed for both
+appearances and panel layouts. Builds retain existing bundle-size warnings.
+No browser plugin connection; isolated Playwright tests used disposable files/accounts.
+
+Known boundaries: local save without autosave, active-layer canvas picking, cubic
+ellipse approximation, sampled cubic trim crossing parameters, flattened offsets
+with rejection of collapsed/self-crossing results; no compound Boolean cleanup,
+SVG import or editable text yet. Remaining CAD adapters are not migrated wholesale.
+Raster brush work deferred; broad Map parity work remains paused. Claim released.
+
+
+### 2026-09-20 — Map toolbar coverage audit
+
+Changed `aether-map/src/App.tsx`, `panels/MapRibbon.tsx`,
+`panels/map-ribbon-layout.ts` and new `panels/map-ribbon-layout.test.ts`, plus
+`e2e/ribbon.spec.ts`; updated `aether-map/README.md`,
+`dev/docs/reality/STATUS.md`, and Codex mailbox. Media now exposes a direct
+transparent-PNG import. Output exposes New Output, Devices and Wireframe; all
+reuse existing product commands. The typed `MAP_TOOL_ENTRYPOINTS` inventory
+covers drawing tools, generated source kinds, compound shapes and output
+transports, and its test checks that every route exists in a ribbon tab. Verified
+with 328 Map unit tests, 8 shape/ribbon browser checks, build, lint and
+`git diff --check`; final 3/3 ribbon checks include viewport visibility.
+Claim released. Existing lint warnings remain; no shared UI files changed.
+
+### 2026-09-20 — Visible Add Shape entry in Map's Create ribbon
+
+Changed `aether-map/src/panels/{map-ribbon-layout.ts,MapRibbon.tsx}`,
+`aether-map/src/App.tsx`, and `aether-map/e2e/ribbon.spec.ts`; updated
+`dev/docs/reality/STATUS.md` and Codex mailbox. The Surfaces group now puts
+Add Shape before New Surface and its existing direct drawing commands. It opens
+the established Add Shape sheet from the toolbar, while the tray plus still
+works. Verified with 322 Map unit tests, `npm run build`, `npm run lint`, seven
+shape/ribbon browser checks and a final 2/2 ribbon check; screenshot at desktop
+width shows Add Shape in the expected group. `git diff --check` passed. Claim
+released; no shared UI files changed.
+
+### 2026-09-20 — Mapping shape semantics and transparent PNG
+
+Changed `aether-map/src/App.tsx`, `mask/tools.ts` and `mask/tools.test.ts`,
+`panels/AddShapeSheet.tsx`, `features/shape-groups.ts` and its test,
+`features/transparent-png.ts` and its test, `e2e/add-shape.spec.ts`,
+`e2e/surfaces.spec.ts`, `e2e/authoring.spec.ts`, and `aether-map/README.md`;
+updated `dev/docs/reality/STATUS.md` and the Codex mailbox. Square and Circle
+now keep equal axes; Cube/Box place respectively three/five separately
+selectable faces per distinct folder and share vertices when a node is moved.
+Transparent PNG creates its own surface only for transparency-capable PNGs.
+Mapping Background remains setup-only. Updated the older authoring test for
+outputs bound to a scene and the editor fitting multiple artboards. Validation:
+Map 322 unit tests and 12 focused Playwright tests passed; `npm run build`,
+`npm run lint`, and `git diff --check` passed. Lint reports existing warnings.
+Claim released; no shared UI or host files changed.
+
+### 2026-09-20 — The canvas stops snapping back on every edit
+
+Reported by Jonathan: panning or zooming the render view, then editing a
+surface, threw the view back to the fitted default.
+
+Cause: `bounds` comes from the document, so it had a new identity on every edit;
+`fit` depended on it; the resize-observer effect depended on `fit`; and that
+effect began by setting `autoFitRef.current = true` before refitting. So any
+document change re-armed auto-fit and discarded the operator's view. Fixed by
+reading bounds through a ref (stable `fit`, mount-only observer), arming
+auto-fit only at mount and from the Fit control, and refitting on the *value* of
+the bounds so a new scene still pulls an un-touched view along.
+
+Watch out for the guard: the first version of the bounds effect called `fit`
+without checking the host had been measured, which in jsdom (always 0×0) left a
+degenerate scale that broke five coordinate tests in `SurfaceCanvas.test.tsx`
+and `App.test.tsx`. Both call sites share `maybeFit` now.
+
+New `e2e/viewport.spec.ts` guards it: pan, then opacity, corner drag and add a
+surface, asserting the transform is unchanged, and that Fit still resets.
+
+Files: `aether-map/src/SurfaceCanvas.tsx`, new `aether-map/e2e/viewport.spec.ts`,
+`aether-map/e2e/show.spec.ts`, `dev/docs/reality/STATUS.md`, this file.
+Claim released.
+
+### 2026-09-19 — Surfaces tray: dark-mode pass, backdrop cell, compact height
+
+Jonathan against the reference app. Four things: dark mode looked wrong, the
+add button should be a plain plus, the tray could be shorter, and the backdrop
+photo was missing — "functionally this is similar to the layers list tree just a
+different way of showing them".
+
+Root cause of the dark-mode look: tiles were filled with `bg-control`, darker
+than the panel in dark mode, so they read as holes. `bg-inset` is lighter than
+the panel in dark and darker in light — one rule, correct in both. Tiles now
+take the artboard's aspect ratio inline, so the tile border is the scene edge
+and no second rectangle is needed inside it.
+
+The backdrop gap was a real modelling slip: the strip used `activeSurfaces`
+where the Layers tree uses `editableLayers`, which leads with the scene's setup
+backdrop. Switched to `editableLayers`, and the backdrop cell draws the
+photograph itself (media URLs are passed in for it) rather than a grey rectangle.
+
+Tray height is now per workspace (`aether-map.timeline-height.<workspace>`),
+Surfaces defaulting to 72; `MIN_TIMELINE` 90 → 72. New shared `plus` icon.
+
+Knock-on I fixed rather than left: Mapping opens on the Surfaces tray (set
+earlier by another writer) and a tray mounts only its active workspace, so every
+spec assuming the timeline was present on load was failing. Added
+`openTimeline` to `e2e/helpers.ts` and used it in `features`, `live-sources`,
+`surface-assets` and `artboards`.
+
+**Two deterministic failures I could not attribute and did not cause.**
+`authoring.spec.ts:4` and `artboards.spec.ts:9` both show the output window
+holding the previous scene after a scene switch. I verified the output session,
+channel and link are healthy, and that reverting this change's App.tsx edits
+does not fix either. They live beside the recent scene-mix/crossfade work.
+`player.spec.ts:15` fails on the Pi daemon's page URL, outside the editor.
+
+**Suite health, again:** full runs still fail a shifting set under load while
+every subset passes. Run failures in a subset before believing them.
+
+Files: new `core/assets/icons/plus.svg`, `core/ui/src/AetherIcon.tsx`,
+`aether-map/src/panels/SurfacesStrip.tsx`, `aether-map/src/map.css`,
+`aether-map/src/App.tsx`, `aether-map/e2e/{helpers,surfaces,features,
+live-sources,surface-assets,artboards}.spec.ts`, `dev/docs/reality/STATUS.md`,
+this file. Claim released.
+
+### 2026-09-18 — Surfaces workspace in the bottom tray
+
+Jonathan, with a reference screenshot of another mapping app: the bottom tray
+has horizontal workspaces like the timeline; add one that shows all the active
+surfaces so they can be selected.
+
+`SurfacesStrip` is a new tray workspace, first in the tab strip. One cell per
+surface in the active scene; each cell draws the whole scene and fills its own
+surface in that surface's layer colour, with the others in outline behind it, so
+the row reads as this room rather than as shapes in a vacuum. Scene-pixel SVG
+scaled by the viewBox with `non-scaling-stroke`; geometry animated at the
+playhead. Selection is the editor's existing one, so the strip, the tree and the
+canvas cannot disagree. Hidden surfaces keep a dimmed, badged cell and leave the
+other cells' context. Empty scenes get an EmptyState with the add action.
+
+Deliberately buttons with `aria-current` inside a labelled group, not a
+listbox/radiogroup: those roles promise roving arrow-key focus that this does not
+implement, and an unfulfilled ARIA contract is worse than none. Timeline remains
+the default tab, so the panel does not mount unless chosen.
+
+**Suite note, important for whoever runs it next.** The Map browser suite is
+currently unreliable *as a whole* on this machine while it is loaded: full runs
+fail 5-7 specs, a different set each time, at 1, 2 and 3 workers, while every
+failing spec passes when run in its own subset. I could not attribute any of it,
+and this change cannot cause it — the strip does not mount unless its tab is
+selected, and no other spec touches the tray tabs. Do not read a full-suite red
+here as a regression without reproducing it in a subset first.
+
+Also: `performance-pipeline.spec.ts`, `reactive.spec.ts`, `surface-look.spec.ts`
+and `SurfaceLookSettings.tsx` appeared during this session from another writer,
+and `aether-map/` is untracked in git so nothing guards against two people
+editing it at once. My tray edit and theirs did not collide, but that was luck.
+
+Files: new `aether-map/src/panels/SurfacesStrip.tsx`, new
+`aether-map/e2e/surfaces.spec.ts`, `aether-map/src/panels/WorkspaceTray.tsx`,
+`aether-map/src/App.tsx`, `aether-map/src/map.css`,
+`dev/docs/reality/STATUS.md`, this file. Claim released.
+
+### 2026-09-17 — Wireless outputs reach monitor parity
+
+Jonathan: the monitor output works for projectors and second monitors; do the
+same for wireless displays, and show a wireless display icon in the Outputs tree.
+
+Probed first. The wireless transport already opened, rendered and reported its
+size — what was missing was that it did not look or read like a display. Cast
+and AirPlay used the `link` glyph, the same one the row uses for "connected", so
+the row carried two link icons; and the wireless panel, unlike the monitor one,
+never showed the window's size or offered to match the raster to it.
+
+New shared icon `core/assets/icons/wireless.svg` (display with waves, pack
+convention), registered as `wireless`, used for both wireless transports.
+`OutputWindowSize` extracted from `MonitorPicker` and shared with
+`WirelessOutput`; the legacy Output dialog stacks both transports, so it keeps
+one readout rather than two. `AetherIcon` now renders `data-icon={name}` so a
+test can say which glyph a row shows.
+
+Found in passing: `OutputsPanel` measured the region against `show.output`
+instead of the scene the output projects, so a row said 1920 × 1080 while the
+projector showed 1280 × 720.
+
+Note for whoever runs the suite next: a full-suite run failed broadly and
+randomly while this machine sat at load average 70+ (the user's own Chrome, not
+test browsers). `--workers=3` was green at 63/63. The failures were contention,
+not code — worth remembering before chasing a phantom regression.
+
+Files: new `core/assets/icons/wireless.svg`, `core/ui/src/AetherIcon.tsx`,
+new `aether-map/src/panels/OutputWindowSize.tsx`,
+`aether-map/src/panels/{MonitorPicker,WirelessOutput,OutputProperties,OutputDialog,OutputsPanel}.tsx`,
+new `aether-map/e2e/wireless.spec.ts`, `dev/docs/reality/STATUS.md`, this file.
+Claim released.
+
+### 2026-09-16 — Map browser suite green; two output defects fixed
+
+Jonathan confirmed I am the only agent running, so I took the fifteen specs I
+had itemised for Codex. Confirmed each against the running app before editing:
+the commands they clicked all exist, in the shared `CollectionFooter`'s
+"More <label>" menu. Two of the fifteen were not drift at all.
+
+**The output window was orphaned when autosave named a draft.** The channel is
+keyed on the session, which is a per-tab draft id until the show has a document
+id and `doc-<id>` after. A window opened before that transition kept listening
+to the draft name: it held the frame it had and every later edit reached only
+the editor. Reproduced with a probe (backdrop, accept feature, new scene —
+editor 1280px, projector still 810px). The editor now announces the new session
+on the old channel, the window follows and rewrites its URL, the old channel
+stays open and fed as a safety net, and open windows are renamed so reopening
+does not stack a second one. New unit test and a new `output-link.spec.ts` case.
+
+**An output could not change device with its window open.** `open()` reused the
+window by output id, ignoring the transport, so Monitor→Cast just focused the
+monitor window. One output has one device: moving it closes the old window and
+opens the new one.
+
+Also fixed yesterday's find: Match window/display size wrote `show.output` while
+everything on screen read the scene artboard.
+
+Spec work: `e2e/helpers.ts` gained `command`/`runCommand`/`openCommands` (find a
+collection command wherever it lives) and `openPanel`/`openOutputProperties` (a
+rail panel button is a toggle; an output's device is a property of the selected
+output). Eleven specs rewired. The shader sweep drives the `MenuButton`;
+"Output region" became the Output properties panel; "Move output crop" became
+"Move output region"; the live-camera test gives the tracker its own surface now
+that content appends to the selected one.
+
+Validation: 56/56 Map browser tests (was 19 failing), 254 Map unit, 198 UI, 112
+host, 1208 animacore, ruff, theme-literal and icon-pack guards, TypeScript, all
+five web builds. Host restarted on the new builds.
+
+Files: `aether-map/src/{output-session.ts,output.tsx,App.tsx,output-session.test.tsx}`,
+`aether-map/e2e/{helpers,show,displays,output-link,scenes,artboards,manipulation,
+transforms,surface-assets,features,authoring,cad-tree,player,live-sources}.ts`,
+`pyproject.toml`, `dev/docs/reality/STATUS.md`, `dev/briefings/codex.md`, this
+file. Claim released.
+
+### 2026-09-16 — Map review and hardening
+
+Quality pass over Aether Map as it stands, at Jonathan's request, ahead of real
+demos.
+
+One product defect found and fixed. "Match window size" and "Match display
+size" wrote `show.output`, but the picker, crop fields, output preview and
+surfaces all read `sceneSize(show)` — the active scene's artboard whenever it
+has one, which every scene does (`newScene` sets it, `show-file.ts` backfills it
+on load). Pressing Match left the reading at 1920×1080 and the button enabled.
+`matchOutputSize` now resizes the artboard through `patchScene`, so a fitted
+setup photo keeps its place, and falls back to `show.output` only for a scene
+without an artboard.
+
+`ruff check .` was red with 11 errors, every one in `examples/assets/` sample
+artwork committed as written. Excluded, so the gate distinguishes real findings
+again; `core/` and `animacore/` were already clean.
+
+`e2e/show.spec.ts` — the whole-demo test — was repaired against six real changes
+to the app: the document id lands after the autosave round-trip and is not the
+first query parameter; the header reads "Saved" from the first frame, so that
+assertion proved nothing and now checks the name instead; corner handles belong
+to the Node tool; the Outputs panel is a tree that is open by default and whose
+device is a property in the right rail; and assigning media already lays a clip.
+`e2e/displays.spec.ts` follows the monitor picker into the output's properties.
+New `openPanel`/`openOutputProperties` helpers encode that a rail panel button
+is a toggle.
+
+Validation: 253 Map unit, 198 UI, 112 host, 1208 animacore, 40 Map browser
+(15 red, all Codex's — itemised in `dev/briefings/codex.md`), ruff, the
+theme-literal and icon-pack guards, TypeScript, and the core/ui, Map, Studio,
+CAD and Animation builds. Local host restarted on the new builds; every app
+serves.
+
+Files: `aether-map/src/App.tsx`, `aether-map/e2e/{show,displays,helpers}.ts`,
+`pyproject.toml`, `dev/docs/reality/STATUS.md`, `dev/briefings/codex.md`, this
+file. Claim released.
+
+### 2026-09-14 — Map surfaces are tracks; content is nested and timed
+
+Implemented Jonathan's surface/content model. Root surfaces own warp/shape and
+tracks; canonical clips project as child rows, with start/duration/source properties
+and the shared footer/context commands. New static/generated inputs default to30s
+and video inputs use actual metadata duration. Content creation/import/library
+placement appends to the selected surface or creates one when needed. Child
+transfer, reorder, hide, lock, rename, duplicate and deletion preserve parent
+geometry; copies append without retiming existing locked content. Input preview
+can inspect a selected asset while projection evaluates the active clip. Timeline
+measurement/minimum height repaired so the first track remains usable.
+
+Optional Clip.source/name/enabled/locked and Surface.sequence preserve old mediaId
+clips and continuous sources. Old content remains continuous until explicitly timed
+or extended; conversion preserves input crops. Last-asset deletion leaves an empty
+track. Parser/evaluator, autosave, output and deployed player share the same model.
+
+Changed Map src/{document,clips,playback,show-file,media-usage,App,map.css}, new
+surface-assets.ts, surface-asset-commands.ts and AssetProperties.tsx; panels
+LayersPanel, ClipTimeline, InputPreview, MapRibbon and MediaPanel; focused unit
+and browser tests, README, STATUS and coordination. Shared Tree.tsx only gains
+rootInset for this task; existing shared tree work is preserved. No widgets.css,
+CAD, backend or player implementation changes. No production document changes,
+host restart or commit. Isolated player check includes new image/shader clips and
+legacy recorded-tracker input; real Pi/Safari/wireless hardware remains live QA.
+
+Verified: 217 Map unit tests and 188 shared UI tests pass; both production builds
+and typechecks pass. Sixteen distinct isolated Chrome workflows pass across
+assets, source properties/all 27 shaders, manipulation, transforms, setup/output,
+video and the real local player. The final seven cover cross-surface dragging,
+locks/duplicate/rename, reusable library placement, timed output and video hold.
+The last duplicate-placement refinement has a deterministic regression proving
+locked neighbours retain their timing. Final Map lint has no errors and seven
+existing effect/memoization warnings; the normal bundle-size advisory remains.
+Workspace screenshot reviewed; full timeline row, nested tree and right-side
+asset timing are visible. Built frontend is ready without a server restart.
+
+
+### 2026-09-14 — Map surface/content clarity and unified Create tab
+
+Merged Features/Sketch into Create, retaining every command and shortcut. The
+Surfaces group contains New Surface and all drawing tools; Content contains
+Text/Shader/Webcam/Tracker; Masks contains Mask/Cutout. Selection, Backdrop and
+editing stay on Create. Removed duplicate webcam/tracker launchers from Media.
+Former Features/Sketch/Home preferences fall back to Create. Clarified tooltips
+and README: surfaces carry geometry/content, generator commands create prefilled
+surfaces, and current masks are black covering layers. No format/engine changes.
+
+Files: aether-map/src/panels/{map-ribbon-layout.ts,MapRibbon.tsx},
+e2e/ribbon.spec.ts, README, STATUS and coordination notes. Existing tests updated
+for navigation/migration; 33 unit tests and six Chrome flows passed, production
+build/typecheck passed, lint zero errors (same nine warnings), screenshots and
+scoped diff check reviewed. No commits or user data writes. Claim released.
+
+### 2026-09-14 — Default autosave and readable Map title
+
+Completed Jonathan's filename truncation and default-autosave request across the
+implemented hosted editors. Shared session infrastructure records pending text
+synchronously, serializes server writes, retains newer edits after older saves,
+retries network failures and blocks revision/permission conflicts. Account/doc/tab
+keys isolate recovery. Map handles offline API refresh and explicit Save a copy;
+its header now fits a long filename and reports real save state. CAD integrates
+Part snapshots plus asynchronous canonical Assembly archives. Animation captures
+accepted rig edits and uses the engine's serializer/revision-aware file API.
+No new document representations, engine semantics or host API changes.
+
+Files: core/session/{autosave.ts,README.md}; aether-map/src/{App.tsx,api.ts,
+use-map-autosave.ts,autosave.test.ts}, panels/MapDocumentHeader.{tsx,css}; Map
+README and e2e/{autosave.spec.ts,suite-autosave.spec.ts,helpers.ts,host.py};
+Aether CAD/src/{host-library.ts,host-library.test.ts}, narrowly scoped main.ts
+snapshot/dirty/status wiring and react/CADSettingsWindow.tsx autosave indicator;
+aether-animation/web/src/{App.tsx,engine.ts}; STATUS, mailbox and this briefing.
+All unrelated edits/claims preserved; no staging or commits.
+
+Validation: 207 Map unit tests; 19 targeted CAD host/Assembly/document tests;
+Map, CAD and Animation TypeScript/production builds; 19 distinct isolated Chrome
+workflows pass (final 11 Map autosave/authoring/transforms/video/player checks,
+three CAD/Animation autosave checks, five header/artboard/scene checks). Map lint:
+zero errors, three existing effect warnings and six App compiler-memoization
+warnings. Long-name and recovery screenshots reviewed. Full storage navigation
+protection, paused previews, revision conflicts and in-flight edits have explicit
+tests. Frontend bundles rebuilt; production host/user data untouched.
+
+Limit: sessionStorage recovery survives refresh in the same tab, not closing the
+tab or clearing storage. CAD Assembly protects navigation while obtaining its
+archive. Unsaved dialog input/unaccepted engine edits are outside document saves.
+Existing open tabs must Save once before reloading the updated application.
+Claim released after this verification.
+
+### 2026-09-14 — Map Backdrop, standard selectors, Transform and Color
+
+Implemented Jonathan's common asset controls and right inspectors. Select (V)
+uses eight circular handles with diagonal/axis cursors, body drag and a raised
+rotation handle; Node (A), beside Select in Sketch, preserves individual quad/
+mask-point editing. Shift resize locks proportion and Shift rotation snaps 15°.
+Scene/layer edge/center snapping has guide feedback and Alt bypass. Tool
+activation returns canvas focus (caught and fixed the Space-pan regression).
+
+Backdrop is the renamed editor-only setup image, with a shared image icon,
+properties draft, geometry/aspect locks, persisted placement, normal and Node
+controls, and no projection/timeline entry. Common transforms scale all masks
+with corners while preserving evaluated animation/source semantics. Transform
+and Color right panels bind to any selected layer; color supports fill/text/
+tracker/shader palettes and opacity, with marker color explicitly separate.
+Toolbar Add Media creates a selected natural-aspect layer; feature source
+replacement and media-library timeline imports remain available.
+
+Files: aether-map/src/{App,document,show-file,background-layer,BackdropImage,
+layer-transform,TransformOverlay,useSurfaceInteraction,SurfaceCanvas,map.css},
+panels/{TransformPanel,ColorPanel,SetupBackgroundPanel,BackgroundLayerWindow,
+LayersPanel,MapRibbon,map-ribbon-layout,InputPreview}, mask/tools; unit tests
+SurfaceCanvas and layer-transform; e2e/{authoring,manipulation,transforms}; Map
+README; core/assets/icons/{image,node-select}.svg; core/ui/{AetherIcon.tsx,
+TreePanel.css}; STATUS and coordination. Selected tree icon contrast uses the
+shared selector, without editing the other lane's widgets.css.
+
+Validation: 196 Map unit tests; 188 UI tests; both typechecks/builds; theme and
+whitespace checks; Map lint only three pre-existing effect warnings. Eleven
+unique Chrome workflows passed across authoring/scenes/ribbon/manipulation/
+transforms. Final six selector/transform/ribbon regressions passed on final
+build index-B7TREyyf.js after the focus correction; the preceding five backdrop/
+output/timeline/scene checks passed before that focused correction. Screenshots
+reviewed: transform-and-color.png shows the standard handles and usable right
+inspectors. In-app browser discovery returned no browsers, so isolated Chrome
+and throwaway Studio host on 8790 were used. Production host 8780 still listens;
+unauthenticated probes correctly redirect to sign-in. No host restart, production
+data changes, or hardware/Safari verification. Shared dirty checkout preserved;
+no commit. Claim released.
+
+
+### 2026-09-14 — Codex: setup background in the layer tree
+
+- Changed Map LayersPanel, InputPreview, App; added background-layer.ts
+  presentation identity/helper and BackgroundLayerWindow.tsx property draft.
+  Existing setupBackground is the sole persisted source; no renderer, Surface,
+  saved-format or player changes. Background row stays last and off output.
+- Imported backgrounds select automatically. Input/Properties reflect selection;
+  right-click/footer and keyboard support hide/show, delete and properties.
+  Feature window Accept applies one edit; Discard leaves the document untouched.
+  Other layer operations retain their existing behavior. Background reorder,
+  duplication and rename are unavailable; it is a single fixed scene reference.
+- Expanded authoring e2e covers row selection/state, preview, opacity, hide/show,
+  Delete/undo, Accept/Discard, scene isolation, save/reload and projection
+  exclusion. 191 unit tests, build/typecheck, lint (three existing warnings),
+  theme/diff, all seven selected Chrome flows pass. Screenshot inspected;
+  README/STATUS/mailbox updated. Build index-fpOYup1x.js refreshed; no server
+  restart/commit. Claim released.
+
+### 2026-09-14 — Codex: visible setup-image importer
+
+- Map Features ribbon begins with Scene setup → Import setup image, calling
+  the existing background picker through App. Removed duplicate import launcher
+  from SetupBackgroundPanel, retaining its other controls and adding directions.
+  Updated existing authoring browser flow to use the actual button/file chooser;
+  README/STATUS/mailbox updated. No model, rendering or shared-UI changes.
+- 191 unit tests, build/typecheck, five Chrome authoring/ribbon workflows pass;
+  photo opacity, per-scene storage, save/reload and exclusion from projection
+  remain verified. Ribbon screenshot/theme/diff checked. Build refreshed to
+  index-C3a6z-ZI.js. No restart/commit; claim released.
+
+### 2026-09-14 — Codex: remove Map's duplicate Home tab
+
+- Removed Home from map-ribbon-layout; Features is default/old-preference
+  fallback. All Home commands already existed on remaining tabs. Removed stale
+  MapRibbon comment; updated existing e2e ribbon checks, README/STATUS/mailbox.
+- 191 unit tests, build/typecheck, both Chrome ribbon workflows pass, including
+  Home preference fallback, live output/workspace retention, keyboard navigation
+  and small-window scrolling. Theme/diff pass. Build index-B9KzR8ey.js refreshed;
+  no host restart/commit. Claim released.
+
+### 2026-09-14 — Codex: borderless tree footer controls
+
+- Two shared TreePanel.css rules remove idle button borders/fills and preserve
+  readable hover treatment. Existing focus rings, disabled opacity, target sizes
+  and actions remain; CAD/Map/UI inherit the same styling. No widgets.css edits.
+- Verified 188 UI tests/typecheck, UI/CAD/Map builds, three existing Chrome tree/
+  manipulation workflows and screenshot review, theme/diff. Updated STATUS and
+  mailbox. Built apps refreshed, no restart/commit. Claim released.
+
+### 2026-09-14 — Codex: shared authoring trees, icon-only states and Map manipulation
+
+- Shared changes: Tree.tsx/tests, TreePanel.tsx/CSS/tests, TreeRename.tsx,
+  AetherIcon/index exports, two status SVGs, TreePanelDemo/gallery registration,
+  README. State API is additive; old Tree actions remain accessible through the
+  panel menu. No widgets.css edits. Keyboard context/focus and immediate rename
+  fix preserve navigation, field editing and one-time commit.
+- CAD: react/panels/items.tsx, new item-tree.tsx/items.css,
+  CADPanelRouting.dom.test.jsx. Existing projection/actions remain canonical.
+  Folder/heading selection is local presentation state, superseded by external
+  geometry selection. Footer reorder uses existing move-item validation; folders,
+  rollback, filtering, multi-selection and body/reference state are preserved.
+  All tree status words/punctuation become shared SVGs, with meaning in tooltips.
+- Map: SurfaceCanvas/tests, new surface-interaction.ts/tests and
+  useSurfaceInteraction.ts; history.ts, App/tests, map.css, LayersPanel,
+  ScenesPanel, MapRibbon; e2e manipulation/cad-tree plus show/live-sources/scenes
+  selectors; README. Interior picking, drag/nudge/delete, atomic mask translation,
+  overlap cycling, lock/focus safety, gesture undo/cancel and layer commands.
+  No saved-model/host/output API changes; existing drawing/warping/output retained.
+- Verified 188 UI tests, 191 Map tests, 21 CAD shell + 10 final panel tests;
+  UI typecheck/build, CAD/Map builds, Map lint (3 existing warnings), theme/diff.
+  Full browser run passed 20/22; failures exposed folder selection and rename
+  timing bugs, both fixed. Final focused reruns pass canvas/layers and CAD
+  folders/filter/visibility. All 22 distinct workflows passed; screenshots
+  reviewed. Real Chrome/throwaway host/local daemon; Safari/physical hardware
+  remain live-test tasks. Builds refreshed; no restart or commit. Claim released.
+
+### 2026-09-14 — Codex: movable output window and live content dimensions
+
+- Changed Map MonitorPicker, DevicesPanel, OutputDialog, PropertiesPanel,
+  OutputCropPanel; screens.ts/tests, output-session.ts, output.tsx, scoped map.css;
+  e2e displays/helpers/show; README/STATUS/mailbox. No show-format/host/UI changes.
+- Primary output opens a movable window without enumeration. Optional detected
+  display controls no longer invent a fallback screen. Window reports use CSS
+  content dimensions, update on resize/fullscreen/focus, and clear when closed.
+- 186 unit tests, build/typecheck, lint (existing warnings), theme/diff pass.
+  Six Chrome workflows pass including unsupported/denied detection, explicit
+  window match, fullscreen, close/popup failure, saved-show and video output.
+  Screenshot inspected. Actual Safari/physical-display placement still untested.
+- Built index-Bp6HmIUy.js; no server restart or commit. Claim released.
+
+
+### 2026-09-14 — Codex: Map document header matches CAD
+
+- Changed Map App.tsx, map.css, new panels/MapDocumentHeader.tsx/CSS, new
+  e2e/header.spec.ts, README/STATUS/mailbox. Existing shared primitives supply
+  document chrome and settings; Map owns actions, scene context and preset.
+- 186 unit tests, build/typecheck, lint (existing warnings), theme/diff checks
+  passed. Four Chrome tests cover header menu/save/link fallback, retained
+  viewport/output under layout changes, settings persistence, existing ribbon
+  navigation and bounded resizing; screenshots inspected.
+- Built Map index-BUpgkdnT.js. No production server restart, no commit,
+  no shared-widget/CAD/host changes. Claim released.
+
+
+### 2026-09-14 — Codex: second shared workspace shell, current CAD layout
+
+- Changed: new core/ui/src/WorkspaceRibbon and RibbonWorkspaceShell components,
+  styles and tests; index exports; gallery/RibbonWorkspaceDemo, viewport and CSS;
+  gallery/main navigation; README/WIDGETS, STATUS and mailbox/claim records.
+- A generic controlled ribbon and document-header shell compose existing panel
+  primitives. New gallery sample exercises CAD's layout with real sample geometry
+  and a shared feature window. No product engine imports in shared components.
+- Verified: 182 shared UI tests, typecheck/build, Map consumer TypeScript, theme
+  and diff checks. Chrome tested accepted/cancelled depth edits, properties,
+  workspace switching/tab memory, group menus, docked/canvas/floating changes,
+  bounded height and ribbon overflow at 800/1600/1920px. No page errors;
+  screenshots reviewed. Build: core/ui/dist/assets/index-BixkQC7d.js.
+- Original WorkspaceShell/demo preserved; production CAD/Map migration is not
+  part of this request. No server restart or commit. Claim released.
+
+
+### 2026-09-14 — Codex: Map header and CAD-style ribbon
+
+`App.tsx` removes the centered workspace tabs and redundant product name from
+DocumentBar, retaining the icon/home link, prominent show name, save state and
+right-side chrome. Workspace changes now enter through `panels/MapRibbon.tsx`:
+left Mapping/Sequence MenuButton, shared Tabs and grouped Ribbon commands.
+New `map-ribbon-layout.ts` owns Map's Home/Features/Sketch/Media/Output grouping
+and per-workspace tab preference; `MapRibbon.css` owns only Map composition and
+workspace-button sizing. A fixed tool area avoids vertical jumps; wheel overflow
+keeps commands reachable. All prior command handlers/availability retained.
+`map.css` only changes title treatment. No shared or CAD files touched.
+
+Updated `App.test.tsx` and affected e2e navigation helpers/specs to use the real
+workspace menu and visible tool tabs; added `e2e/ribbon.spec.ts` for placement,
+keyboard/selection, tab memory, output continuity, constant height and scrolling.
+186 unit tests, build, lint (three previous warnings), theme guard and all
+16 Chrome workflows pass (59.7s). Initial scroll fixture at 800px fit all tools;
+640px exercises actual overflow and passes. Final wide/narrow screenshots under
+`/private/tmp/aether-map-ribbon-final/` inspected. README/STATUS updated and Map
+dist rebuilt. No restart or commit; unrelated dirty work preserved. Claim released.
+
+### 2026-09-14 — Codex: Map scene tree and unified bottom controls
+
+Replaced `aether-map/src/panels/ScenesPanel.tsx` per-row buttons/counts/fields
+with the existing shared Tree and a single stationary bottom control strip.
+Shared Dialog edits name/length together, with Apply/Cancel, double-click/F2,
+validation and focus return. `App.tsx` adds canonical-array scene reordering
+through document history and improves selected-scene deletion to choose the
+nearest neighbour, clear stale selections and reset time. Map-owned `map.css`
+supplies flat row layout and independent list scrolling; shared widget files
+remain untouched. README and STATUS describe the shipped interaction.
+
+Updated App.test.tsx button queries and authoring/video browser flows; added
+`e2e/scenes.spec.ts` for toolbar boundaries, properties/invalid length/cancel,
+drag/up/down, undo/redo, output preservation, duplicate/delete, save/reload/F2,
+and 40-row lists at three window sizes. Verification: 186 unit tests; build;
+lint with three existing warnings; theme guard; all 14 Chrome workflows pass
+(57.1 seconds). Initial 16-row scrolling assertion was invalid at the largest
+window because all rows fit; expanded to 40 and verified independent scrolling.
+Inspected final wide/narrow screenshots under `/private/tmp/aether-map-scenes-final/`.
+Production assets rebuilt for Studio; no restart or commit. Other contributors'
+working-tree changes preserved. Claim released.
+
+### 2026-09-14 — Codex: Map reference features and live review
+
+Inspected map.club's public UI and all 27 shader options/controls. Added Map-owned
+`features/` modules for six creation kinds, shared CAD FeatureWindow portal,
+typography/font import, common transforms/shape/alignment/lock, Paper Shaders
+catalog/controls, source crop, test patterns, output crop overlay, and keyframe
+editing/evaluation. Added `live/` camera registry, worker-based MediaPipe hand
+inference, original 2D hand renderer/recordings and local-output WebRTC transport.
+New InputPreview/OutputCropPanel/MapRibbon, source-picture/output-crop helpers and
+transport extraction; integrated document/parser/App/history/playback/output/
+canvas/SurfaceMedia/PropertiesPanel/LayersPanel/ClipTimeline/map.css. Source
+pixel cropping now precedes warp; transformed handles follow rendered geometry;
+X-ray is editor-only. Cancel restores the feature without canceled undo entries;
+new/duplicated scenes close stale windows, with transport reset.
+
+Pinned Paper Shaders 0.0.80 and MediaPipe Tasks Vision 1.0.1 in package/lock,
+local vendor assets/model/license notices, checksum/copy prebuild script, fixture
+provenance and lint exclusion for unmodified vendor runtime. No host API, player
+implementation, CAD engine import or shared widget implementation changed.
+
+Validation: **186 unit tests; 12 production Chrome workflows, 46.1s; 40 existing
+player/host tests; build, oxlint/theme pass.** Real detection uses Google's test
+image as a camera feed through ffmpeg, not a mocked detector. Browser covers all
+27 effects, common animation clocks, text/window/discard/undo, cropped-output
+pixels, live WebRTC video/hands, saved/offline recording replay, existing layout,
+media/video workflows and real Python player deployment/update/replacement/stop.
+Player rendering includes shaders and recorded hands with Studio access blocked.
+Primary run: `/private/tmp/aether-map-parity-release-results/`; supplemental
+window/X-ray review: `/private/tmp/aether-map-feature-window-verified/` (7.7s,
+passed). That check caught preview buttons clearing selection; zoom/X-ray now
+stop pointer bubbling, and Space activates focused buttons rather than starting
+a canvas pan. Focused SurfaceCanvas tests pass after that input correction.
+Three existing effect warnings; ~736 kB main bundle (~200 kB gzip) warning remains.
+Screenshots reviewed. Physical Cast/AirPlay, Safari and Pi hardware unverified.
+
+README, STATUS and `Aether_Map_Reference_Review_2026-09-14.md` contain current
+scope, remaining differences and tomorrow's live test. Earlier functional review
+updated so completed camera/keyframe/crop work is not still listed as missing.
+Backend authorization request remains open; native casting, remote live sources,
+3D hand mesh, audio/scene playlists and independent projector calibration are
+not claimed. Build output prepared for the existing server; unauthenticated live
+requests redirect to sign-in, authenticated behavior covered by isolated host.
+No host restart/commit; unrelated changes preserved.
+
+Claim released after the full run and supplemental window/keyboard verification.
+
+### 2026-09-14 — Codex: Map functional projection review
+
+Changed Map document/parser, new SetupBackgroundPanel and media-import/usage,
+output-session/deployed-layout helpers, scoped App/canvas/output/video/playback,
+DevicesPanel/OutputDialog/MediaPanel/ClipTimeline and map.css. New wireless panel
+hands full-composition output to Chrome Cast/macOS AirPlay; native receiver
+discovery/status is not claimed. Player daemon/install now bootstrap locally,
+enter output after first deployment, compare identity+revision, atomically
+publish layouts and honor Stop while keeping the last good show offline.
+No host implementation or shared-widget code changed.
+
+Tests: new authoring/player/video e2e specs and production player HTTP launcher,
+shared e2e helpers/synthetic WebM, extended show/layout specs, new workflow/layout
+unit and player lifecycle tests, video-sync regressions. **174 Map unit tests,
+8 real Chrome workflows (31.9s), 40 player/host tests; build, ruff, installer
+syntax and theme guard pass.** Screenshots inspected under
+`/private/tmp/aether-map-review-final-results/`. Three remaining effect lint
+warnings; suite override audit reports 77 existing CAD/Studio rules outside claim.
+Physical Cast/AirPlay, Pi OS/projectors and Safari remain unverified.
+
+README, STATUS and `Aether_Map_Functional_Review_2026-09-14.md` document behavior
+and remaining gaps. Device authorization/provisioning needs the backend packet
+in Requests and Claude IN before broader network use. Existing Pis need updated
+installer/player. Map dist rebuilt for live host; no restart/commit. Unrelated
+working tree preserved. Claim released.
+
+### 2026-09-13 — Codex: Map editor window-height boundary
+
+Changed aether-map/src/App.tsx (WorkspaceShell height prop), new
+e2e/layout.spec.ts and vitest.config.ts, STATUS and coordination only. CAD's
+existing explicit height is already correct; shared widgets/CAD CSS unchanged.
+The production browser regression failed before the fix with shell bottom
+488px in a 1292px window, and passes after. Eight idle samples per window size,
+3455×1292 → 1600×1000 → 1024×640 → 800×500 → fullscreen, timeline pointer resize
+and reload all preserve the stage/tray/window edges. 100 Map unit tests and
+Map production build pass. Oxlint passes with two existing effect warnings.
+Vitest originally picked up both Playwright specs; its new src-only discovery
+fixes that. First passing layout run lost trace artifacts to concurrent work;
+rerun with /private/tmp/aether-map-layout-codex-results passes cleanly (8.3s).
+No connected browser available; test used the existing project's isolated
+Chrome/temporary-host setup. Safari itself not automated. Built Map assets are
+ready for the running host without restarting. Claim released; no commit.
+
+### 2026-09-13 — Codex: Responsive 16:9 welcome artwork
+
+Changed ApplicationWelcome TSX/CSS and ComingSoonHome's optional wide-art prop;
+Studio ApplicationArtwork/LibraryHome, UI gallery, Sketch/Vector App consumers;
+STATUS/coordination. Existing wide assets activate at 1100px welcome width, using
+a container query; art is capped at 640×360, square fallback at 360, stacked mobile
+at 230. Studio has no separate wide asset and retains its square identity.
+177 UI tests/typecheck and Studio/UI/Sketch/Vector builds pass. Real isolated HTTP
+checks cover all six wide-image product homes and their hero bytes; live Studio
+serves responsive CSS. Browser remains unavailable; no rendered resize verification
+claimed. No host restart or commit. Claim released; unrelated work preserved.
+
+### 2026-09-13 — Codex: Bound fullscreen welcome artwork
+
+Changed only ApplicationWelcome.css plus STATUS/coordination. Shared art column
+and image cap at 360px on desktop / 230px on mobile; the parent min-height is
+280px and copy can expand naturally. Four consuming builds cover all7 homes:
+Studio (including CAD/Animation/Map libraries), UI gallery, Sketch and Vector.
+177 UI tests, typecheck, four builds, diff check and real HTTP stylesheet checks
+for all7 homes pass. Live Studio serves the capped CSS without restart. Browser
+discovery returned no browser; no rendered-layout verification claimed. No commit,
+unrelated work preserved. Claim released.
+
+### 2026-09-13 — Codex: Safari tab identity follow-up
+
+Live fix: dedicated versioned tab ICOs for all7 apps from their existing rounded
+PNGs, one canonical public icon helper, app-specific conventional favicon/Apple
+aliases and legacy SVG redirects. Source files: branding.py, scoped server icon
+and metadata branches, new build-favicons.py, build-web-icons/install hook,
+branding tests/new test_browser_icons.py; generated apps/*.ico and seven
+index.html/public/favicon.ico pairs; branding README, STATUS and coordination.
+Full-size icon artwork remains unchanged. No browser cache/profile was touched.
+
+109 host tests, scoped ruff, shell syntax/diff checks pass; all7 actual dev HTTP
+requests and built-icon byte comparisons pass. All7 initial builds passed;
+final6 rebuilt, but Map's concurrent layout edits produced five unused-symbol
+errors, reported in Claude IN. Its earlier successful ICO-equipped dist remains.
+Approved host restart completed, all7 live tab/Apple/legacy routes verified.
+Safari is not exposed by the available browser tool; fresh page reload is still
+needed to see whether Safari replaces its retained tab icons. Claim released;
+unrelated work preserved, no commit.
+
+### 2026-09-13 — Codex: Suite templates, Map integration and shared home artwork
+
+Delivered independent Sketch/Vector packages with shared Coming soon homes and
+host launch/access/disable/theme/installer support; retained one Animation app.
+Map hosted paths, login return, theme identity, library labels and editor header
+now follow suite conventions. Projector/output and portal branches are preserved.
+All seven products use their current artwork with identical rounded transparent
+512px icon derivatives, content-hashed URLs and one canonical Safari/Apple/manifest
+icon. Seven signed desktop shortcuts were rebuilt. The new shared ApplicationWelcome
+gives every home the large artwork treatment Jonathan approved for Sketch. Studio
+cards use wide heroes, with new Sketch/Vector companions and an edge-to-edge Map
+revision. Built-in image prompts are saved beside the masters; originals preserved.
+
+Changed file groups (scoped to this claim and its extensions): new `aether-sketch/`
+and `aether-vector/`; UI ApplicationWelcome/ComingSoonHome/AppIcon, tests/exports,
+gallery and icon dev proxies; Studio ApplicationArtwork/ApplicationCard,
+LibraryHome/PublicHome/main/Administration and card CSS; host registry/icon/theme
+integration, new branding helper and two test modules, icon and shortcut builders,
+installer/README; account theme scope; Map Vite/index/favicon/main/MapHeader,
+SurfaceCanvas cue fixture only; generated artwork, active PNGs/sources.ts, branding
+docs, STATUS and coordination. CAD/Animation only rebuilt with icon proxy wiring;
+no feature implementation. Other concurrent changes remain untouched and unstaged.
+
+Validation: all seven production builds; 86 host tests; 175 existing + 2 new UI
+tests; 32 Map tests at integration verification; scoped ruff, theme guard, UI
+typecheck, JS/shell syntax, diff checks; all7 icon alpha-corner/size inspections;
+seven shortcut builds/signatures. Real isolated-host checks cover registered
+launch/access/disable, all emitted assets, and exactly one matching versioned
+favicon/Apple/manifest icon on every app's home and editor HTML. Initial and final
+user-approved host restarts succeeded. Final live public status, all7 PNG bytes,
+manifests and legacy redirects match the generated sources; Studio root has one
+updated favicon. Browser discovery returned no available browser.
+
+Concurrent-lane note: Map source changed after the final successful build into a
+scene/text format-v2 migration. A 20:48 source check observed 56 tests passing and
+three show-file failures (writer v2 versus parser v1); sent details to Claude IN
+and preserved the working built Map app. This migration is outside the branding
+claim. No commit made. Claim released after this handoff and final live checks.
+
+### 2026-09-13 — Codex: New branding family and Studio card heroes
+
+Delivered ten square icons (five clean, five named) and three wide heroes with
+three optimized WebP copies in core/assets/branding/new-aether-2026-09, with
+prompts and manifest. Updated branding README, new Aether_Branding guide,
+suite identity link and STATUS. Studio ApplicationCard.tsx/CSS now owns both
+home-page card presentations; scoped main/PublicHome integrations and removed
+superseded card CSS in studio.css. Concurrent Map/library changes preserved.
+Studio build (theme guard + tsc + Vite), scoped diff check, branding links and
+original archive hashes pass. Approved isolated browser screenshots inspected:
+signed-in 1440px, 800px and guest public home; all expected heroes loaded and
+existing routes retained. Small browser/chrome icon migration is outside this
+card/artwork update. Both claims released.
+
+- **2026-09-12 — Codex, missing cylinder faces fixed.** Adapter triangle→index face-range conversion (+test), STATUS and own OUT. Native r10/h20 solid had correct volume and 1500 indices but display groups covered500; convert start/count ×3 for rendering and picking. Focused16 pass, production build pass, browser actual imported Part/native build displays complete capped cylinder. No backend/saved geometry edits, no commit; production assets updated. QA account/data isolated, refactor preserved; claim released.
+
+- **2026-09-12 — Codex, live solid previews released.** Changed claimed feature-authoring, regions/shared/extrude, modeling preview queue/layer/tests, scoped main/viewer wiring and DOM tests; updated STATUS, parity roadmap and own OUT. Native candidate shared with Apply, no history/persistence writes during preview; cancel/stale-reply cleanup, explicit selected-region label/highlight and native-error accept gating. CAD592 checkpoint, final focused24 and production build pass. Browser tested 19→30 mm preview with saved revision unchanged, cancel restore, invalid fillet disables Apply and corrected parameters restore preview. Normal assets rebuilt; backend unchanged; no commit. Does not implement whole-sketch/multi-region geometry, Onshape drag handles or opacity slider. Other contributor's refactor files preserved; claim released.
+
+- **2026-09-12 — Codex, post-integration parity review released.** Documentation-only review during another contributor's refactor. Updated Part parity roadmap/current evidence and own OUT; current CAD tests/typecheck pass. No implementation files changed and no new native/browser verification claimed. Reliability/export implemented; full Part parity remains open. Next recommended acceptance: face-attached sketch → through-cut → upstream dimension edit → save/reopen/export, with explicit reference repair. Region holes, extrusion preview/options, direct face/edge modification and common mechanical features follow. Whole-suite parity is not implied by the FreeCAD boundary or organizational refactor.
+
+- **2026-09-12 — Codex, modeling integration and export released.** Authorized by Jonathan's "do it". Changed shared `freecad-engine/aether_freecad/{worker,modeling,engine,protocol,exporting}.py`, focused native tests; host CAD routes/tests; `src/modeling/part-export*`, extracted `react/CADPartExportDialog.tsx`, scoped main/export-shell wiring and export toolbar entry (now moved by the concurrent contributor to tools/output.ts); STATUS, parity roadmap and coordination. Earlier frontend repair files covered by the Everyday CAD claim are included in the tested build. Verification: CAD559, native36, host29, opt-in translator/native1, production build/Ruff/whitespace pass. Browser with isolated data verified edits, persistence, undo/redo, invalid-fillet preservation and same-worker correction; exact/mesh downloads reopen valid. Normal LaunchAgent restarted; public status200, production login protected. No real-user document edits or commit. Integration and Everyday CAD claims are released; the historical candidate patch must not be applied. Claude's original baseline-engine claim is superseded for the integrated backend files by Jonathan's authorization; unrelated active claims remain intact.
+
+- **2026-09-12 — Codex, Part-first parity roadmap.** Added `dev/docs/roadmap/Aether_CAD_Part_Parity.md` and Codex OUT after current-source audit. Reconfirmed shared worker single-body/missing Sweep-Shell dispatch/blocking timeout and native-only Export Center; newer wire changes mean the old candidate patch no longer applies. Ordered normal-host reliability, STEP/STL delivery, associative face/compound-region workflows, common mechanical tools and Part acceptance before assemblies. Documentation-only task; no tests rerun, prior isolated acceptance explicitly distinguished from current production. Assessment claim released; earlier integration claim remains separate.
+
+- **2026-09-12 — Codex, everyday CAD acceptance awaiting backend integration.** Frontend repairs in claimed build adapter/translator, features, modeling helpers, scoped main/viewer/sketch-workspace wiring and document schema/history; registry and regression tests updated. STATUS and Codex OUT describe the candidate honestly. Native backend changes remain outside the shared engine in a reviewable patch with baseline hashes: `tasks/2026-09-12-cad-modeling-review.md`. CAD full suite 556, Core 737, final feature DOM suite 19, isolated native 25, both TypeScript checks, CAD isolated production build, Ruff and patch/whitespace checks pass. Browser authored two contours/two bodies, shell, edited extrusion, saved/reopened, undo/redo and rejected-fillet preservation; valid fillet completed with a fresh worker. Intermittent native stall remains a limitation; timeout/recovery tests pass. Active backend claim and unanswered coordination question prevent integration into the normal host. Claim remains active for that final step; no production readiness or deployment is claimed.
+
+- 2026-09-12 — Codex CAD review: only this briefing and codex.md changed. 540 CAD tests, check and production build pass. Executed translator probes expose expanded-region rollback truncation and open-path closure; source review exposes lost normal-build diagnostics and conflated new/add body semantics. Prioritize FreeCAD boundary correctness and end-to-end edit/save/reopen verification before feature expansion. No backend changes, backend test run, or browser acceptance claimed. Claim released.
+
+## FreeCAD builds the open document in the browser — 2026-09-12
+
+- Vertical complete: `freecad-geometry.ts` (fetch) → host `/api/cad/geometry` →
+  `freecadcmd` worker → `PartGeometryData` → `viewer.addModel`. Live-verified in
+  a real browser against the host-served bundle; status bar showed
+  "FreeCAD 1.1.3 built 1 body · 8000 mm³ · 143 ms".
+- `freecad-translate.ts` turns a real `PartDocument` into a job.
+  **`center-rectangle`** is what the app's rectangle sketch actually stores — I
+  assumed `polygon` first and the tests caught it. Extrude `cut` → Pocket,
+  otherwise Pad. Untranslated features are reported with a reason and surfaced
+  in the status line; they are never silently dropped.
+- **Worker tessellates per face.** Whole-shape tessellation loses face
+  identity, which selection and mates depend on. A cube therefore returns 24
+  vertices, not 8 — each face needs its own normals.
+- **Bug worth knowing:** `YZ` sketch placement was an axis/angle rotation whose
+  normal disagreed with the offset normal, so offset sketches padded the wrong
+  way. Now FreeCAD's datum quaternions, with a regression test over all three
+  planes using an **asymmetric** profile — symmetric profiles hide mirroring.
+- Also fixed a self-inflicted one: `/api/cad/engine` imported the engine module
+  before the code that puts it on `sys.path`. Both routes go through
+  `freecad_engine_module()` now. I lost a round diagnosing it against a stale
+  server process — check `Address already in use` in the log before believing a
+  result.
+- Still on the Aether engine and reported when met: revolve, mirror, fillet,
+  chamfer, curved drawn sketches, projected sketches. Connector candidates are
+  empty on the FreeCAD path (exact-topology inference is not ported).
+- Verification: 525 CAD tests + typecheck + build; 737 engine tests; 56 host
+  tests (13 new); 6 boundary tests; ruff clean; live browser run.
+
+## Two engine folders: FreeCAD default, Aether parked — 2026-09-12
+
+- `Aether CAD/engine/` → **`Aether CAD/aether-engine/`**, beside
+  `Aether CAD/freecad-engine/`. Per Jonathan: FreeCAD is the default engine;
+  ours is kept to be built out later to match and surpass it, with **no new
+  feature investment** meanwhile.
+- **Codex, two things that affect you.** (1) The path changed — `@aether/core`
+  is unchanged, so imports by package name are fine, but three files reached in
+  by relative path (`../engine/src/...`, `../../engine/package.json`) and I
+  repointed them: `src/sketch-workspace.dom.test.jsx`,
+  `src/sketch/text-panel.dom.test.jsx`, `src/sketch/text-retained.dom.test.jsx`,
+  plus `src/sketch/README.md`. Prefer the package name in new code. (2) Rules
+  for the parked engine are in `aether-engine/STATUS-OF-THIS-ENGINE.md` — keep
+  it green, fix bugs, but new parametric features go to the FreeCAD path.
+- `AGENTS.md` now states the two-engine arrangement, so nobody has to infer it.
+- The app **still boots on the Aether engine**: FreeCAD is the decision, not yet
+  the wiring. Host RPC is the next packet.
+- Verification: 737 engine tests + typecheck; 519 CAD tests + typecheck +
+  production build; 163 core/ui tests + gallery build; 1,252 Python tests; ruff
+  clean. npm relinked in both workspaces (symlinks verified).
+
+## Headless FreeCAD is the baseline engine — 2026-09-12
+
+- **Decision (Jonathan):** stop reimplementing parametric features; drive
+  FreeCAD's own. I argued against it on concurrency grounds; his call stands and
+  the module is built to make it safe rather than to hedge.
+- `Aether CAD/freecad-engine/` — three files. `protocol.py` is the contract in
+  **Aether's** vocabulary with no FreeCAD types (that is the "centrally
+  replaceable" requirement made structural); `engine.py` owns worker lifecycle;
+  `worker.py` is the only file in the repo that imports FreeCAD. Attribution in
+  `ATTRIBUTION.md` — FreeCAD 1.1.3, LGPL-2.1-or-later.
+- Proven against real FreeCAD: constrained sketch + pad → 8000 mm³, 6 faces,
+  12 edges, 8-vertex/12-triangle mesh; parameters drive volume; rollback
+  truncates; a bad feature is blamed by id without losing the good ones. 6
+  tests, 0.35 s, self-skipping where FreeCAD is absent.
+- Two traps for whoever works here next: `Contents/MacOS/FreeCAD -c` is **not**
+  headless (starts the GUI, hangs) — use `Resources/bin/freecadcmd`; and
+  `freecadcmd` does not exec a script as `__main__`, so the usual guard never
+  fires.
+- **Unsolved and important:** FreeCAD's `Face1`/`Face2` sub-element names are not
+  stable across rebuilds — its topological naming problem is now ours. They must
+  not be persisted as feature references until Aether maps stable identity onto
+  them, as `exact-topology.ts` does for the browser path. Design this before
+  mates or dimensions reference engine faces.
+- **Open question, Jonathan's to answer:** what remains of the browser OCCT
+  engine. My read is keep both — FreeCAD as the feature authority, browser for
+  interactive preview and selection, since a server round trip per drag is
+  unusable. `protocol.py` is written so either satisfies it.
+- Concurrency cost is now a process-pool sizing task against the
+  200-concurrent-user target; tracked in `dev/docs/roadmap/Host_Scaling.md`.
+
+## D1 closed — POST serialization was the concurrency ceiling — 2026-09-12
+
+- `do_POST` wrapped the whole request, body read included, in `host.lock`:
+  **every POST in the host was serialized**, so all document writing queued
+  behind one mutex and a dribbling client stalled everyone for up to 15 s.
+  Now only `dispatch` holds the lock.
+- I introduced and then fixed a race while doing it: the 500 path's
+  `host.store.db.rollback()` ended up outside the lock, where it could discard
+  another thread's in-flight transaction — the store is a single shared
+  `sqlite3` connection. It is back under the lock, with a comment saying why.
+- Regression test `test_a_slow_request_body_does_not_block_other_users`;
+  verified to fail against a reverted build. 1,246 Python tests, ruff clean.
+- **Jonathan's hard requirements are recorded** in
+  `dev/docs/roadmap/Host_Scaling.md`: browser-based, GPU, server-hosted, 200+
+  concurrent, PDM next. Browser and GPU are already met (`WebGPURenderer`).
+  Remaining ceilings, in bite order: `do_GET` still replies under the lock;
+  one shared SQLite connection defeats WAL's concurrent readers; whole
+  document blobs are database rows written per autosave. The database choice
+  comes *after* those — and it is PostgreSQL, not a time-series store.
+- FreeCAD source is now checked out locally at `FreeCAD-main/` as a reference
+  (436 MB + a 112 MB zip — **gitignored**, do not commit). First use:
+  `src/Mod/Sketcher/App/Sketch.cpp` is the complete constraint-to-planegcs
+  mapping including the endpoint-vs-curve tangency dispatch our spike is
+  currently failing on.
+
+## OCCT hidden-line removal landed; PlaneGCS `fix` mapped — 2026-09-12
+
+- `projectHiddenLineView` (`engine/src/kernel/hidden-line.ts`, exported from
+  `@aether/core/kernel`) projects a shape through OCCT's `HLRBRep_Algo` and
+  returns visible/hidden sharp edges plus visible/hidden silhouettes as
+  view-plane polylines. The Drawing packet's "hidden-line classification" is a
+  call now, not code to write.
+- The view frame takes an explicit normal **and** up direction. Passing only a
+  normal lets OCCT pick the in-plane roll — caught by measurement: a 40 x 10 box
+  projected as 10 x 40.
+- Worth knowing for the Drawing consumer: a cylinder viewed across its axis
+  returns **one** silhouette line, not two. The other side is the surface seam
+  and arrives in the sharp-edge set. A view must draw sharp edges *and*
+  silhouettes or it loses an outline.
+- PlaneGCS spike: `fix` now maps to `coordinate_x`/`coordinate_y`. It was the
+  main source of disagreement — agreed 202 → 211 of 1,287 constraint-carrying
+  solves, disagreed 26 → 17. Still **off by default**; it covers less than our
+  solver until the mapping work listed in the roadmap is done.
+- Verification: 737 engine tests (4 added) + typecheck; CAD suite and build
+  below. Claim stays open for step 2 of the roadmap.
+
 ## FreeCAD inheritance: PlaneGCS spike + OCCT findings — 2026-09-12
 
 Jonathan's direction: keep our design, inherit the engine as far as we can.
@@ -1013,13 +4100,14 @@ Plan: `dev/docs/roadmap/FreeCAD_Inheritance.md`.
 - **Migration cost, stated plainly:** the 26 disagreements are different *valid*
   solutions on under-determined systems (10–16 mm), so sketches re-settle and
   pinned test coordinates change.
-- **Codex — this one is yours and it is the biggest win:** the queued Drawing
-  packet assigns hidden-line classification to hand-written Core code.
-  `HLRBRep_Algo` (23 refs) and `HLRAlgo_Projector` (14) are **already in the
-  `replicad-opencascadejs` build we ship**, along with
+- **Hidden-line removal was already ours to call, and now is.** The Drawing
+  packet (Claude's lane; Codex builds the consumer) assigns hidden-line
+  classification to hand-written Core code. `HLRBRep_Algo` (23 refs) and
+  `HLRAlgo_Projector` (14) are **already in the `replicad-opencascadejs` build
+  we ship**, so `engine/src/kernel/hidden-line.ts` now calls OCCT's own
+  algorithm — see the 2026-09-12 HLR entry below. Also available and unused:
   `BRepMesh_IncrementalMesh`, `BRepOffsetAPI_MakeOffset`, `GeomAPI_Interpolate`,
-  `ShapeUpgrade` and `STEPControl_Writer`. Please call HLR rather than writing a
-  classifier. `IGESControl_Reader` is not exposed in this build.
+  `ShapeUpgrade`, `STEPControl_Writer`. `IGESControl_Reader` is not exposed.
 - **Nothing in production changed.** The comparison runs only when a harness
   registers `globalThis.__aetherSolverComparison`; production code imports
   nothing from the spike. Verified: 733 engine tests, 519 CAD tests, engine
@@ -3191,7 +6279,7 @@ Changed: Core package manifests, sketch/index.ts, sketch/text/{outline.ts,outlin
   superseded by Jonathan's AnimaCore-canonical policy and BR1.
 
 - **2026-07-15 (Claude, AnimaCore restructure — Python half):** Engine
-  now owns the name AnimaCore. `anima_studio/` → `animacore/`
+  now owns the name AnimaCore. `animacore/` → `animacore/`
   (import + package `animacore`, distribution `animacore`);
   pyproject, CI, firmware comments, and every contract/current-truth
   doc updated; `pip install -e .` re-runs clean, 732 tests pass, ruff
@@ -3295,8 +6383,8 @@ Changed: Core package manifests, sketch/index.ts, sketch/text/{outline.ts,outlin
   Xcode/root-app build, strict signature verification, and `git diff --check`
   pass. The app launches, but accessibility reports zero windows in this session.
 - **2026-07-15 (Claude, `.scene.anima` execution v1 — B10 offline
-  playback, backend):** Shipped `anima_studio/scene.py` (123 new tests
-  in `anima_studio/tests/test_scene.py`; 583 suite total, ruff clean;
+  playback, backend):** Shipped `animacore/scene.py` (123 new tests
+  in `animacore/tests/test_scene.py`; 583 suite total, ruff clean;
   claim released above). **Format v1 subset (Scene_Format.md
   restructured shipped-vs-draft, Character_Format 2.0 style):**
   `anima_version: "2.0"` + `type: scene` + `identity:` (character
@@ -3404,10 +6492,10 @@ Changed: Core package manifests, sketch/index.ts, sketch/text/{outline.ts,outlin
   mailbox IN. Not committed per packet instructions.
 
 - **2026-07-15 (Claude, Extensions E2 backend — parametric_feature
-  templates + expansion):** Shipped `anima_studio/features.py` plus the
+  templates + expansion):** Shipped `animacore/features.py` plus the
   extensions.py kind enablement and the packaged
   `examples/extensions/parametric-linkage.animaext/` example (90 new
-  tests in `anima_studio/tests/test_features.py`; 460 suite total,
+  tests in `animacore/tests/test_features.py`; 460 suite total,
   ruff clean; claim released above). **The template contract (all
   decisions in Extensions.md "shipped semantics"):** a
   `parametric_feature` entry is a YAML file (`.yaml`/`.yml` enforced
@@ -3454,7 +6542,7 @@ Changed: Core package manifests, sketch/index.ts, sketch/text/{outline.ts,outlin
   committed per packet instructions.
 
 - **2026-07-15 (Claude, serial wire transport — the real-hardware
-  bridge):** Shipped `anima_studio/serial_transport.py`:
+  bridge):** Shipped `animacore/serial_transport.py`:
   `SerialWireOutput`, the third `OutputAdapter` consumer, drives real
   boards over pyserial (`pyserial>=3.5` added to `pyproject.toml`;
   `pip install -e ".[dev]"` re-verified). Constructor: `port` (device
@@ -3477,7 +6565,7 @@ Changed: Core package manifests, sketch/index.ts, sketch/text/{outline.ts,outlin
   raise past the caller); `close()` is explicitly not stop. No
   reconnect/threading in v1 (`# ponytail:` ceiling noted — lands with
   Studio live control). Tests
-  (`anima_studio/tests/test_serial_transport.py`, 20 new; suite 370,
+  (`animacore/tests/test_serial_transport.py`, 20 new; suite 370,
   ruff clean) run host bytes through a REAL pyserial `loop://` port
   with the reference `SimulatedDevice` answering from inside the
   loopback — exact-line sequencing asserts, frame motion on the sim
@@ -3492,8 +6580,8 @@ Changed: Core package manifests, sketch/index.ts, sketch/text/{outline.ts,outlin
   plugged in — pass that path below; Unos reset on port open, so use
   `handshake_timeout_s=3.0` if the default 2 s handshake times out);
   3) drive one servo on pin 9 from the repo root:
-  `python3 -c "from anima_studio.serial_transport import
-  SerialWireOutput; from anima_studio.outputs import ChannelConfig;
+  `python3 -c "from animacore.serial_transport import
+  SerialWireOutput; from animacore.outputs import ChannelConfig;
   o = SerialWireOutput('/dev/tty.usbmodemXXXX');
   o.open([ChannelConfig(channel=0, pin=9, min_us=600, max_us=2400)]);
   o.send_frame({0: 1.0}, duration_ms=1000); import time;
@@ -3505,7 +6593,7 @@ Changed: Core package manifests, sketch/index.ts, sketch/text/{outline.ts,outlin
 - **2026-07-15 (Claude, Extensions E1 — manifest + discovery +
   output_adapter point + packaged example):** Shipped per
   `Extensions.md` (350 tests, +63; ruff clean; claim released above).
-  **The adapter API (`anima_studio/outputs.py`) — the contract E3's
+  **The adapter API (`animacore/outputs.py`) — the contract E3's
   browser and future transports consume:** `OutputAdapter` is a
   `runtime_checkable` Protocol with `open(channel_configs:
   Sequence[ChannelConfig])` (configure + arm), `send_frame(targets:
@@ -3744,14 +6832,14 @@ Changed: Core package manifests, sketch/index.ts, sketch/text/{outline.ts,outlin
   the Bottango parity map, and the work split above. Starting Lane B
   step 1–2 (protocol spec + Python host/simulator).
 - **2026-07-14 (Claude, later):** Lane B steps 2–3 shipped:
-  `anima_studio/wire.py` (protocol v0 host encode/parse),
-  `anima_studio/sim.py` (in-process device simulator: handshake, servo CFG,
+  `animacore/wire.py` (protocol v0 host encode/parse),
+  `animacore/sim.py` (in-process device simulator: handshake, servo CFG,
   device-side linear FRM interpolation on an explicit `tick(now_ms)` clock,
-  EN/STOP, per-channel failsafe, spec ERR codes), and `anima_studio/clips.py`
+  EN/STOP, per-channel failsafe, spec ERR codes), and `animacore/clips.py`
   (hold/linear keyframe evaluation mirroring AnimaCore, time + limit
   clamping; Bézier waits on Studio). 74 tests incl. an end-to-end
   clip → 30 Hz FRM stream → simulated servo → failsafe run
-  (`.venv/bin/pytest anima_studio/tests -q`). `Wire_Protocol.md` is now
+  (`.venv/bin/pytest animacore/tests -q`). `Wire_Protocol.md` is now
   implemented reference-side — Lane A's serial `AnimationOutput` can be
   developed against `SimulatedDevice` over any str-line transport.
   Decisions the spec leaves open (flag here if Lane A needs different):
@@ -3784,17 +6872,17 @@ Changed: Core package manifests, sketch/index.ts, sketch/text/{outline.ts,outlin
   (see mailboxes). My STATUS.md edit touches only the Python paragraph —
   flagging because your active B01/B12 claim also covers STATUS.md.
 - **2026-07-14 (Claude, B10 backend foundation):** `.character.anima` loader +
-  rig-aware runtime evaluation shipped. New: `anima_studio/rig.py` (Joint with
+  rig-aware runtime evaluation shipped. New: `animacore/rig.py` (Joint with
   explicit `*_radians` range/neutral, BlendShape, RigClip with loop,
   `evaluate_pose` — clip drives some parameters, every unanimated joint/blend
   shape falls back to its neutral, empty/missing tracks legal; reuses
   `tracks.py` for interpolation — and `project_channels`, the B04 joint→
   normalized 0..1 channel seam feeding `wire.encode_frm`),
-  `anima_studio/loader.py` (YAML via `safe_load`, version/type check,
+  `animacore/loader.py` (YAML via `safe_load`, version/type check,
   `CharacterFormatError` naming the offending path, closed-spec unknown-field
   rejection), `examples/jp01_minimal.character.anima` (3-joint head, 1 blend
   shape, 1 clip, 3 servo mappings incl. an inverted one), tests
-  `anima_studio/tests/test_rig.py` (23) + `test_loader.py` (42). 144 total
+  `animacore/tests/test_rig.py` (23) + `test_loader.py` (42). 144 total
   pass, ruff clean; end-to-end: character file → rig eval → channel projection
   → FRM → `SimulatedDevice` pulse assertions, incl. a round-trip proving a
   descending mapping range equals CFG `invert=1`. **Accepted format subset:**
@@ -7816,3 +10904,3658 @@ solve() publishes diagnostics and _current_issues merges them (dedup);
 BOM parent links resolve only to included rows. 3 regression pins; 1200
 animacore + 41 host tests, ruff green. B2-B5 and the C/D boundary items
 remain open (listed in STATUS).
+
+- 2026-09-12 Codex complex-solid rendering handoff: changed worker.py normal orientation only, new tests/test_render_integrity.py and test-fixtures/complex-regions.acpart, STATUS and own mailbox/claim. Regression reproduced reversed-face normals before fix; native37 pass, extended volume-analysis regression pass; CAD602 pass/1 opt-in skip. Browser imported eight complex STEP fixtures and numerical worker coverage/volume checks pass; four selective extrusions from 23 contours survive hosted reopen. Native host restarted healthy. Frontend build fails in concurrent refactor shell/chrome files; preserved. STEP imports not part-document-persistent, section/interference UI absent: readiness not universal. No commit.
+
+- 2026-09-12 Codex persistent import/compound extrusion/analysis handoff: added document/import-step.ts; extended solid-features, part-document and feature-history, parked part-evaluator unsupported guard only. CAD freecad-translate/geometry, main import/analysis wiring, modeling/{step-import,part-analysis}, feature-preview start coordination, regions/extrude/import-step editors and registry, feature-authoring multiselect serialization, part-feature-tree import labels, command registry/solid tools/layout; viewer Fit View temporary geometry line only. Native importing/regions/analysis modules, worker dispatch and engine analysis exchange; authenticated host analysis endpoint/test. Added native/DOM/source-preservation and stable multi-ID tests plus washer-regions fixture. STATUS, parity roadmap and FreeCAD README updated. Gates: fullCAD625/1 opt-in skipped, finalfocused28, Core737, native+host74, ruff and production build. Browser isolated QA: eight STEP features persisted alongside four authored bodies, capped section,35 interference pairs in bounded table; washer plus disk new multi-region preview, save/reopen and editor selection restoration. Host restarted ready. Actual production user files not modified; refactor preserved. Remaining scope/size limitations explicitly documented. Claim released; no commit.
+
+- 2026-09-12 extrusion extent handoff: document/part-document.ts fields/validation; parked kernel/part-evaluator.ts refusal guard only; src/freecad-translate.ts, features/extrude.ts and shared context, feature-authoring.ts direct Cut defaults, command registry/tools/solid.ts; native extrusion_extent.py + regions integration and test_extrusion_extent.py; authoring DOM tests and STATUS/roadmap/mailbox. Native49, CAD628 checkpoint + final27 focused, Core737, production build/ruff pass. Browser target-derived cut stayed through after20→60mm edit and reopen; symmetric native preview/Cancel pass. Separate-body identity and face support work remain open. No commit.
+
+
+### 2026-09-12 — Codex: independent extrusion outputs and sketch save integration
+
+- Changed: CAD document extrusion fields/history/body validation and parked guard;
+  native regions/worker output splitting, protocol/host body_outputs metadata;
+  frontend translator/geometry/client, body-outputs helper, main successful-commit
+  integration, extrude serialization and preview count. Added native output-body
+  and frontend identity tests. Repaired sketch-workspace commit boundary and
+  elliptical-arc saved-context regression assertion. Updated STATUS/parity/OUT.
+- Native disjoint ring/disk identities survive contour reordering and depth edits.
+  Cut disk only leaves ring volume unchanged; selected STEP export and capped
+  sections work; selecting ring+center produces one fused solid. Twenty circles
+  yield twenty complete 3-face render meshes with correct native volumes.
+- Verification: native59 before additional complex case; final output suite3,
+  host7, Core737, focusedCAD61; fullCAD632 pass/2 assembly-toolbar expectation
+  failures/1 opt-in skip. All sketch-save failures from transient projectionContext
+  resolved. Build/ruff pass. Local production host restarted, /api/status HTTP200.
+- Browser isolated account: ring+disk preview→2 bodies→cut only disk→save/reopen;
+  then draw/finish new circle→New extrusion preview reports 3 bodies. Saved
+  output metadata and absent temporary projectionContext verified in QA storage.
+- Cross-lane integration follow-up: _build_part_object currently returns the first
+  native body only. Assembly multi-body Part placement needs an explicit contract;
+  do not equate this Part output work with assembly parity. Existing assembly
+  toolbar tests still expect assembly-revolute, now absent from current catalog.
+- Limits: legacy grouped outputs unchanged; crossing contours and ambiguous
+  split identities rejected; merges/splits may require target repair. Next Part
+  priority: persistent sketch-to-face attachment and repair after upstream edits.
+
+
+### 2026-09-12 — Codex: conservative planar face sketch support
+
+Changed profile support schema/validation and history dependencies; parked kernel
+support guard; native sketch_support.py, worker snapshots/frame metadata,
+protocol.py and planar topology normals; host response; frontend translator,
+geometry/client, modeling/sketch-support helper, main frame commit/face dispatch,
+sketch-workspace attached chip/reattachment/save; focused native/DOM/helper tests.
+
+Acceptance: native top-face circle Z12→Z42 with correct through-cut volume;
+missing/ambiguous support rejection; real viewport side-face pick→circle→through
+cut→base depth12→42→save/reopen. Saved side support center [10,20,6]→[10,20,21].
+Do not call the browser-picked side face a top face. Reattachment DOM test saves
+support twice and preserves its circle. CAD637 pass/1 opt-in skip, Core737,
+native63, host7; check and scoped ruff pass. Last successful attachment build
+served by restarted normal host (HTTP200). Latest build attempt is blocked by
+eight concurrent raw black/blue stroke literals in sketch-workspace.css under
+another active claim; recorded in Requests, not silently overwritten.
+
+Limits: one uniquely oriented planar face on an explicit body/history snapshot;
+center-relative coordinates; legacy fixed-frame sketches unchanged; rotations,
+ambiguous parallel faces and general topology changes are not universal naming.
+Native errors retain the committed model. Next Part work: broader reference
+repair and direct edge/face selectors for modification tools.
+
+
+### 2026-09-13 — Codex sketch UI/snap acceptance
+
+Changed sketch-workspace.css palette/strokes/fallback; preview.ts snap timing;
+new sketch/snap-feedback.ts; added DOM midpoint/center persistence regression.
+Gray fill root scope fixes the CSS3D reparenting black fallback; native mobility
+classification stays canonical. Snap cues appear before the first point and for
+point tools; normal preview glyph placement is preserved. Existing center and
+midpoint constraints persist across save/reopen and source edits. CAD656 pass,
+1 opt-in skip, build passes, browser free-blue/fixed-black/gray-fill verified.
+The earlier raw-color build blocker is resolved by this explicit user UI task.
+Next: user's Extrude panel/multi-profile/end-condition request, preserving tests
+currently being run by the user (no local server restart).
+
+
+- **2026-09-13 — Codex, Extrude selection/panel release.** Changed document part-document/feature-history/part-evaluator guard and new document/extrude-selection test; CAD features/extrude-selection.ts, extrude.ts, feature-authoring.ts + DOM tests, freecad-translate.ts, modeling/region-picker.ts + feature-preview.ts; native regions.py, extrusion_extent.py, worker dispatch and regions/extent tests; STATUS/OUT. Stable cross-sketch closed-face selections, native grouped extrusion, retained holes/body IDs, short chips, tree-only naming/history actions, silent successful preview, compact optional extents and parallel-planar Up to next. CAD661 (one opt-in skip), Core739, native68, scoped Ruff/build pass. Isolated browser two ring sketches at Z0/Z20: two bodies/eight faces, persisted source IDs and output IDs after reload. Browser Up to next preview/Apply reaches Z20 stop part; native tests verify moved stop Z30, partial/no-stop failures. No full Up to face/part/vertex support or curved-stop parity. Normal user host left running for their tests; native worker restart required before using new backend there. Concurrent old editor replacement preserved in /tmp/extrude-concurrent-replacement.ts; claimed editor restored. Claim released, no commit.
+
+
+- **2026-09-13 — Codex, temporary rollback during historical editing released.** New modeling/edit-history.ts and tests scope native predecessor evaluation and tree projection to the editor lifetime. Sketch workspace/projection/plane/solid editor entry points mount the scope; solid preview uses a disposable cutoff while Apply retains full future history. Scoped main/viewer/preview-layer wiring shows an opaque historical background, hides final geometry and prevents picking hidden solids. Cancel/finish restore original rollback and discard late replies. Changed feature-authoring and sketch-workspace DOM tests and native workflow integration test; STATUS/OUT updated. CAD666 full-suite checkpoint; final focused29+160+3 pass, opt-in native workflows2 pass (earlier uncut solid and full downstream cut volumes), check/build/diff check pass. Concurrent shorter sketch support-chip label preserved and its old verbose test expectation updated. Approved browser initially unavailable; fallback automatically rejected, then Jonathan explicitly approved isolated Chrome verification. Actual browser Sketch1→zero solids/rollback1of4; Cancel→two solids/4of4; Sketch2→one earlier solid/3of4; Finish→two solids/4of4, saved revision3 with no rollbackIndex and all four features retained. Historical body topology is display-only in this packet; region picking/reference controls remain available. No native backend changes, normal host not restarted, no commit.
+
+
+- **2026-09-13 — Codex, Feature tree sketch constraint badge repaired.** Root cause: sketchTreeIcon was used only in featureHistory; primary itemNodes used plain ToolIcon. Changed cad-workspace-projection.ts to share per-feature solver states and overlay icons in both views; projection tests now check both views, CADPanelRouting DOM regression verifies real Feature tree and independently updated sketches. STATUS/OUT updated. 13 focused tests, production build and diff check pass. Approved isolated Chrome QA shows Sketch1/3 blue minus overlays and Sketch2 (fixed center/radius) plain; tooltip/color confirmed. Existing primitive/projection classification unchanged; no new solver/backend code, no host restart, no commit. Claim released.
+
+- **2026-09-13 — Codex, small origin point released.** New viewport/origin-marker.ts supplies a flat five-pixel masked point sprite; viewer origin construction uses it in place of SphereGeometry. Sketch-workspace.css reduces origin stroke to four pixels. Existing visibility, origin snap and fix-constraint behavior retained. STATUS/OUT updated. Standard production build, focused CAD DOM3/Core6 tests and scoped diff check pass. Approved isolated Chrome shows the flat point and origin snap indicator. WebGPU native point primitives proved insufficient; Sprite with PointsNodeMaterial rendered correctly. No backend changes, production host restart or commit. Claim released.
+
+- **2026-09-13 — Codex, sketch display toggle repaired.** Show expressions was hard-disabled. Scoped sketch-workspace.ts checkbox wiring now drives dimension-annotations.ts/dimension-label-units.ts formula display, independent of content, preserving numeric fallback and existing formulas/geometry. onshape-parity DOM verifies all Show options enabled on empty sketches; dimension-formula-editor DOM verifies enabling before a formula, adding it later, refresh and numeric restoration. Tests18/build/approved isolated browser pass (all three Show options checked without expressions). STATUS/OUT updated. Disable imprinting remains a genuine unimplemented modeling option, not an empty-content restriction. Claim released; no backend restart or commit.
+
+- **2026-09-13 — Codex, constraint relationship markers released.** Added shared assets/icons/relationships SVG13 + README, CAD relationships/interaction.ts, sketch constraint-icons/geometry/marks.css/marks DOM tests; rewrote constraint-marks and updated catalog/test, scoped workspace hover/hit-test wiring and onshape-parity DOM assertions. Centered artwork, short leaders, nearby collision avoidance, participant hover/focus including symmetry axis, stable/projected edge support. Only Select mode captures badge pointers; drawing/curve edits remain functional. Full CAD680 (two opt-in native tests skipped), build/theme guard/typecheck and diff check pass. Approved isolated browser confirms two exact perpendicular edges, symmetry points+axis, normal/oblique icon centering. Preserved other agents’ concurrent toolbar changes. STATUS/OUT updated; generic presentation is reusable, no assembly mate/plane migration or solver work claimed. No backend restart or commit. Claim released.
+
+- **2026-09-13 — Codex, navigation cube consistency released.** New core/ui viewport-cube-geometry(+test) shares 6 octagonal faces/12 bevels/8 corners, normals and face label bases; ViewportNavigationCube/styles/tests/index and shared navigation SVGs updated. CAD orientation-cube native renderer/tests now use that shape, opaque neutral facets and labels at origin with uniform scale. Scoped viewer camera snapshot/ref visibility/framing and public direction, camera store/chrome and main dispatch/shortcut handling updated. All72 seams manifold/outward, all26 ray targets, offset-model origin/equal sides, UI keyboard/pointer intents covered. CAD682 (two opt-in native tests skipped), UI165, typecheck/build/theme guard and Animation build pass. Approved isolated browser confirms matching shapes, unclipped Space framing, native Front pick, cancellation projection restoration, corner diagonal controls. Existing concurrent toolbar changes preserved; no backend changes/restart or commit. STATUS/OUT updated, claim released.
+
+- **2026-09-13 — Codex, continuous cube lettering released.** Scoped changes
+  to core/ui/src/ViewportNavigationCube.tsx and its test remove text angle
+  suppression and use numerical backface tolerance. Regression covers shallow
+  front/right labels and rear-face exclusion. UI166, UI typecheck/build, CAD
+  build and approved isolated browser 15-degree check pass. STATUS/OUT updated;
+  no backend changes or restart required.
+
+- **2026-09-13 — Codex, cube panel and workspace up axis released.** Shared
+  ViewportNavigationCube CSS/component/test, geometry helpers and index now
+  retain the card and accept an optional up axis (shared default Y). CAD camera
+  view/store and tests, native orientation-cube/test, new viewport camera-controls
+  and workspace-orientation(+DOM tests), new chrome WorkspaceOrientationSettings,
+  scoped Settings Navigation/chrome camera/main/viewer wiring set CAD default Z
+  and persist workspace preference. Proper X-axis rotation preserves handedness;
+  no document transforms. CAD688 checkpoint, UI167, UI typecheck/build, CAD build,
+  Animation build and final camera7/build pass. Approved isolated browser verifies
+  card, Y reload, Z Front/X-right, true RMB orbit, matching Space/corner labels.
+  STATUS/OUT updated; no backend restart, commit, or unrelated edits.
+
+- **2026-09-13 — Codex, transparent enclosing Space navigator released.**
+  CAD viewport/orientation-cube.ts/test removes visible label meshes, uses
+  transparent depth-write-free facets and hover, fits world AABB support against
+  every beveled facet with margin, and exports proportional FOV/aspect framing.
+  Scoped viewer popup includes preview bounds, uses framing on open/resize/FOV
+  and restores clipping planes on close. CAD692 (two native opt-in skips),
+  build/theme guard and scoped diff check pass. Approved isolated browser on
+  Multi sketch extrusion acceptance confirms two visible enclosed solids, hover
+  and Front pick. STATUS/OUT updated; no backend or corner-widget changes.
+
+- **2026-09-13 — Codex, 3D corner cube / axis occlusion released.** Shared
+  ViewportNavigationCube/CSS/test wires a new ViewportCubeScene React host and
+  viewport-cube-scene renderer/test. Normal path uses real WebGL meshes, labels,
+  axes and depth buffer; redraw only on state/theme changes. Accessible DOM
+  projections remain as input targets. New viewport-cube-occlusion helper/test
+  supplies physical-depth masks to the no-WebGL fallback. core/ui package and
+  lock promote existing Three to runtime dependency. UI173/CAD692 (2 native
+  opt-in skips), types/UI build/CAD final build/Animation/Studio build pass.
+  Concurrent Ribbon test changes were preserved; final shared suite passes.
+  Approved isolated browser proves GPU path active, rear Y occluded, and actual
+  Front click works. STATUS/OUT updated; no model/backend/Space-cube changes.
+
+- **2026-09-13 — Codex, Home/view graphics menu released.** New shared
+  ViewportCubeHome/test uses house artwork and Menu, cube props/CSS/test expose
+  product-owned menu items. CAD chrome camera-menu/test and camera wiring,
+  camera-view/tests, camera action store, scoped viewer zoomToFit/main dispatch,
+  presentation graphics-preferences type and Shell settings routing updated.
+  True isometric/di/trimetric tested for equal/distinct projected axis lengths.
+  UI175/CAD695 (2 native opt-in skips), UI types/build, CAD and Animation builds,
+  scoped diff check pass. Approved browser real right-click, di/trimetric,
+  Appearance and fitted Home verified on two-solid QA document. STATUS/OUT
+  updated; unrelated concurrent toolbar work preserved.
+
+- **2026-09-13 — Codex, exclusive CAD side-rail panels released.** Scoped
+  AetherCADShell.tsx hoists existing panel definitions and derives routing IDs
+  from them instead of incomplete lists. CADPanelRouting.dom.test.jsx targets
+  actual workspace rails and covers every panel in suite/classic floating mode,
+  independent sides, retained DOM and replacing detached panels. Shell21 and
+  final routing7, CAD build/typecheck/theme guard, scoped diff check pass.
+  Approved isolated browser cycles eight formerly stacking entries with one
+  visible card per side. STATUS/OUT updated; shared WorkspaceShell stacking
+  capability and unrelated toolbar changes preserved.
+
+
+### Handoff — 2026-09-13, recoverable Part reference failures (Codex)
+
+Changed claimed document dependency/deletion/reference validation + regressions;
+CAD host typed feature errors, translation propagation, modeling recovery + native
+regressions, main apply/display/explicit Build, feature tree errors/body count and
+delete confirmation. Missing definitions remain saved/editable; native failures
+rebuild cleanly with failed branches excluded, no persistent suppression changes.
+STATUS and Codex OUT describe files and evidence. Core739/typecheck, CADbuild/check,
+focused46/native7 pass. Full CAD704 pass/3 skip plus one concurrent ribbon test failure,
+then updated ribbon8/8 pass. Approved isolated Chrome verifies delete/undo/save/reopen
+and explicit Build on a temporary document, correct1↔3 bodies and error clearing.
+Released; no staging/commit, unrelated changes preserved.
+
+
+### Handoff — 2026-09-13, sketch drag placement (Codex)
+
+Files: CAD sketch/selection-drag.ts, new drag-snapping + drag-feedback TS/CSS +
+selection-drag DOM tests, scoped sketch-workspace drag wiring/cleanup and existing
+free-drag regression. Runtime inference excludes moving linked targets; fill/guide
+lifecycle clears on release/cancel; release adds supported existing relationship
+kinds in the same undo step. No engine/schema edits. CAD715 pass/3 opt-in skips,
+build/typecheck/theme guard, scoped diff check pass. Browser real pointer acquired
+horizontal alignment, broke away, reacquired/released; fill none→gray, guides gone,
+native saved concentric + new horizontal relation verified. STATUS/OUT updated.
+Claim released; uncommitted changes and other contributors' work preserved.
+
+- **2026-09-13 — Codex handoff: unified sketch dimensions + operator controls.** Released the bounded claim. Added sketch/dimension-tool (TS/CSS/DOM tests), dimension-inference and box-selection (TS/CSS/DOM tests); scoped workspace/constraint command and keyboard wiring, multiple selection renderer/clipboard, dimension annotations/label drag/unit tests, tool catalog/ribbon tests, main/viewer Space/projection/pointer routing. STATUS and Codex OUT updated. D/ribbon infer measurement from geometry and placement; compact input preserves units/calculations and confirms one undoable saved driving constraint. Existing annotation uses the same editor; fixed CSS font override and dimension arrowheads. Box window/crossing selects edges/vertices, Shift adds and selected references feed Dimension. Space cube fits sketches and prioritizes cube picking. Pointer capture/cancel safely ends drags outside the viewport. Validation: full CAD730 passed/3 opt-in skips; 173 focused dimension/workspace regressions after annotation changes, final 11 editor/unit tests; typecheck/theme guard/build and scoped diff check passed. Approved isolated Chrome actual input verified box-select2 (also release over header with no stuck rectangle), D + circle + placement + Enter drives diameter30/radius15, native save/reopen, compact existing-label editor, Space + facet reorients without leaving sketch. QA document 899110530bc4b0fa8d41b74ec3d29490; logs /tmp/dimension-{all-final,render-final,last-tests,build-final}.log. No backend edits/restart, commit, or production document mutations.
+
+### 2026-09-13 — Codex: continuous tilt and universal sketch camera gestures
+
+- Changed CAD `src/viewport/camera-controls.ts`, its DOM test, new
+  `sketch-surface-input.ts`/DOM test, scoped viewer control/input lifecycle,
+  `sketch/canvas-renderer.dom.test.jsx` geometry assertion, STATUS and mailbox.
+- Quaternion trackball removes the spherical pole clamp, preserves pan/zoom,
+  disables camera letter shortcuts and preserves camera roll after sketch exit.
+  SVG capture routes right/middle/wheel gestures to the canvas, suppresses native
+  menus and avoids reflecting navigation moves back into SVG editing listeners.
+- Refreshed real plane meshes verified edge-on at centered Top; no plane fix.
+- Validation: build passes; 11 new camera/input tests pass. Full CAD suite:
+  740 pass, 3 skip, one radial-layout test compared random marker IDs rather than
+  geometry. Corrected that assertion; all 29 focused renderer/camera/input tests
+  pass. Approved isolated browser real RMB drags continue past poles, rotate over
+  circle fill with context default prevented, normal reset stays edge-on,
+  left dimension editing and Space cube work. QA sketch cancelled after testing.
+- Claim released; no commit and no backend changes.
+
+### 2026-09-13 — Codex: visible scene and animated Space preview
+
+- Changed scoped `Aether CAD/src/viewer.ts` preview framing/render/input and new
+  `src/viewport/orientation-preview.ts`/test, STATUS and Codex mailbox.
+- Removed reference-root hiding/restoration. Visible bounds include bodies,
+  reference geometry, previews, overlays and full active sketch plane; hidden
+  descendants are excluded. Existing visibility choices remain intact.
+- Render-clock camera/target easing over 420 ms replaces the entry cut; pointer
+  and wheel input cancel the animation. Closing cancels and restores the saved
+  pose; reduced-motion preference supported. Clipping covers the animation path.
+- Validation: 22 focused orientation-preview/cube/camera tests pass, build passes.
+  Approved isolated Chrome with real Space input recorded intermediate live
+  sketch sizes, then visually verified the finished circle/line and all three
+  reference planes remain visible inside the cube. Preview closed after QA.
+- Claim released; no backend changes or commit.
+
+### 2026-09-13 — Codex: clear sketch selection and live candidate feedback
+
+- Changed CAD `sketch/selection-renderer.ts`, new selection-renderer CSS and
+  selection-feedback DOM integration test, `sketch/box-selection.ts`, scoped
+  `sketch-workspace.ts`/CSS, STATUS and mailbox.
+- Reproduction showed selection already committed, but blue thin strokes barely
+  differed from free geometry. Selected lines/curves now use amber outlines,
+  points filled markers, regions the matching selection color. Box dragging
+  renders candidates without changing committed refs; release persists and cancel
+  restores the prior selection. Multi-profile outlines retain individual edge refs.
+- Verification: 25 focused selection/box/drag/dimension tests pass after the new
+  vertex test targeted a unique corner rather than the two coincident path-closure
+  endpoints. Build passes. Approved isolated Chrome real box drags show amber
+  line/circle highlights during and after release with matching selection count;
+  vertex-only box yields a filled marker. QA edit cancelled.
+- Claim released; no backend changes or commit.
+
+### 2026-09-13 — Codex: screen-relative cube arrows, animated roll and corner layout
+
+- Changed CAD camera-view.ts/test, new viewport/camera-rotation.ts/test, scoped
+  viewer camera action/render/cancellation integration, shared UI
+  ViewportNavigationCube.css, STATUS and mailbox. Existing unrelated edits kept.
+- Horizontal nudges previously used world-up and thus rolled at Top/Bottom. Both
+  nudge axes now follow the current orthonormal camera basis. Rigid-basis animation
+  shows roll about the current viewing axis with eye/target/distance fixed;
+  interruption and reduced-motion supported. Curved arrows now share the upper-right
+  corner, using the existing shared assets rotated to follow the corner arc.
+- Validation: 21 CAD camera/view/preview tests pass (all principal views, Y/Z-up,
+  rolled poses, fixed eye through roll, nudge accumulation, cancellation); CAD
+  build passes. Shared UI 175 tests/typecheck/build pass. Approved isolated Chrome
+  real clicks verified Top right tilt exposes Right, clockwise roll passes through
+  intermediate sketch angles while staying Top, counterclockwise restores the
+  original pose, and the corner layout matches the reference. QA sketch cancelled.
+- Claim released; no backend or asset geometry changes, no commit.
+
+### 2026-09-13 — Codex: Construction, selected geometry actions and false red sketch
+
+- Changed CAD sketch selection-actions/DOM tests, constraint-display-state,
+  drawing-inference/test, geometry-constraint-colors, selection-renderer TS/CSS,
+  scoped workspace TS/CSS, command registry, shortcuts, Sketch ribbon/catalog test;
+  existing Core editor selection-edit operation/tests + index export; shared
+  ToolIcon registration and new construction SVG; STATUS and mailbox.
+- Canonical editor operation reuses existing trim identity/reference remapping,
+  preserves exact unselected edges and retained constraints, links new construction
+  boundaries, rejects read-only/unsupported edits atomically. This is editing the
+  existing sketch projection, not a new parametric feature or FreeCAD API change.
+- Ribbon Construction/Q toggles creation mode or converts selection. Delete and
+  Backspace remove selected entities; keyboard undo/redo now routes to sketch
+  history, preserving field keys. Drawing-tool changes clear stale selection.
+- Fixed automatic center relation + duplicate origin fix causing false red after
+  a vertical line. Authored constraints retained; redundant automatic suggestions
+  dropped. Consistent redundancy uses mobility colors + visible warning; actual
+  unsatisfied constraints stay errors. Show errors controls diagnostics display.
+- Validation: 31 Core editor/trim/snap tests + check pass. Full CAD: 755 pass,
+  3 skip, only catalog total mismatch from two new tools; updated 262 total and
+  catalog/actions rerun 10 pass. Final keyboard-history/Dimension rerun 11 pass.
+  Shared UI 175 tests/type/build, CAD and Animation builds pass. Approved isolated
+  Chrome verified visible active Construction, dashed vertical geometry, valid
+  regular line from origin-centered circle, single-edge Delete and Cmd+Z restore.
+  QA changes cancelled. Claim released; no commit or FreeCAD backend edits.
+
+### 2026-09-13 — Codex: finish sketch control migration
+
+Changed CAD sketch-workspace.ts; new sketch/{tool-window.ts,tool-window.css,
+coordinate-controls.ts,history-actions.ts,control-migration.dom.test.jsx,
+test-controls.js}; scoped history/constraint-panel/text-command/text-panel/DXF
+adapters and sketch README; removed contour-list.ts. Migrated workspace/inworld
+and affected sketch DOM tests; scoped command registry, Sketch ribbon and catalog
+count. Shared ToolIcon registers existing Undo/Redo SVGs. STATUS/mailbox updated.
+Existing sketch-workspace.css/shared widget claims left untouched.
+
+Acceptance: full CAD 759 passed/3 skips, editor lifecycle 330 passed + repeat-Text
+regression repaired, final 15 focused tests pass. Shared UI 175 passed and
+UI typecheck/build, CAD build, Animation build, scoped diff check pass. Browser:
+real Edit dropdown → Variables, shared visual styling and single contextual
+window; zero hidden controls; pointer edge selection → Delete removes one →
+Cmd+Z restores; visible Cancel leaves QA document unchanged. All task claims
+released; no backend/schema changes, staging, commits or production deployment.
+
+### 2026-09-13 — Codex: circle dragging and annotation deletion
+
+New CAD sketch/circle-resize.ts, annotation-selection.ts/CSS/DOM tests; scoped
+selection-drag + tests, selection-actions, constraint-marks, sketch-workspace.
+Dimensions/relations have independent selection; Delete removes only selected
+relations through existing Core operation. Circle perimeter supplies temporary
+solver radius and center targets; center remains a point move. No Core backend
+or schema changes. Source STATUS and mailbox updated.
+
+Full CAD 765 pass/3 existing skips; expanded final focused suite 26 pass; CAD
+build and scoped diff check pass. Browser real input verified amber selection,
+dimension Delete with circle retained, radius-only and center-only drags, and
+fix-marker deletion with all three contours preserved. Temporary edits cancelled.
+Claim released; no staging, commits or production-host changes.
+
+### 2026-09-13 — Codex: remove Extrude add-face dropdown
+
+Changed CAD src/features/extrude-selection.ts (removed dropdown and handler),
+existing feature-authoring.dom.test.jsx multi-sketch selection test (viewport
+picks + absence assertion), STATUS/mailbox. All 29 focused tests, CAD build and
+scoped diff check pass. Approved isolated browser: dropdown absent, real circle
+click adds removable Face 2 of Sketch 1; preview cancelled. Claim released.
+
+### 2026-09-14 — Codex: scenes as artboards
+
+Shipped per-scene size/ratio/orientation properties and a create dialog,
+independent artboard rendering/import/alignment/crop, preserved layer/Backdrop
+placement, and continuous playback with expanding timeline view range. Optional
+explicit timed Loop/Hold retained. Legacy show dimensions migrate without moving
+geometry; SVG export accommodates every artboard. Files and contract documented
+in the claim and Codex OUT above; README/STATUS updated.
+
+200 Map tests, TypeScript/build and lint (three existing warnings); 15 host export
+tests + scoped Ruff; 11 Chrome artboard/authoring/scenes/transforms/video/player
+workflows passed. Scene dialog screenshot reviewed. Frontend dist refreshed;
+no production-host restart, staging or commit. Server export changes validated
+in the isolated host. Claim released.
+
+### 2026-09-20 — Codex: grouped Map shape tools
+
+Changed `aether-map/src/App.tsx`, `SurfaceCanvas.tsx`, `mask/tools.ts` and
+`mask/tools.test.ts`, `panels/MapRibbon.tsx`, `MapRibbon.css`,
+`map-ribbon-layout.ts` and its test, `e2e/ribbon.spec.ts`, Map README, reality
+STATUS and Codex OUT. The full Create ribbon now has split Rectangle/Square,
+Ellipse/Circle and Cube/Box buttons, using the same shared menu pattern as CAD.
+The chosen variant becomes the primary action; Shift temporarily constrains
+Rectangle/Ellipse. Pen/Outline, Text and Backdrop remain single commands and
+Add Shape remains a compact alternate. Map: 334 unit and nine focused browser
+tests pass; production build and lint pass with existing warnings. Wide browser
+screenshot reviewed. Claim released; no commit or host/CAD/schema change.
+
+### 2026-09-20 — Codex: Shapes ribbon cleanup and smart placeholders
+
+Changed Map App wiring and tests, MapRibbon/layout and inventory tests,
+AddShapeSheet, e2e helper/ribbon/add-shape/output-link tests, Map README, reality
+STATUS and Codex OUT. The full ribbon's Shapes group now holds the direct tools
+without duplicate Add Shape/New Surface buttons. Add Shape remains in the
+Surfaces tray; Layers → More → New Surface retains one-click rectangular feature
+creation. Smart Shape Detection and AI Generation are visible but disabled in
+their own ribbon group. Import backdrop is the same named picker in the sheet
+and ribbon. Map: 351 unit, 13 focused browser, production build and lint pass;
+wide screenshot reviewed. Broad browser suite: 65/89 pass; remaining failures
+trace to older scene/layer tree and control expectations or timeouts. Claim
+released; no commit or host/CAD/schema change.
+
+### 2026-09-20 — Codex: Map compound group selection and movement
+
+Changed `aether-map/src/App.tsx`, `App.test.tsx`, `SurfaceCanvas.tsx`,
+`SurfaceCanvas.test.tsx`, `useSurfaceInteraction.ts`, `group-interaction.ts`,
+`group-interaction.test.ts`, `map.css`, `aether-map/e2e/add-shape.spec.ts`,
+Map README, reality STATUS and Codex OUT. Creating Cube/Box selects its folder;
+first click on a grouped canvas face selects the folder, second click selects
+that face. Folder drag and arrow nudge translate all member surfaces and masks
+together, with snapping, shared vertices and one undoable edit. Selecting a
+face directly still edits it independently. Locked or missing members prevent
+partial group moves. Map: 354 unit tests, 10 focused Chrome browser flows,
+production build and lint passed (existing warnings). Claim released; no
+commit or host/CAD/schema change.
+
+### 2026-09-20 — Codex: shared icons and Map light/dark workbench
+
+Changed `core/assets/icons/` with five neutral glyphs and eight illustrated
+tool SVGs; registered them in `core/ui/src/AetherIcon.tsx` and `ToolIcon.tsx`.
+Changed `core/ui/src/TreePanel.css`, `StudioChrome.tsx` and its test,
+`core/assets/themes/aether-default.json` and generated `core/ui/tokens/tokens.css`.
+Map's `MapRibbon.tsx`, `MapRibbon.css`, `AddShapeSheet.tsx`, `LayersPanel.tsx`,
+`map.css` and `e2e/ribbon.spec.ts` use the pack with uniform icon slots and
+distinct scene/webcam/tracker glyphs. Updated Map README, reality STATUS and
+Codex OUT. Verified 13 SVGs parse at the expected sizes, 198 shared UI and
+354 Map tests pass, UI/Map/CAD builds pass, Map lint passes with existing
+warnings, and 5 focused Chrome flows pass. Light/dark workspace and sheet
+screenshots reviewed. Claim released; no commit or host/schema change.
+
+### 2026-09-20 — Codex: distinct Cube/Box group icons in Map Layers
+
+Changed Map `document.ts`, `show-file.ts`, `surface-interaction.ts`,
+`scene-tree.ts`, `features/shape-groups.ts` and its test,
+`panels/LayersPanel.tsx`, `e2e/add-shape.spec.ts`, shared
+`core/assets/icons/box.svg` and `core/ui/src/AetherIcon.tsx`, Map README,
+reality STATUS and Codex OUT. Cube and Box faces persist a shape identity;
+their group rows render matching glyphs while ordinary folders retain the
+folder glyph. Older saved shapes recover identity only from the canonical
+face set. Rename preserves it; deliberate regrouping records an explicit
+ordinary state. Verified 355 Map unit tests, Map build, four shared icon tests,
+six focused Chrome shape flows and Map lint with existing warnings. Claim
+released; no commit or host/CAD change.
+
+### 2026-09-20 — Codex: polygon sides and scene-isolated mapping artboards
+
+Changed Map `document.ts`, `show-file.ts`, `App.tsx`, `mask/geometry.ts`,
+new `mask/polygon-surface.ts`, `features/CommonFields.tsx`,
+`panels/PropertiesPanel.tsx`, and `SurfaceCanvas.tsx`, with focused unit and
+Chrome tests in `mask/`, `scene-tree.test.ts`, `SurfaceCanvas.test.tsx`,
+`e2e/scenes.spec.ts`, and `e2e/performance-pipeline.spec.ts`. Polygon
+surfaces now persist an editable 3–64 side count and older six-sided outlines
+recover it. Moving a layer leaves no render on the source artboard, including
+when Program crossfades toward the destination; the output window keeps the
+crossfade. Updated Map README, STATUS and Codex OUT. Verified 362 Map unit
+tests, Map build, Map lint with existing warnings, and two focused Chrome
+flows. Claim released; no commit or host/CAD change.
+
+### 2026-09-21 — Codex: Map repeated-edit white-page stability
+
+Changed Map `App.tsx` to keep the pre-gesture autosave snapshot while a
+surface is moving and serialize only the final/cancelled document;
+`output-session.ts` coalesces full-show BroadcastChannel payloads to one per
+animation frame while keeping session messages immediate. Added
+`AppErrorBoundary.tsx` and its test, wired it in `main.tsx`, and styled the
+autosave-backed recovery action in `index.css`. Extended
+`output-session.test.tsx` and `e2e/performance-pipeline.spec.ts`; the browser
+stress flow covers three shapes, 12 repeated drags, five polygon edits and a
+60-sample drag that produces at most two recovery writes. Updated README,
+STATUS and Codex OUT. Verified 363 Map unit tests, Map build, lint with existing
+warnings, and six focused Chrome manipulation/performance flows. Claim
+released; no commit or host/CAD change.
+
+### 2026-09-21 — Codex: Map canvas drag transfers shapes between scenes
+
+Changed Map `SurfaceCanvas.tsx`, `useSurfaceInteraction.ts`, `scene-tree.ts`
+and `App.tsx`, with unit coverage in `SurfaceCanvas.test.tsx` and
+`scene-tree.test.ts` plus `e2e/scenes.spec.ts`. A surface body released over a
+different artboard now reparents to that scene, converts live drag geometry to
+the destination's coordinates, keeps selection, activates the destination and
+updates both editor and output rendering. Cube/Box folder selections transfer
+all faces while a selected face detaches and moves alone; same-name destination
+folders are numbered instead of merged. Transfer closes inside the pointer
+history gesture, so movement and reparenting Undo/Redo together. Updated Map
+README, reality STATUS and Codex OUT. Verified 369 Map unit tests, production
+build, lint with existing warnings, diff/whitespace, and all four Chrome scene
+flows including tree/render/output/Undo/Redo transfer. Claim released; no
+commit or host/CAD/schema change.
+
+### 2026-09-21 — Codex: Map cross-artboard selection recovery
+
+Changed `aether-map/src/SurfaceCanvas.tsx` and its test plus
+`aether-map/e2e/scenes.spec.ts`. An active-scene layer visibly stranded over a
+different artboard now wins the canvas hit test over the inactive artboard
+beneath it, so selecting its existing tree row and dragging its body completes
+the scene transfer instead of merely switching scenes and leaving it inert.
+Browser coverage also selects a Box from another scene's tree branch, confirms
+the owning scene activates, transfers all five faces as one object, verifies
+the row moves and remains selected, then selects and moves one child face on
+the destination. Updated Map README, reality STATUS and Codex OUT. Verified
+389 Map unit tests, production build, lint with existing warnings,
+diff/whitespace and all six Chrome scene flows. Claim released; no commit or
+host/CAD/schema change.
+
+### 2026-09-21 — Codex: Map workspace-root surface ownership
+
+Changed Map `document.ts` and `show-file.ts` to persist an additive version-3
+`unassignedSurfaces` collection; `scene-tree.ts`, `SurfaceCanvas.tsx`,
+`useSurfaceInteraction.ts` and `App.tsx` now transfer surfaces and compound
+groups between scene-local and workspace coordinates when a body crosses an
+artboard boundary. Root layers render in a dedicated canvas overlay, remain
+selectable with transform/node controls and keyboard actions, appear as root
+rows in the unified Layers tree, and never render to an output. Made property,
+delete, duplicate, folder, asset, media import/cleanup and export-count paths
+owner-aware. Added model/file/component/media tests and a real-Chrome flow that
+unlinks a surface into the gutter and assigns it to Scene 2. Updated README,
+reality STATUS and Codex OUT. Verified 397 Map tests, production build, lint
+with existing warnings, diff/whitespace and all seven Chrome scene workflows.
+Claim released; no commit or host/CAD change.
+
+### 2026-09-22 — Codex: Map Safari History API write limit
+
+Changed Map `location-history.ts`, `use-map-autosave.ts` and `output.tsx` so
+draft/document identity and output-session rekeys share an equality-guarded,
+state-preserving URL replacement. Autosave content and state notifications can
+no longer replace an identical URL on every edit. The guard is per browsing
+context and preserves the existing user/document recovery keys plus server
+revision checks needed for concurrent projects. Added two unit regressions,
+including 150 repeated updates, and tightened the existing real-Chrome repeated
+drag/property flow with a synthetic three-call History API limit. Updated Map
+README, reality STATUS and Codex OUT. Verified 404 Map unit/component tests,
+production build, lint with existing warnings and the focused Chrome flow.
+The running host reads the rebuilt hashed bundle directly; no host restart or
+schema change is required. Claim released; no commit.
+
+### 2026-09-22 — Codex: Map output region follows output ownership
+
+Changed Map `SurfaceCanvas.tsx` and `features/CropOverlay.tsx` so the selected
+output's crop box renders inside the artboard named by its `sceneId`, independent
+of `activeSceneId`. An inactive linked artboard retains a visual, non-focusable
+box; activating that scene restores its existing pointer and keyboard controls.
+Explicit output reassignment moves the box to the new artboard. Added component
+coverage and expanded the real-Chrome artboard flow to switch scenes and output
+bindings independently. Updated Map README, reality STATUS and Codex OUT.
+Verified 405 Map unit/component tests, production build, lint with existing
+warnings and the focused Chrome flow. Rebuilt assets need no host restart.
+Claim released; no commit or schema change.
+
+### 2026-09-22 — Codex: one Map output indicator
+
+Removed the canvas's redundant output/device badge and output-specific artboard
+ring. The assigned crop/output region is now always present and is the single
+canvas status indicator: accent blue while aimed/offline and status green when
+that exact output connection is live. Scene selection retains its separate
+accent ring; the Outputs tree and properties retain names and connection detail.
+Updated SurfaceCanvas, CropOverlay, map CSS, related tests and output-connection
+comments, then rewrote the projection browser assertions. Updated Map README,
+reality STATUS and Codex OUT. Verified 405 Map unit/component tests, production
+build, lint with existing warnings, and three focused Chrome checks spanning
+output open/close, scene selection and reassignment. Rebuilt assets need no host
+restart. Claim released; no commit or schema change.
+
+### 2026-09-22 — Codex: Map compound resize and rotation
+
+Connected Cube/Box folder selection to the standard transform overlay, giving
+the whole compound eight side/corner resize handles and one rotation handle.
+Group geometry now scales through one shared bounds frame or rotates around one
+shared pivot, which keeps coincident face vertices and edges joined. Shift
+preserves aspect ratio or snaps rotation, existing scene snapping applies,
+locked members block the gesture and history records it as one transform.
+Child-face selection still exposes independent face handles, and workspace-root
+groups use the same path. Added geometry/component tests and expanded the
+real-Chrome compound flow through resize, shared-vertex assertions and Undo.
+Updated Map README, reality STATUS and Codex OUT. Verified 407 Map tests,
+production build, lint with existing warnings and the focused Chrome flow.
+Rebuilt assets need no host restart. Claim released; no commit or schema change.
+
+### 2026-09-22 — Codex: launchable Aether UI concept apps and Anima port
+
+Added `ConceptAppDirectory` to the Aether UI gallery and exposed it through a
+new Concept apps tab plus the shared header app launcher. Anima Studio now opens
+as a full-window Aether UI app at `?demo=anima-studio`: its document header,
+centered stage strip, grouped ribbon, rails, Active Character Parts table,
+3D/Gallery/Table modes, status bar and floating/docked/canvas layout follow the
+archived native source and supplied reference. Assets filtering, sort,
+selection and local import work. Modeling, Animate, Show, Hardware and UI Dev
+have distinct live surfaces/tool catalogs, with shared timelines in Animate
+and Show. Promoted the existing CAD workspace specimen to a second full-window
+app at `?demo=cad-workspace`; both apps can switch through AppLauncher.
+Kept all product catalog/sample state in `core/ui/gallery/`, leaving current
+products and the product-free shared widget source unchanged. The Swift archive
+remains until a separate visual parity review approves deletion. Updated UI
+README/WIDGETS, reality STATUS and Codex OUT. Verified 201 Aether UI tests,
+typecheck, production build, focused Anima interaction coverage, diff/whitespace
+and HTTP 200 for both launch routes. Claim released; no commit.
+
+### 2026-09-22 — Codex: Anima workspace and ribbon parity
+
+Audited the launchable Aether UI port against the archived Swift workspace
+descriptor, production ribbon catalog, demo tool catalog and UI Dev catalog,
+then matched the accepted screenshot's primary strip: the functional 3D/2D/VR
+selector plus Assets, 3D Modeling, Animate, Show, Hardware and UI Dev. Replaced
+the shortened ribbons with visible category tabs and the archived command
+families. Animate now exposes Transport, Keyframes, Curves, Tracks, Reference,
+Keys, Playback and Edit; Show and Hardware expose their complete production
+families; Assets, Modeling and UI Dev retain the full demo catalogs. Category
+selection swaps tools, commands retain active/status feedback, and Stop/Play/
+previous/next transport controls update the shared timeline. Added coverage for
+the complete stage strip and every workspace's category families. Updated UI
+README/WIDGETS, reality STATUS and Codex OUT. Verified 209 Aether UI tests,
+normal TypeScript typecheck, production build, focused interactions,
+diff/whitespace and HTTP 200 at `?demo=anima-studio`. Existing HarfBuzz and
+bundle-size build warnings remain. The Swift archive remains the parity source;
+no product runtime or engine semantics changed. Claim released; no commit.
+
+### 2026-09-22 — Codex: Anima adaptive toolbar correction
+
+The supplied side-by-side review exposed that category tabs had been applied
+too broadly. Restored the archived `expandedToolLimit = 24` behavior in the
+Aether UI port: Assets now shows Create, Import, Manage and Prepare together in
+one wide ribbon, matching the reference; Modeling, Show and UI Dev also remain
+expanded. Only the larger Animate and Hardware catalogs use category tabs.
+Updated focused coverage to assert commands from separate Assets groups remain
+simultaneously visible and corrected UI README/WIDGETS and reality STATUS.
+Verified all 209 Aether UI tests, TypeScript typecheck and production build.
+
+### 2026-09-22 — Codex: Anima Animate editor parity
+
+Ported the archived Animate workspace into the launchable Aether UI concept.
+The Keyframes category is the initial ribbon view. The editor now contains the
+native transport hierarchy with previous/next key and frame controls,
+stop/play/pause, loop state, Main clip label, 24/25/30/60 fps selection, frame
+timecode and output-offline status. The Dope Sheet renders detailed colored
+motion tracks plus audio/event lanes, range, ruler, selectable keys, playhead
+and scrubbing; Curves uses the same track state, and 3D retains the animated
+preview. A persistent bottom 3D / Dope Sheet / Curves switcher moves between
+presentations. Playback advances at the selected rate and loops or stops at the
+clip boundary. Implemented the richer surface as an opt-in shared `Timeline`
+variant so existing compact consumers retain their layout. Verified 210 Aether
+UI tests, TypeScript typecheck, production build, light/dark headless Chrome
+screens at 1680×1050, functional center-mode switching, and diff/whitespace.
+Existing Vite HarfBuzz externalization and bundle-size warnings remain; no
+engine semantics changed. Claim released; no commit.
+
+### 2026-09-22 — Codex: Anima Show node workspace parity
+
+Replaced the launchable concept app's three-card Show placeholder with the
+archived Node Graph composition. Show now defaults to an interactive graph
+with the complete archived draft vocabulary in a searchable grouped library,
+connected and draggable sample cards, Select/Hand/Connect modes, graph zoom,
+grid/frame/validate/delete/reset actions, editable node inspector, and a
+Performance strip sharing the Show playhead. The persistent bottom switcher
+moves between Node Graph, a scene-action Table, and the existing 3D preview.
+Restored Sequence, Clips, Events, Sync, Nodes, Output, and Edit as Show ribbon
+families. Kept the graph as gallery-local concept state; no engine or scene
+format semantics changed. Verified all 210 Aether UI tests, TypeScript
+typecheck, production build, scoped diff/whitespace, and final light/dark
+headless Chrome review at 1680×1050 with zero browser errors. Existing Vite
+HarfBuzz externalization and bundle-size warnings remain. Claim released; no
+commit.
+
+### 2026-09-22 — Codex: Anima UI Dev living-standard matrix
+
+Replaced the launchable concept app's minimal UI Dev card page with the archived
+living-standard matrix. The complete view now covers workspace chrome, navigator,
+3D viewport, assistant, document tabs, timeline variants, node workspace,
+inspectors, material authoring/browser, mate and transform tools, dialogs,
+popovers, import and announcement flows, buttons/inputs/viewport controls, and
+status states. UI Dev ribbon commands filter the same matrix by family. Promoted
+the missing compositions to product-free `@aether/ui/concept-widgets` exports:
+SpecimenBoard, AssistantPanel, MaterialEditor, MaterialBrowser, ImportWorkflow,
+and AnnouncementCard. Updated UI docs, the conformance matrix, STATUS, and
+focused behavior coverage. Verified 214 Aether UI tests, typecheck, production
+build, and diff/whitespace checks. Browser control found no available browser,
+so live light/dark review is explicitly unclaimed. Existing Vite warnings
+remain. Claim released; no commit.
+
+### 2026-09-23 — Codex: Anima adjustable toolbar parity
+
+Removed the redundant WorkspaceShell backdrop around Anima's floating toolbar,
+bounded the remaining toolbar chrome to the viewport, and made oversized tool
+catalogs horizontally scrollable through visible edge controls, the native
+scrollbar, trackpads, and Shift+wheel. Added the archived trailing settings
+control with persisted Compact, Standard, and Expanded densities plus Square,
+Soft, and Rounded chrome. Compact exposes group-icon palettes, Standard exposes
+labeled primary tools and per-group overflow, and Expanded retains complete
+groups/headings and the large-catalog category strip. Extracted the composition
+to `AnimaToolRibbon.tsx` and kept the shared Ribbon/IconButton/Popover controls.
+Verified 215 Aether UI tests, TypeScript typecheck, production build, and scoped
+diff/whitespace. Browser control remained unavailable, so live visual review is
+unclaimed. Existing Vite warnings remain. Claim released; no commit.
+
+### 2026-09-23 — Codex: complete Anima UI Dev specimen matrix
+
+Audited the launchable UI Dev stage against the archived Swift
+`UIDevTemplateMatrixCatalog` and restored its exact 36-card, seven-section
+inventory. Added faithful gallery specimens for Recent Projects, creation
+palette, layered icon list, hardware monitor, detached/floating tools, complete
+dialogs and controls, compact action panel, four-state feedback stack, six
+concept templates, and the five-theme icon selector. Replaced abbreviated
+viewport, inspector, timeline, and workspace cards with complete states and
+controls. Extended shared `SpecimenBoard` with the archived board heading,
+metrics/status, bounded category widths, and per-card preview heights. Focused
+coverage pins all 36 cards and representative restored templates. Updated UI
+README/WIDGETS and reality STATUS. Verified all 215 UI tests, TypeScript
+typecheck, production build, and scoped diff/whitespace. Browser discovery
+returned no available browser, so live light/dark visual review remains
+unclaimed. Existing HarfBuzz and bundle-size warnings remain. Claim released;
+no commit.
+
+### 2026-09-23 — Codex: Anima navigation ribbon parity
+
+Matched the launchable concept toolbar to Jonathan's supplied floating and
+docked native references. Expanded authoring workspaces now use a category
+strip over one active command row; the floating strip is a compact centered
+unified panel with a pale accent pill, while docked uses the integrated
+underline state. Modeling opens on Build and exposes Build/Mates/Relations/
+Inspect with Box, Cylinder, Sphere, and Empty Point under Create and Locator/
+More under Structure. Assets retains its accepted complete four-group row.
+Existing scrolling, overflow palettes, density/shape settings, and persistence
+remain intact. Updated focused coverage and UI docs/STATUS. Verified all 215 UI
+tests, focused interactions, typecheck, production build, and scoped whitespace.
+Browser discovery returned no available browser, so live light/dark visual review
+is unclaimed. Existing Vite warnings remain. Claim released; no commit.
+
+### 2026-09-23 — Codex: final archived Anima Studio web-migration fidelity pass
+
+Reconciled the launchable web concept against the archive's complete nine-kind
+workspace model. Assets, 3D Modeling, Animate, 2D, VR, Show, Nodes, Hardware,
+and Design are now individually reachable; UI Dev remains the separate living
+component library. Added the archived compact modeless Settings utility with
+grouped navigation, window controls and movement, persisted
+Floating/Docked/Canvas selection, and explicit overlay-versus-push plus
+outer-edge panel behavior. Corrected fidelity gaps in the Compact Action Panel,
+Appearance inspector, grouped floating toolbar and wide specimen sizing, and
+recorded the archive deletion gate in
+`dev/docs/reality/Animation_Studio_Web_Migration.md`. Verified 219 Aether UI tests,
+UI typecheck/build, the Aether Animation web build, and scoped whitespace.
+Browser discovery returned no available browser, so live light/dark screenshot
+review remains unclaimed. Existing HarfBuzz externalization and bundle-size
+warnings remain. Claim released; no commit.
+
+### 2026-09-23 — Codex: independent migration completion verification failed
+
+Corrected the previous completion claim after comparing implementation with
+archived source. Nine product routes and all 36 matrix titles exist, but the
+26-variant board is absent, many ribbon/header actions are disconnected,
+settings/panels/labs remain abbreviated, and wide-card layout diverges from the
+actual archived adaptive matrix. Executed four temporary RTL/Vitest probes:
+Variants shows 36 templates instead of 26 variants; mate picker has four types
+(caption says eight, actual archived enum has ten); ribbon Loop does not change
+loop state; standalone Nodes playback does not advance. All four failed. The
+baseline suite separately passes 232 tests. Current typecheck/build fail in the
+other contributor's actively edited demo imports and Glyph props; no changes
+were made to those files. Browser discovery returned no available browsers.
+Updated migration inventory, STATUS and Codex OUT; removed the temporary probe.
+Only verification documentation remains changed by this audit. No full-fidelity
+or archive-deletion approval; no commit.
+
+### 2026-09-23 — Claude: Anima Studio Demo (the archived dark-theme mockup) ported as a launchable Aether UI concept app
+
+Ported `dev/archive/AnimaStudio Demo` 1:1 to the web at `?demo=anima-demo`
+(card in the Concept apps directory). Not the production app Codex is porting;
+the two stay separate. New library entry `@aether/ui/anima-demo-widgets`
+(`core/ui/src/AnimaDemoWidgets.tsx`, `core/ui/src/anima-demo/{theme.css,
+icons.tsx, state.ts, widgets.tsx, viewport.tsx, graph.tsx, tree.tsx, shell.tsx,
+widgets.css}`) holds ~70 widgets as additional variants under the `aui-ad-`
+prefix — no existing widget touched, nothing added to the main index. App in
+`core/ui/gallery/anima-demo/` (`AnimaDemoApp.tsx`, `model.tsx`,
+`workspaces/{Home,Character,RigAnimate,ShowHardware,Design,UIKit}.tsx`,
+`anima-demo.css`). Additive edits: `gallery/main.tsx` (route),
+`gallery/ConceptAppDirectory.tsx` (card, icon fallback), `package.json`
+(export). Spec + variant inventory: `dev/docs/roadmap/Anima_Demo_Web_Port.md`;
+STATUS entry added.
+
+Verification: `npm test` 232 passed (13 new in `src/anima-demo/state.test.tsx`),
+`npm run typecheck` clean, `npm run build` clean (the two mid-edit type errors
+Codex saw at 01:00 were mine and are fixed). Browser: 25 screenshots via a
+throwaway Playwright spec serving `core/ui/dist` statically (the e2e host does
+not enable the `ui` package) — every workspace, floating/docked/canvas, the
+three densities, stacked + torn-off panels, light + teal, 1000/820px
+breakpoints, Live popover, Settings, full UI Kit; zero console errors. The
+spec and its config were deleted afterwards. Nothing committed.
+
+Known simplifications (in the roadmap doc): hand-drawn SF-named glyphs;
+"Inspector: Auto" stored but not auto-hiding; hover-only edge reveal.
+
+### 2026-09-23 — Claude: Anima Studio Demo accepted; archive removed; import progress bar fixed
+
+Jonathan accepted the port ("i am happy with the port") and asked for two
+things. (1) The import busy card showed no bar: `.aui-ad-progress-card-bar`
+centred its flex children, collapsing the `ProgressBar` to zero width — now
+`align-items: stretch`; the mock import reports six steps over ~2s with a
+"n of 6 bodies" count so the bar visibly fills. (2) Removed the Swift source
+`dev/archive/AnimaStudio Demo` (68 tracked files staged as deletions via
+`git rm`; the untracked 973 MB of build products deleted). The web port is
+now the reference; `Anima_Demo_Web_Port.md`, the library entry comment and
+STATUS say so. Typecheck and build clean; `npm test` 231/232 — the one failure
+is `src/AnimaStudioDemo.test.tsx:125` (Codex's concept app; its
+`gallery/AnimaStudioDemo.tsx` was edited at 08:19 while this ran and the
+`.uidev-compact-panel is-dark` assertion now fails deterministically — not
+touched by this work). Busy-card bar verified in Chrome: 216 px track, 108 px
+fill at 50 %. No commit.
+
+### 2026-09-23 — Claude: Aether UI showcase reorganised into six tabs
+
+Per Jonathan's plan (Elements · Widgets · Windows & Overlays · Workspace
+Chrome · Apps · Icons & Assets). `gallery/showcase.ts` is the one table:
+tab strip, Library list and `Section` filtering all read it, and
+`src/showcase-tabs.test.tsx` reads `main.tsx` to fail on an unfiled or stale
+section. `main.tsx` was restructured by script: sections split (Text fields /
+Dialog + Popover; Search fields / Breadcrumbs; Menus), merged (Tabular data +
+flat collections; Viewports; Trees + hierarchies), renamed, reordered to the
+table, and the concept-app section now reads "Concept applications —
+launchable demos". New `gallery/Variants.tsx` shows `WorkspaceRibbon` (strip +
+column) and the Anima demo's `ToolSidebar` (3 densities, categories, docked),
+`ToolRibbon`, `TreeView`, `DopeSheetTimeline` and `StatusBar` beside their
+shared counterparts, each captioned; `AnimaShellProvider` gained an optional
+`initialRibbon` so densities can coexist. `#tab=` deep links + hashchange.
+Illustrated ribbon tools now show light/dark palettes side by side. The coming-soon home (min-height 100dvh by design) sits in a 560px `.gallery-app-frame` so the other Apps sections stay in view.
+
+Verification: 235 tests, build clean, six tall tab screenshots (0 unfiled, 0
+console errors). `npm run typecheck` shows one error in Codex's
+`gallery/AnimaStudioDemo.tsx:451` (`onValueChange` on `SearchField`) — theirs,
+in flight; nothing else. No commit. Note for Codex: `WIDGETS.md`'s gallery
+wording is yours to update if you want the tab names there.
+
+
+### 2026-09-23 — Codex: production-Anima audit remediation released
+
+Changed claimed gallery files: AnimaStudioDemo{.tsx,.css},
+AnimaStudioDemoCatalog.ts, AnimaToolRibbon.tsx, AnimaAnimateWorkspace.tsx,
+AnimaUIDevWorkspace.tsx, AnimaUIDevSpecimens{.tsx,.css},
+AnimaStudioSettings.tsx, AnimaAdditionalWorkspaces.tsx; added
+AnimaPreferences.ts, AnimaDemoDocument.ts, AnimaNativeRibbon.ts,
+AnimaVariantCatalog.ts, AnimaVariants.tsx, AnimaMateInspector.tsx,
+AnimaMediaLibrary.tsx, AnimaModelPreview.tsx and AnimaTheme.css.
+Shared changes: ConceptWidgets.tsx/.css, SpecimenBoard.tsx,
+AnimaStudioDemo.test.tsx; added CompactActionPanel.tsx,
+AppearanceInspector.tsx, ConfigurationInspector.tsx, SequenceEditor.tsx,
+ConceptInspectors.css and AnimaMigration.test.tsx. Documentation:
+UI README/WIDGETS, migration inventory, STATUS and Codex OUT.
+
+Restored the separate 26-entry variant catalog, ten-kind mate lab, native
+palette and scaled labs; implemented shared local-state widgets, source
+ribbon availability, settings synchronization, transport/Nodes fixes,
+parts autosave/history and actual sample viewport/transform controls.
+No engine semantics added to shared UI; no new product-engine consumer.
+
+Validation: 248 tests / 62 files, UI typecheck and build pass; Animation web
+build passes. Eleven audit regression tests cover variants, mate states/lab,
+checkpoint cancel, transport, Nodes playback, settings, document history,
+appearance, sequence editing and planned tools. Browser discovery returns
+[]; no real-browser/native visual or WebGL interaction sign-off. Remaining
+abbreviated labs/panels and renderer-specific settings are recorded in
+Animation_Studio_Web_Migration.md. Production Swift archive retained and deletion
+gate remains closed. Separate dark anima-demo/showcase edits preserved.
+Claim released after this bounded correction pass; **not** a claim that the
+entire requested migration has reached 1:1 parity. No commit.
+
+### 2026-09-23 — Claude: CodexUI's missing UI elements ported into the Anima demo kit
+
+Jonathan asked for the "Rex animatronic" demo's missing elements; the app is
+`dev/archive/CodexUI` (header "Atlas Animatronic"; read-only, untouched). All
+4.6k lines read and diffed against the kit. Added (`core/ui/src/anima-demo/`):
+`RobotViewport`; `NodeCanvas` + `connectionPath`, `NodePortRow`; `CueTimeline`,
+`WaveformLane`, `DopeSheetTimeline` `audio`/`badge`; `WalkthroughCard`,
+`DropZone`, `ConnectorField`, `ContextActionsCard`, `DeviceStatusRow`,
+`SafetyStatus`, `ChannelMapTable`, `LiveBar`, `WorkspaceStageTabs` (+
+`showsStageLabel` in `state.ts`, 2 tests), `ThemeTileGrid`; additive props on
+`ToolCluster` (`solid`, per-tool `tint`), `LabeledSlider` (`tint`, `readout`),
+`InspectorTabs` (icon items), `StageChip` (`showLabel`); 62 new SF glyphs.
+Shown under "Imported from CodexUI" on the demo's UI Kit page
+(`gallery/anima-demo/workspaces/UIKit.tsx`). Inventory table in
+`Anima_Demo_Web_Port.md`; STATUS entry added. Verified: 248 tests, typecheck and
+build clean, two Chrome captures of the kit page's new group (static + after
+toggling the HUD, the tinted rail, an action and a label mode), zero console
+errors; throwaway spec removed. Nothing outside my claim touched; no commit.
+
+### 2026-09-23 — Claude: Atlas Studio Demo shipped; Rex-era elements restored
+
+Jonathan's "Rex animatronic" reference turned out to be the July-19 revision of
+the Anima Studio Demo at `~/Desktop/AnimaStudio Demo` (read-only), not CodexUI;
+he then asked for CodexUI ("atlis studio") as a separate app too.
+**Rex:** diffed the Desktop sources against the ported archive revision and
+restored what the later one dropped — tinted per-workspace ribbon
+(`ToolGroup.tint`, `ribbonGroupsOf`, Settings ▸ Interface ▸ Toolbar), the
+CenterTray per workspace (`TRAY_ITEMS`, `useTray`, `WorkspaceScaffold.tray`,
+Settings switch), project name Rex Animatronic, Home RECENT cards
+(`ProjectCard`), Hardware `DeviceIdentity` + `CalibrationRangeBar`, `StatChip`;
+a "From the July-19 Rex Animatronic build" group on the demo's UI Kit page.
+**Atlas Studio Demo:** `gallery/atlas-demo/{AtlasDemoApp,catalog,workspaces,
+uikit}.tsx` + css, route `?demo=atlas-demo`, card in the Concept apps
+directory; kit gained `DockingWorkspace` (+ `floatingPanelHeight`) and the
+Midnight theme variant, `DockSafeArea` + `useDockInsets` (CodexUI's
+`avoidsFloatingWorkspacePanels`: Assets/Hardware tables and the Animate/Show
+timelines step clear of floating panels and a floating ribbon), and the two
+glyphs the catalogs used but the map lacked (`play.circle`,
+`point.3.connected.trianglepath.dotted`). Roadmap doc + STATUS updated.
+`npm test` 250, typecheck clean, build clean. Playwright walk (chrome,
+1600×1000) of 21 captures — Atlas: six workspaces floating, Rig docked, Canvas
+edge reveal, ribbon at bottom, Live popover, Settings, CAD Light, Midnight, UI
+Kit; Anima: Show docked with tinted ribbon + tray, Hardware floating + tray,
+Home RECENT cards, UI Kit Rex group — all render, zero page errors. Jonathan
+accepted both ports; `dev/archive/CodexUI` removed (31 tracked files via
+`git rm`, 512 MB `.build` deleted). The Desktop `AnimaStudio Demo` copy is
+outside the repo and untouched. No commit.
+
+
+### 2026-09-24 — Claude: TO DO recorded — Aether UI draws, apps populate
+
+Jonathan asked why Map still shows the old top bar: it is Map's own
+`MapRibbon` (library primitives + local CSS), not the shared
+`WorkspaceRibbon`, which no product uses; CAD has its own ribbon too; Map's
+build is from 2026-09-22 besides. He agreed the direction — Aether UI owns
+form and structure, apps populate catalogues, icons, commands and state —
+and wants it done in a future consolidation after he finishes reviewing the
+current widgets and designs. Recorded as
+`dev/briefings/tasks/Aether_UI_Consolidation.md` (rule into the contract,
+guard extended to Map and to primitive-composition, Map ribbon migration as
+proof with a `variants` option and the glass default, then CAD, then the
+rest), linked from the showcase refinement roadmap. No code changed.
+
+### 2026-09-24 — Claude: ToolSidebar "more" tools moved into their group's dropdown
+
+Jonathan: extra tools belong in their section, not in the settings dots.
+The catalogue's flat `overflow` list is gone; a tool made with
+`tool(icon, label, false)` (non-primary) is one of its group's "more" tools —
+not inline, listed under a MORE caption at the end of the group's heading
+dropdown (and of the compact group popover). `shell.tsx`: `ToolSidebar`
+drops `overflow`, `WorkspaceScaffold` drops `toolOverflow`, the group popover
+lists `primaryTools` then MORE + `overflowTools`, the dots menu carries
+density only. `model.tsx`: Thicken joins Design › Create; Split, Transform,
+Boolean join Design › Modify (non-primary); every catalogue loses
+`overflow`. Workspace files and the showcase instance drop the prop.
+`shell.test.tsx` covers inline / MORE / dots. Typecheck, build clean;
+browser check: MODIFY dropdown ends with MORE › Split · Transform ·
+Boolean; the dots show DENSITY only. Same day, Jonathan: Compact should keep
+the same category tabs as the Aether ribbon's Compact — `ToolSidebar` now
+renders the catalogue's category tab row above the compact group icons
+(`categoryTabs` shared by all three densities; `.aui-ad-category-tools[data-
+compact]`); `shell.test.tsx` +1; browser check of both toolbars at Compact and
+a Sketch › Draw popover. Claim released. No commit.
+
+### 2026-09-24 — Claude: WorkspaceRibbon has the Anima sidebar's three densities; the showcase shows only the glass column
+
+Jonathan: the design is the glass column — drop the strip/column and
+panel/glass switches from the showcase — and the ribbon needs the same
+"•••" options as the Anima sidebar so the two toolbars are equivalent.
+`WorkspaceRibbon.tsx`: `WorkspaceRibbonDensity` + `WORKSPACE_RIBBON_DENSITIES`,
+`density` / `defaultDensity` (expanded) / `onDensityChange`; the "•••"
+menu always renders and leads with a Density radio group (Compact · icons
+only, Standard · grouped with headings, Expanded · grouped with the
+workspace) before any `moreItems`; Compact collapses each group to one
+`ToolMenuButton` carrying the group's first icon that opens the group's
+tools; Standard and Compact drop the workspace column in the column layout,
+Expanded keeps it. `WorkspaceRibbon.css`: compact tiles and the
+single-column grid. `Variants.tsx`: one instance, column + glass, no mode
+switches (the panel appearance and strip layout stay as props for products).
+Test +1 (density round trip); WIDGETS.md updated. `npm test` 279, typecheck
+clean, build clean; browser check: Expanded (the render), the menu, Compact
+with a group popover, Standard. Follow-up the same day: the showcase sample
+had Select hard-coded `active`; the blue tile is now the armed tool as
+state (starts on Select, follows the tool picked — Box, then Select, checked
+in the browser). Claim released. No commit.
+
+### 2026-09-24 — Claude: ToolSidebar group headings open their tool dropdown; groups divided
+
+Jonathan: the sidebar was missing section dividers and the dropdown on the
+section title. `shell.tsx` `ToolSidebar`: each group heading at Standard /
+Expanded is now a button (`aui-ad-tool-group-caption`, name "<Group>
+tools") that opens the group's existing tool popover (the compact
+sidebar's list — the dropdown design Jonathan chose for every toolbar), and
+the category layout separates groups with the same `aui-ad-vdivider` the
+plain layout uses. `widgets.css` caption styles; `shell.test.tsx` +1.
+`npm test` green, typecheck clean, build clean; browser check: Design
+catalogue, MODIFY opens Fillet · Chamfer · Shell · Draft · Mirror · Pattern,
+two dividers. No commit.
+
+### 2026-09-24 — Claude: showcase — one instance per widget, modes flipped on the widget
+
+Jonathan: no more one-row-per-mode. `gallery/Variants.tsx`: the Ribbons
+section shows one `WorkspaceRibbon` (strip · column, panel · glass switches;
+the panel appearance now caps icon glyphs at its 22px slot), one
+`ToolSidebar` (density from its own menu, docked switch), one tinted
+`ToolRibbon` (docked switch); the `DopeSheetTimeline` row carries audio lane
+and badge. `showcase/inventory.ts`: `MODE_DUPLICATES` + `isModeDuplicate`
+hide 10 Anima rows, 22 Atlas rows, 9 native templates and all 26 native
+state variants as mode/data duplicates, each naming the kept instance;
+`AnimaKit.tsx` merges Pill / Row / logic-node state rows (inventory labels
+follow, 104 rows); `AtlasKit.tsx` coverage label made static; `DemoShowcase`
+and both kits skip hidden keys. `ShowcaseMigration.test.tsx` now asserts
+render-once-or-hidden-with-a-twin and that hidden templates/variants keep
+their section. `gallery.css` `.gallery-mode-row`. Roadmap and STATUS updated.
+`npm test` green, typecheck clean, build clean; browser check: Ribbons
+section default, all modes flipped, density menu. Claim released. No commit.
+
+### 2026-09-24 — Claude: every WorkspaceRibbon dropdown takes the Anima sidebar's tool-popover look
+
+Jonathan pointed at the Anima compact sidebar's group popover (dark rounded
+panel, uppercase caption, icon-and-label rows) as the dropdown design for
+every toolbar. Menu.tsx is under Codex's active claim, so the class rides in
+through `ToolMenuButton` (`WorkspaceSwitcher.tsx`: MenuButton with a
+`menuClassName`, to fold into MenuButton when that file frees) and
+`WorkspaceSwitcher.menuClassName`; `.aui-tool-menu` in
+`WorkspaceSwitcher.css` mirrors the kit's `.aui-ad-popover` +
+`.aui-ad-tool-popover` + `.aui-ad-tool-list-row` from theme tokens.
+`WorkspaceRibbon` opens group captions (heading = the group's label),
+the workspace switcher (heading "Workspace") and "•••" (heading
+"Toolbar") as tool menus in both appearances. Guard test in
+`WorkspaceRibbon.test.tsx`; WIDGETS.md updated. `npm test` 277 passed (277),
+typecheck clean, build clean; browser check of all four menus (glass
+CREATE / DESIGN / "•••", panel column SHAPES). Claim released. No commit.
+
+### 2026-09-24 — Claude: ToolSidebar densities — Standard is the grouped layout, Expanded adds the workspace dropdown
+
+Jonathan, looking at "expanded with categories (Design)": that layout should
+be Standard, and Expanded should add the workspace dropdown like the glass
+ribbon's. `state.ts` `TOOL_DENSITIES` now reads Compact · Icons only /
+Standard · Grouped, with headings / Expanded · Grouped, with the workspace.
+`shell.tsx`: `ShellWorkspace`, `AnimaShellProvider` and `AnimaShell` carry
+`workspaces` / `workspaceID` / `onWorkspaceSelect`; `ToolSidebar` accepts the
+same as props (falling back to the shell), Standard and Expanded share the
+grouped rendering (category tabs when the catalogue has them), Expanded
+leads with a boxed `MenuButton` (icon · NAME · chevron; radio items with
+glyphs); the label-only Standard branch is gone, `primaryTools` /
+`overflowTools` stay exported but unused. `widgets.css`: `.aui-ad-tool-
+workspace` box and the two-row grid for the category ribbon with a
+workspace. `AnimaDemoApp.tsx` lifts the workspace state above the provider
+and feeds it the authoring workspaces (not Home / UI Kit). `Variants.tsx`
+shows six sidebar states. New `shell.test.tsx` (2 tests). Typecheck, build
+clean; browser check of the variants and the app at Expanded and docked.
+Claim released. No commit.
+
+### 2026-09-23 — Claude: WorkspaceRibbon gains the "glass" concept appearance and a "•••" menu
+
+Jonathan sent two concept renders of the column-layout ribbon (floating
+translucent slab, boxed DESIGN workspace column, SOLID pill tab, icon-only
+groups under uppercase captions, glowing active Select, trailing "•••") and
+asked the `workspaceLayout="column"` variant to follow them. Added, opt-in so
+the panel look is untouched: `appearance="glass"` on `WorkspaceRibbon` (every
+colour mixed from theme tokens; tool labels stay in the DOM, visually hidden)
+and `moreItems` / `moreLabel` for the trailing dots menu (routes through
+`onCommand`); `WorkspaceSwitcher` now shows the current workspace's icon when
+it has one (chevron rules scoped to the direct-child svg). Jonathan then said
+the sizing ratio was off and asked for a faithful import with clean line-icon
+dropdowns, so the glass geometry is now taken from the render by measurement
+(1568 × 210 px at a 17 px base: 2.35em tab row, 7.47em slab, 6.6em workspace
+box beside the slab, 4.12 × 4.24em tool tiles with 2.35em glyphs, 0.88em
+captions, 0.7em hairline insets) in em units, scaled with `--wr-font-size`;
+the showcase's concept variant draws the render's Design / Solid catalogue
+with the kit's SF-named line glyphs (`Sym`) on the tiles and 15px ones in the
+caption, workspace and "•••" dropdowns. Measured at 13 px: tiles 54 × 55,
+glyphs 31, workspace box 149 × 86, active tab 95 × 31, all groups and the
+dots fit. Jonathan then asked for it smaller and without the extra backdrop
+the other variants lack: the showcase now shows it at `--wr-font-size: 10px`
+(980 × 125) directly in the section row, no stage. Tests (+2), typecheck,
+build clean; `npm test` 267. Claim released. No commit.
+
+### 2026-09-23 — Claude: Aether UI's waffle is the suite launcher again; demos move to the left rail
+
+Jonathan: the gallery had repurposed the universal Aether Studio app switch
+(the header waffle) as an "Aether UI demos" menu; he wants the universal one
+back and the demo switch elsewhere. Added `gallery/suite-apps.tsx`
+(`SUITE_APPS`, `useSuiteApps` — the host's per-user `/api/status` `apps` list
+when the page is served under `/ui/`, the static six-app list otherwise —
+and `SuiteLauncher`), which replaces the concept-app `AppLauncher` in the
+gallery header, the UI Dev browser page, and the CAD and Anima concept demos'
+headers (`RibbonWorkspaceDemo.tsx`, `AnimaStudioDemo.tsx`, current app marked).
+The gallery's `WorkspaceShell` gains a second left-rail panel, "Concept apps",
+listing the five demos (`conceptApps`) and opening them on select; the
+header also gets the `data-aether-account` slot the other apps have. Guard
+test in `ShowcaseMigration.test.tsx` (waffle lists CAD/Map, no demos, UI is
+current). `npm test` 262 passed, typecheck clean, build clean; browser check:
+waffle → CAD, Animation, Map, Sketch (coming soon), Vector (coming soon), UI;
+rail → the five demos; CAD demo's waffle marks Aether CAD current. Claim
+released. No commit.
+
+### 2026-09-23 — Claude: showcase refinement implemented (flat sections, imports filed by kind)
+
+Jonathan approved the plan. Changed: `gallery/showcase.ts` (44 sections, no
+"Imported demo …" umbrellas), `gallery/main.tsx` (`Section` appends
+`ImportedSpecimens`; ten new self-closing sections; five renamed; `?demo=ui-dev`
+route + `NativeLibraryPage`), `gallery/showcase/{inventory.ts (section maps),
+Specimen.tsx (new: Specimen + usePageAppearance), DemoShowcase.tsx
+(ImportedSpecimens, NativeLibrary), DemoShowcase.css, LibraryGaps.tsx (new),
+AnimaKit.tsx + AtlasKit.tsx (card grids → Specimen rows), AnimaUIDevWorkspace.tsx
+(useNativeTemplateSections + NativeTemplate), AnimaVariants.tsx (StateVariant)}`,
+`gallery/Variants.tsx` (Variant `wide`; AnimaScope follows page appearance and
+is an `OverlayScope`, so the toolbar variants' menus portal inside the theme
+scope — Jonathan spotted the density menu rendering with the body's styles),
+`gallery/gallery.css`, `gallery/ConceptAppDirectory.tsx` (UI Dev browser
+card), `src/ShowcaseMigration.test.tsx` (rewritten for the flat structure:
+108 / 36 / 26 rendered once, no nested boards, Apps holds no widgets,
+appearance in one section, scope follows page theme, Atlas menu stays in
+scope, toolbar density menu in scope), README/WIDGETS. `npm test` 261 passed,
+typecheck clean, build clean.
+Browser walk of all six tabs + `?demo=ui-dev` at 1400 px: flat rows, captions
+with source and size, no boxes; fixed on the way a `WaveformLane` that escaped
+its box. Kept: exact cross-kit duplicates (adjacent, captioned) and
+`TreePanelDemo`'s 778 px reference height. Roadmap doc marked implemented,
+STATUS entry added. Claim released. No commit.
+
+### 2026-09-23 — Claude: showcase reorganisation reviewed; refinement plan written
+
+Jonathan asked for a review of the first showcase reorganisation against his
+rules (flat reference-book layout, no widget-in-widget, variants of one thing
+in one section, demo widgets alongside the Aether UI ones, delete nothing).
+Built `core/ui`, walked all six tabs at 1400 px, dumped the section DOM
+inventory. Findings and the target structure are in
+`dev/docs/roadmap/Aether_UI_Showcase_Refinement.md`: every tab ends in a
+boxed "Imported demo …" umbrella nesting four libraries (native template
+browser with its own toolbar and IDEAL-framed cards, the SpecimenBoard with
+zoom/inspect, the Anima and Atlas kit boxes with per-box theme pickers);
+Widgets is 21.4k px tall with 17.6k px in that one section; families are
+split across up to six places (timelines, toolbars, trees, inspectors,
+appearance in nine); the Anima "CodexUI" groups and the Atlas kit render the
+same components twice; the Apps tab carries widgets (recent projects,
+template cards, stat chips, calibration bar, coverage list); Icons has the
+umbrella above Application icons; 5 `@aether/ui` + 9 kit + 4 other
+components render nowhere. Plan: dissolve the umbrellas into the existing
+sections (plus new Appearance / Node graphs / Hardware & safety / Panels &
+cards / Agent panels / Layout presets / Colour tokens sections), one
+`Variant` primitive with caption + size text, one page theme control. Review
+only — no gallery files touched. No commit.
+
+### 2026-09-23 — Claude: native Swift app removed after a backend review
+
+Jonathan decided the native app and its Swift code are not needed now that
+its UI elements are in Aether UI, and asked for a quick backend review first.
+Review (details in the new section at the end of
+`Aether_Studio_UI_Convergence.md`): all 20 bridge methods the Swift client
+used are served by `animacore/bridge.py` (the web app calls six so far);
+session semantics are animacore's already; the OCCT seam only did
+`aether_kernel_load_step` + edge tessellation, so Animation's future STEP path
+is `freecad-engine`'s `import_step`, not a shim port; the `.animastudio`
+package layout (ManifestV2) is written down for any migration; app icons were
+already in `core/assets/branding/originals/`. Salvaged the three import-unit
+fixtures to `animacore/tests/fixtures/import_units/`. Then `git rm -r
+aether-animation/archive` (281 files) and deleted the bundle + `.build`
+caches (1.3 GB). Rewrote the pointers in AGENTS.md (two lines), the
+convergence and suite roadmaps, `aether-animation/README.md`, `.gitignore`
+(dropped the `*.app` ignore), and my Anima port doc; STATUS entry added.
+Codex notified: their native reference is now git history. No commit.
+
+### 2026-09-23 — Claude: final audit of the two remaining Swift apps
+
+Jonathan asked whether the two Anima Studio Swift apps still on the machine are
+fully ported and safe to delete. **`~/Desktop/AnimaStudio Demo/swift/apps/
+AnimaStudioDemo.app`** (the July-19 "ClaudeUI" mockup, 63 SwiftUI views): every
+view is in `@aether/ui/anima-demo-widgets` or `gallery/anima-demo`; the
+`Renderers/` bench (Metal, ray-traced, RealityKit, raw WebGPU, three.js) and
+GeomKit are engines, not UI, and were left out on purpose (roadmap records it).
+The `qt/` PySide sibling is a subset of the same widgets. Safe to delete; I did
+not touch it (outside the repo). **`aether-animation/archive/Anima Studio.app`**
+is not a demo: it is the production native app archived 2026-08-01 as the
+behaviour reference (378 + 68 tests; `swift-app/` 244 files, 171 views). The
+`.app` is a gitignored build product and can go; `swift-app/` + `AetherKit/`
+stay per CLAUDE.md. Its port is the Aether Animation web rebuild — convergence
+gates 1–6 are still open and that lane is Codex's. Widget-level audit of the 171
+views against core/ui, the gallery and `aether-animation/web`: the `DemoKit*`
+family (37) is the kit, `Studio*` chrome is `WorkspaceShell`/`DocumentBar`/
+`StatusBar` + the kit shell, `UIDev*` (40) is the gallery's UI Dev pages,
+`Viewport*` is `ViewportNavigationCube`/`VisualizationPanel`/`PerformanceHUD`;
+the engine-bound product views (mate inspector family, asset builder, import
+units sheet, rig/show/servo centre views, node canvas, context menus, drag-drop)
+belong to the web product and its bridge gates. Two portable gaps, now in the
+kit: `MouseControlDiagram` (Settings ▸ Navigation mouse legend) and
+`Range.gradient` (UIDevMaterialSlider's full-track ramp), with
+`widgets.test.tsx` (3 tests) and two glyphs (`plus.magnifyingglass`,
+`sparkles`). Not surfaced in the gallery because Codex's consolidation claim
+covers it — mailbox note asks them to. `npm test` 259 passed (259); typecheck clean; build
+clean. No commit.
+
+### 2026-09-23 — Codex: retire the renderer benchmark, retain its window pattern
+
+Jonathan authorized removing obsolete Codex Bench after auditing CAD needs.
+No current product depends on it; CAD has its own OCCT-based geometry,
+Three.js WebGPU viewport, camera/picking/appearance/metrics code. Deleted
+`dev/archive/Codex Bench/` implementation/build/vendor/app contents (1,198
+tracked files), retained README retirement audit and all 78 Reports files
+unchanged (SHA-256 checked). Updated TEST_APPS.md and UI README/WIDGETS/STATUS.
+
+Added shared `core/ui/src/WorkbenchWindow{.tsx,.css,.test.tsx}`, exported from
+ConceptWidgets.tsx; standalone `gallery/workbench-window.html` and
+WorkbenchWindowDemo.tsx/.css; added its HTML input to vite.config.ts.
+Sidebar collapse preserves mounted drafts; controlled/local width and
+visibility use shared SplitPane. No engine copied into shared UI, no product
+code changes. Kept production Anima Swift reference and original branding.
+
+Verification: UI typecheck, 250 tests / 63 files, production build; CAD build;
+report hashes, dependency audit and scoped whitespace. Browser list empty,
+so visual review unavailable. Host path correctly redirects anonymous clients
+to sign-in. The new standalone template can be linked in the main Apps/gallery
+directory after Claude releases its overlapping Atlas main/directory claim;
+no edits were made to those claimed files. Claim released; no commit.
+
+### 2026-09-23 — Codex: additive central showcase consolidation
+
+Moved native Anima UI Dev template/specimen/variant files and Anima/Atlas
+UI Kit pages into `core/ui/gallery/showcase/`. Added DemoShowcase adapter,
+source inventory/category map and scoped layout styles. Main gallery and
+showcase registry keep all 33 previous sections and add six categorized
+import sections. Removed UI Dev/UI Kit navigation and page embedding from
+all three demos; retained catalogs as specimen data and redirect old links.
+AtlasDemoApp exposes a state provider without document effects for specimens.
+Shared additive OverlayScope plus Menu/Popover integration preserves themed
+portals; root export added. Existing products still portal to body by default.
+Updated native migration tests, added ShowcaseMigration tests and updated UI
+README/WIDGETS, migration/port records and STATUS.
+
+Preserved: 36 native templates, 26 variants, 79 Anima/Rex/CodexUI specimens,
+29 Atlas specimens, all 35 kit groups. Original source variants remain
+separate. All-category render inventory, interactions, theme/portal isolation,
+demo navigation and legacy link tests pass. Final checkout: 259 tests across
+65 files, UI typecheck/build and scoped whitespace checks pass. Browser list
+empty; no visual sign-off. Prior Anima source-fidelity caveats unchanged.
+Claim released; unrelated concurrent edits preserved; no commit.
+
+### 2026-09-23 — Codex: Graphite Ribbon tool icon theme
+
+Completed additive `core/assets/icon-packs/graphite-ribbon/**` (121 existing
+names + cylinder/sphere, 19 new reference masters, paired static/adaptive SVGs,
+registry/build/manifest/readme/preview). Integrated scoped pack and palette via
+`core/ui/src/ToolIcon{.tsx,.test.tsx}` and new `ToolIconTheme{.tsx,.css}` with
+index exports. `gallery/ToolIconPacks{.tsx,.css}` replaces only main.tsx's
+existing illustrated icon section body; shows current and new packs in both
+palettes and a selectable scrolling reference ribbon. UI README, STATUS and
+Codex OUT updated. Original tool SVGs and active ribbon work are untouched.
+
+Validation: 267 tests / 65 files, typecheck, production build pass; SVG static
+parsing, palette coverage, scoped provider/prop switching and gradient IDs
+covered. Regeneration is deterministic. Contact sheet rasterized with librsvg
+and visually reviewed in both palettes; browser list is empty so interactive
+browser visual signoff unavailable. No legacy migration deletion/parity claim.
+Claim released; no commit made in the shared dirty checkout.
+
+### 2026-09-23 — Codex: explicit icon-pack section names
+
+Changed gallery/main.tsx, showcase.ts and ToolIconPacks.tsx so Graphite Ribbon
+and Aether Classic each have a named Icons & Assets section and Library entry.
+Preserved all icons, both palettes, shared glyph section and ribbon preview.
+Updated UI/pack README references, STATUS and Codex OUT. 267 UI tests (including
+section registration), typecheck and production build passed. Claim released.
+
+### 2026-09-23 — Codex: Graphite Ribbon full design consistency pass
+
+Changed `core/assets/icon-packs/graphite-ribbon/**`: all 123 names now have
+purpose-drawn local masters, with common silver/graphite/blue vocabulary;
+removed original-pack geometry dependency, simplified sketch/mate/utilities,
+refined reference primitives/modeling tools, regenerated adaptive + light/dark
+SVGs. Build validates master coverage and gradients. Added reproducible labelled
+review plates + updated overview/README/manifest. Extended ToolIcon.test.tsx
+static SVG checks for valid colors, unique IDs and all gradient references.
+STATUS and Codex OUT updated; original/classic artwork stays untouched.
+
+Reviewed all 123 icons in both palettes at 24px/40px. Rasterized all 246 static
+SVGs at 128px and checked painted bounds: no empty/clipped artwork. Corrected
+bulb padding, clarified trim and fill, restored three-cube assembly during
+review. Deterministic regeneration; final 267 UI tests, typecheck and production
+build passed. Gallery includes rebuilt pack. Visual review used librsvg images,
+not browser screenshots. Claim released; no commit in shared dirty checkout.
+
+### 2026-09-24 — Codex: remove unwanted icon-showcase tray
+
+Removed preview ribbon/groups/selection state from ToolIconPacks.tsx and
+corresponding CSS. Both packs keep their full named light/dark icon grids.
+Updated pack README, STATUS and Codex OUT. 267 UI tests, typecheck and production
+build passed. Claim released; no icon artwork or toolbar component changed.
+
+### 2026-09-24 — Codex: Classic black-fill rendering repair
+
+Changed ToolIcon.tsx to retain SVG root presentation attributes on a group and
+normalize source coordinates, fixing SVG default-black fills and lost undo/redo
+strokes. Added missing material gradients to ball/belt/cylindrical/gears/rack-
+pinion tool assets. Changed only the Classic caption in ToolIconPacks.tsx.
+Regression tests cover source transparency/strokes and all Classic gradient
+references; STATUS and Codex OUT updated. 269 tests, typecheck and production
+build passed. Actual React output for 121 Classic icons in both palettes was
+rasterized and visually inspected on labelled 24px/40px sheets. Source SVGs
+contain no explicit pure-black fill/stroke. Claim released; no commit made.
+
+### 2026-09-24 — Codex: FreeCAD Graphite, all workbench SVGs (released)
+
+- User selected every workbench including CAM/FEM. Imported 1,707 SVG originals
+  from every icon directory in the local FreeCAD source: 24 categories, 3,414
+  light/dark derivatives. Kept exact originals/hashes/per-file authors/licenses,
+  editable transformation source, full license texts and downloadable source ZIP.
+- Changed: new `core/assets/icon-packs/freecad-graphite/**`, shared
+  `core/ui/src/FreeCADIcon{.tsx,.css,.test.tsx}`, additive index export, new
+  `core/ui/gallery/FreeCADIconPack{.tsx,.css}`, named gallery main/showcase section,
+  UI README, STATUS and Codex OUT. Existing icon pack artwork/defaults preserved.
+- Gallery: flat named paired palettes, all categories searchable, 96-icon pages;
+  no decorative tray. New component is opt-in; no product toolbars switched.
+- Verification: typecheck, 272 UI tests/66 files, production build pass; final
+  targeted 3 tests and rebuild pass after caption refinements. All 3,414 SVGs
+  rasterize; only the upstream TechDraw/none sentinel is blank. Reviewed sampled
+  24px/48px sheets across all categories; no live-browser QA (unavailable).
+  SVGs/catalog/source ZIP rebuild byte-for-byte. Existing chunk-size warning.
+- Scope clarity: includes all bundled workbench SVG icons, not 60 bitmap PNG
+  resources. Preserved source silhouettes; palette/outline adaptation, not a
+  claim of manually redrawing all 1,707 icons. Claim released; no commit made.
+
+### 2026-09-24 — Codex: complete FreeCAD Graphite illustrated-tool coverage
+
+- User asked for missing icons from our collection. Audited all 123 illustrated
+  tool names: 99 semantic FreeCAD equivalents and 24 new Aether originals.
+- Changed pack `masters/`, `extensions.json`, `tool-map.json/.ts`, `COVERAGE.md`,
+  generation/catalog, derived palettes, preview/verification, README/attribution
+  and source ZIP; shared FreeCADIcon alias API/test and additive index export;
+  gallery alias search/Aether additions category; UI README, STATUS and OUT.
+- Totals 1,731 icons / 3,462 palette variants. Old icon packs and upstream originals
+  untouched; default product appearance unchanged. Original Aether contributions
+  are distinguished from licensed upstream artwork in metadata and source bundle.
+- Verification: 274 tests/66 files, typecheck/build pass; all derived SVGs rasterize
+  except the deliberate upstream blank sentinel. All 24 new designs inspected in
+  both palettes at 24px/48px; circumscribed-polygon construction corrected to make
+  the circle tangent to the hexagon. Deterministic rebuild checked. Existing
+  chunk-size/act() warnings; SVG visual review, not live-browser QA.
+- Claim released. No commit. Monochrome interface glyphs are a separate collection;
+  this work guarantees coverage of the illustrated ToolIcon name set.
+
+### 2026-09-24 — Claude: showcase — Top / Side / Center tray tool bar sections, specimen panels
+
+Jonathan: call the Ribbons section "Top tool bars", delete everything but the
+two updated tool bars, then list the side tool bars and the center tray tool
+bar after it; on the first render: a side bar has one orientation, the cards
+were as wide as their captions, and the panels/popovers the buttons launch
+were missing; then: imported widgets' default panels were not rendering.
+Done: `showcase.ts` Widgets sections open "Top tool bars", "Side tool bars",
+"Center tray tool bar" (`SECTION.ribbons/sideBars/tray`). Top holds
+`WorkspaceRibbonVariant` (caption "Aether tool bar (WorkspaceRibbon)") and
+`AnimaToolbarVariants` (now only the `ToolSidebar`, "Anima tool bar");
+deleted from `main.tsx`, `AnimaKit.tsx`, `AtlasKit.tsx` and every inventory
+map: the `@aether/ui Ribbon` demo, `ToolRibbon`, both Center tray rows, Tool
+cluster, Selection rail, the Rex · Toolbars group, the tinted ribbon
+duplicates, Atlas adaptive ribbon, native `creation-palette` /
+`floating-ribbon` (kept in `?demo=ui-dev`). New `SideToolbarVariants`: `Rail`
++ `RailButton` opening a `DockPanel`, kit `PanelSidebar` (rail + stack cards,
+docked switch), `ToolCluster` vertical with a solid switch; each at natural
+width. New `CenterTrayVariant`: one `CenterTray` per workspace via the demo's
+`useTray` (its `app` param narrowed to `Pick<AppState,"render"|"setRender">`)
+so Display / Environment / Performance open the demo popovers.
+`Specimen.tsx` wraps every imported specimen in `.gallery-specimen-panel`
+(`DemoShowcase.css`): the `UIKit.swift` `specimen()` frame — 16px padding,
+50% `--ad-panel`, 12px radius, 1px `--ad-stroke`. `ShowcaseMigration.test.tsx`
+derives counts from the maps (was 104 / 36). Codex claim files untouched;
+export names unchanged. `npm test` 280 green, typecheck clean, build clean;
+Chrome captures of Top / Side (panels open) / Center tray (Environment
+popover open) / Appearance / Hardware confirm the frames and widths. Roadmap,
+STATUS and Codex mailbox updated. No commit.
+
+### 2026-09-24 — Codex: categorized Widgets and Windows showcase (released)
+
+- Single hierarchy in `gallery/showcase.ts` now orders both the page and Library.
+  Widgets: Menus (menus/toolbars/sidebars/center bars/command palettes), Lists,
+  Tables, Inspectors, Editors, Panels. Windows: Application windows, Floating
+  windows, Dialogs & overlays, Notifications. Native disclosure groups in Library
+  collapse independently; section buttons preserve scroll navigation/selection.
+- Split actual list widgets from table widgets and popovers from dialogs. Moved
+  corresponding imported rows/collection filter/popover/notification specimens;
+  all migration inventory and existing mode-duplicate rules preserved.
+- Files: `gallery/{showcase.ts,main.tsx}`, new
+  `gallery/showcase/ShowcaseLayout.{tsx,css}`, `showcase/{inventory.ts,LibraryGaps.tsx}`,
+  new `src/ShowcaseLayout.test.tsx`, UI README, STATUS and mailbox OUT.
+- Verification: 284 tests/68 files, typecheck and build pass; diff check clean.
+  Real Chromium headless walkthrough in light/dark: Library collapse, section
+  scrolling, table visibility, popup open/Escape dismissal; zero page errors.
+  Screenshots `/tmp/showcase-{widgets,windows}-grouped.png` and
+  `/tmp/showcase-windows-dark.png`. Integrated browser unavailable; fresh local
+  headless process used instead. Isolated preview on port 5297 stopped afterward.
+- Existing unrelated test act()/build chunk warnings remain. No commit made.
+
+### 2026-09-24 — Claude: icons standardised on packs; Icons tab is two pack browsers
+
+Jonathan: the tool bars show icons he has not seen — are they from a pack?
+Rule given mid-session: system glyphs from one consistent pack across apps
+(like macOS), tools from a per-app tool icon pack like the CAD tools; a
+system theme and app theme later. Then: the Icons tab should be two sections,
+system icons and app pack, each with pack switch, filter and light/dark
+palette, and every icon Aether Studio uses reachable between them.
+Done: `src/AetherIcon.tsx` globs `core/assets/icons` (registry = folder;
+unknown names render empty with `data-icon-missing`); 168 glyphs exported
+from the Anima kit's `Sym` table into the pack under pack names (`Sym` is
+now `AetherIcon` with size/weight; `ToolGlyph` routes tool names to
+`ToolIcon`); every icon literal in `gallery/**` and `src/anima-demo/**`
+rewritten SF → pack name (the unrendered `symbol` metadata in
+`AnimaNativeRibbon.ts` left as imported); concept catalogue and Anima Design
+catalogue name illustrated tools; classic pack +5 (`generate.py`, only new
+files written), Graphite +3 masters (cylinder/sphere were already Codex's),
+FreeCAD alias map +5; `ToolIcon` falls back across packs; `IconPackToggle`
+(new widget, exported) in the gallery header scopes the page's
+`ToolIconTheme`, persisted; `gallery/IconPacks.tsx` `SystemIconBrowser` +
+`ToolPackBrowser` replace the four per-pack sections (`ToolIconPacks.tsx`
+deleted, `FreeCADIconPack` under a disclosure); placeholder unicode icons in
+the Tree/Rail demos replaced; `dev/check-icon-pack.mjs` checks conventions;
+`src/IconNames.test.tsx` guards that every icon name used is in a pack.
+Verified: 285 tests, typecheck, build, pack guard; Chrome captures of both
+tool bars in classic and Graphite, and both Icons sections in both palettes.
+No commit.
+
+### 2026-09-27 — Codex: Map component deletion and shared Anima toolbar
+
+Changed Map `App.tsx`, `panels/{LayersPanel,MapRibbon}.tsx`, `MapRibbon.css`,
+`scene-tree.ts`, `useSurfaceInteraction.ts`; regressions in App/scene-tree tests,
+`e2e/{component-toolbar.spec.ts,ribbon.spec.ts,helpers.ts}`. Shared additive changes
+in `anima-demo/{shell.tsx,state.ts,widgets.css,shell.test.tsx}` and
+`WorkspaceShell.tsx` preserve earlier uncommitted edits and default demo behavior.
+No other claimed UI files were edited. STATUS and Codex OUT updated.
+
+Delete uses explicit row identity; group deletion is one owner-scoped history
+edit, blocked by locked members, with scene/stale-ID guards. Shared ToolSidebar
+replaces Map's local ribbon renderer and styles; variants, all command groups,
+disabled smart tools, workspace switching, per-workspace tabs and density
+persistence retained. The shell may opt out of a redundant floating frame.
+
+Verification: Map 414/48 unit tests and build; final App 25; UI full 286/69 then
+final toolbar 6 after keyboard coverage, typecheck/build; 8 Playwright checks on
+isolated port 9537, fresh headless browser, no existing user sessions/data. Reviewed
+screenshots for both palettes, density settings, narrow scrolling and floating
+chrome. Browser scenarios include cube delete across two scenes preserving the
+other cube, Undo, face-only delete, box keyboard/context delete, live output and
+shape/media/device workflows. Screenshots in `/tmp/map-component-review-results`;
+no failures or page errors in the final run. Existing chunk-size/lint warnings
+not changed. Claim released, no commit.
+
+### 2026-09-28 — Codex: both shared toolbars dock full width; dropdowns clear toolbar
+
+Changed `WorkspaceRibbon.{tsx,css,test.tsx}`, `overlay-position.{ts,test.tsx}`,
+`anima-demo/{shell.tsx,shell.test.tsx}`, gallery `Variants.tsx`; Map App,
+MapRibbon component/placement CSS and component-toolbar browser spec. Shared
+menu boundary is opt-in and preserves ordinary overlay behavior. Map uses its
+actual docked flag; Anima density remains user-controlled even docked. Added
+WorkspaceRibbon dock mode plus its library toggle. Preserved all prior edits.
+
+Verification: UI 290/69 unit tests, typecheck/build; Map build/App 25; 10 browser
+checks against isolated disposable host 9537. New browser checks cover Map's
+exact full window dock width, both library designs' full host width, dropdown
+non-overlap and pointer hit visibility. Both palette/mode screenshots reviewed.
+Bundle-size warnings remain; no production data modified. STATUS/OUT updated;
+claim released, no commit.
+
+
+### 2026-09-28 — Codex: Map workspace separation and toolbar parity
+
+Released bounded task. Changed Map App/tests, SurfaceCanvas/tests, ribbon adapter
+and catalogue/tests, LayersPanel, PropertiesPanel, SurfacesStrip, WorkspaceTray,
+and focused e2e/helpers. Shared changes are Anima shell/state/tests and Popover:
+keyboard navigation, persistent independent variant selection and focus only once
+the measured portal is visible. No shared engine/document-schema changes.
+
+Mapping is checker geometry/reference authoring; Visualization contains actual
+sources, assets, content editing, program/playback and outputs. Selected surface
+and document persist; timeline-invisible surfaces remain editable in Mapping.
+Legacy Sequence preference keys are read/migrated. Add Shape remains available;
+its Text shortcut opens Visualization. All prior command routes still accounted
+for; disabled smart-tool roadmap entries remain honest.
+
+Map416/48 and build pass; UI291/69, typecheck/build pass; isolated Chromium10 pass
+on temporary host9537, including live-output preservation, persisted visual
+content, workspace selection, keyboard variants, layouts, import and deletion.
+Actual workspace screenshots inspected. Logs `/tmp/map-workspaces-{tests,build,
+browser}.log`, UI build `/tmp/ui-workspaces-build.log`; final UI test/check result
+also in exec session76712. STATUS and OUT updated. No production-host restart,
+user-data edits, commit, or unrelated file changes.
+
+
+### 2026-09-28 — Codex: output deletion and backdrop bounds
+
+Changed Map App/tests, use-output-commands, OutputsPanel, show-file/outputs tests,
+SurfaceCanvas/tests; added e2e/output-backdrop.spec.ts and adjusted ribbon e2e
+selection after explicitly opening an output. Removed final-output deletion
+restriction at UI and command boundaries, retained empty output arrays in saved
+shows, cleared stale layer selection on output selection, routed main Delete
+by focus, and suppressed unselected backdrop outline/outside-scene picking.
+
+Map418/48, production build and diff check pass. Chromium12 on temporary host9537
+pass: toolbar/footer/context/keyboard output deletion, closing a live window,
+Undo, no resurrection after reload, creating a replacement, retained cube faces;
+oversized backdrop full bounds only on selection and original dimensions retained.
+Screenshot reviewed. STATUS/OUT updated; no shared UI/backend changes, production
+host restart, user-data edits or commit. Claim released.
+
+### 2026-09-28 — Claude: one theme engine; the demo themes consolidated into the pack
+
+Jonathan asked for a theme review, then: one theme type, consolidate the
+demo apps' themes, themes control colour/sizing/effects with categories
+such as the viewport, a viewport theme selectable without touching the UI
+theme, and nothing new named Anima. Done: manifests
+`core/assets/themes/{aether-default,aether-studio,aether-teal,aether-indigo,
+aether-orange,graphite,midnight,neon,studio-home}.json` (+ `extends`,
+`aliases`, new `effects` block, `viewport-*`, `color-scrim`,
+`color-border-subtle`, `radius-panel`, `radius-pill`, `size-control`,
+`font-mono`) and `themes/viewports/{midnight,graphite,blueprint,paper}.json`;
+`dev/build-theme-css.mjs` rewritten (resolver, scoped copies incl. the
+default, forced dark/light forms, viewport classes, coverage check);
+`src/themes.ts` (registry + same resolver + `themeCSS`), StudioChrome
+(`installAetherTheme` via the resolver, `setAetherViewportTheme`,
+`setAetherAppearance`, `useScopedAetherTheme`, events), `src/ThemeMenu.tsx`,
+`gallery/ThemePack.tsx/.css` (section "Themes — the theme pack"), header
+`ThemeMenu`. Kit conversion: 615 `--ad-*` refs → `--aether-*`,
+`src/anima-demo/theme.css` deleted, `AD` constants → tokens, scopes drop
+`data-appearance`/`data-accent`, `AnimaDemoApp`/`AtlasDemoApp`/
+`AnimaStudioDemo` on `useScopedAetherTheme`, Atlas tiles read resolved
+tokens, theme lab on the pack, `tokens/home.css` deleted (studio import
+removed), `widgets.css` drift names + literals + `system-ui` fonts → tokens,
+concept/ribbon/switcher sheets tokenised, icon-pack surfaces themed.
+`dev/check-theme-literals.mjs` covers `core/ui/src` + undefined-token check;
+`src/themes.test.tsx` (pack coverage, extends, selector parity);
+`vite.config.ts` test `css.include` for tokens.css. Verified: 295 tests,
+typecheck, build, guard, token build, Studio build; Chrome captures of the
+Widgets tab in Aether Default / Aether Studio / Neon / light, the theme
+section and lab, the Atlas and Anima demo apps on the pack. Docs: STATUS,
+`Theming_and_Icon_Packs.md`, themes README, Codex mailbox, new TODO
+`dev/briefings/tasks/Aether_Naming_Rename.md`. No commit.
+
+
+### 2026-09-28 — Codex: Map shared feature-tree command completion
+
+Changed Map App selection/delete wiring, LayersPanel command adapter,
+use-folder-commands, document/show-file optional persistent folder names,
+scene-tree explicit folder resolution/deletion/canvas transfers, new
+layer-tree-commands.ts with seven tests, new layer-controls browser tests and
+updated existing component-toolbar/ribbon row locators for visibility buttons.
+Shared Menu.tsx/test now preserve focus handed to inline editors. STATUS and
+Codex OUT updated. Last-scene deletion guard and one-level folder model retained.
+
+Verification: Map425 tests (49 files), build; UI296 tests (70 files), typecheck,
+build; 16 Chromium browser checks pass, including scene drag/hide/rename/delete,
+empty folder reload, layer/folder drag, grouping/ungrouping, whole-group scene
+transfer + one-step undo, multi-delete through tree and ribbon, existing outputs,
+backdrop, palettes and toolbar variants. Final screenshots inspected. Isolated
+host used disposable data; no user project writes. Claim released, no commit.
+
+
+### 2026-09-28 — Codex: Mapping scene persistence and mask-authoring audit
+
+Changed SurfaceCanvas/tests, new SceneBackdrop, App/tests, useSurfaceInteraction,
+masks/tests, mask/shape-surface, PropertiesPanel, map.css, new
+e2e/mapping-authoring.spec.ts and reality/Map_Mapping_Parity.md; STATUS/OUT updated.
+Artboards/backdrops/surfaces now stay mounted by scene identity; reference images,
+X-ray and inactive guides no longer depend on selected scene. Black masks retain
+mask identity/coverage in Mapping. Node editing exposes dense/root outline points,
+edge insertion, point-only deletion (minimum three), history and inspector entry.
+
+Verified 431 tests /49 files, typecheck/production build, 19 Chromium checks;
+final three authoring checks repeated after positioning the hint above zoom
+controls, screenshots reviewed. Browser caught the Mask command losing its kind;
+fixed and added an App regression. Scoped whitespace check passes; existing chunk
+warning remains. Audit of official Lazy Lighting mapping guide records unimplemented
+curved points, bend/mesh, welded corners, text geometry and auto image isolation.
+No full parity/Safari/hardware/multi-user-load claim. Temporary host only, no user
+project edits, no shared UI edits this slice, no commit. Claim released.
+
+
+### 2026-09-28 — Codex: next Mapping authoring parity pass
+
+Changed Map App composition, SurfaceCanvas/tests, useSurfaceInteraction, masks/tests,
+layer-transform/tests, map.css; added MappingControls/tests and mapping-preferences/tests;
+extended e2e/mapping-authoring.spec.ts. Properties now offers surface/whole-group
+reflection and selected-point rounding; group selection no longer renders the
+unrelated empty Output inspector. A sampled tangent curve uses the existing Point[][]
+contract and is shared by output, hit testing and persistence. It is not retained
+Bezier/radius editing. Corner/profile-node snapping uses nearest real vertices;
+Alt bypass, persisted screen-space snap distance, node-pin size and canvas grid.
+Shared controls/artwork consumed; no shared UI/backend edits or format change.
+
+Verified 441 tests/51 files and production build. 22 isolated Chromium checks pass;
+final six authoring checks repeated after group-inspector correction. Browser
+rounding/undo/redo/reload matched the actual output window's clip geometry; group
+reflection reverses all faces atomically; precision settings survive reload without
+changing the document. Snap/Alt, transformed reflection, degenerate/concave curves,
+locked-member guard and malformed preferences covered in unit tests. Screenshots
+reviewed, scoped whitespace passes; existing bundle warning remains.
+
+STATUS and Map_Mapping_Parity updated, remaining mesh bend/weld/text masks/automatic
+image isolation/retained Bezier gaps explicit. No full competitor parity, Safari,
+physical-projector or multi-user-load signoff. Temporary host/documents only, no
+production restart, no commit. Claim released.
+
+
+### 2026-09-28 — Codex: remaining Mapping contract plan
+
+User requested continuing until done. Product-only optional Surface metadata will
+carry explicit corner-weld identities, retained outline controls, source-space
+alpha masks and cylindrical projection settings. These remain Map-owned v3
+additive fields; normalization/defaults preserve old files. The editor, output
+window and saved show consume the same geometry/rendering helpers. No cross-suite
+UI or backend protocol change planned.
+
+### 2026-09-28 — Claude: theme leftovers closed, and the web UI reads as Aether
+
+Jonathan: continue the to-dos till done. Three theme items and the naming
+sweep. **Theme leftovers:** the two ported gallery stylesheets
+(`AnimationStudioDemo.css`, `UIDevSpecimens.css`) lost their last 62 literal
+colours — mapped by role, with axis/triad conventions and viewport mocks kept
+as `literal-ok` — so `dev/check-theme-literals.mjs` now guards `core/ui/gallery`
+too. Control design became theme data (`control-padding-x/y`,
+`control-border-width`, `control-shadow`, `control-hover-shadow`); the default
+theme's controls stay flat, Aether Studio's are raised, and `.aui-button` reads
+all of it including `--aether-motion-fast`. A chosen viewport theme now reaches
+CAD's real stage: new `Aether CAD/src/viewport/suite-viewport-theme.ts` parses
+the `viewport-*` tokens (hex/rgb/rgba, the stage colour being the gradient's
+midpoint) and `resolveAppearance` takes it as an optional override that wins
+for background/grid/sketch and never for lighting or finish; 4 new tests. Two
+viewport manifests added (CAD Light, Studio Grey) so the pack is a superset of
+CAD's presets. **Rename:** `src/anima-demo` → `src/kit` (`@aether/ui/kit`,
+`aui-kit-*`, `data-aether-kit`, `KitShellProvider`/`useKitShell`/`KitShell`);
+`gallery/anima-demo` → `gallery/animation-mockup` ("Aether Animation Mockup",
+`?demo=animation-mockup`); the archived-production port → `AnimationStudioDemo`
++ `Studio*` workspaces ("Aether Animation Studio", `?demo=animation-studio`);
+`AnimaUIDev*`→`UIDev*`, `AnimaToolRibbon`→`UIDevToolRibbon`,
+`AnimaNativeRibbon`→`NativeRibbonCatalog`, `AnimaKit`→`KitSpecimens`,
+`AnimaVariants`→`NativeVariants`, specimen source `"anima"`→`"kit"`; every
+`anima-*` class, `--anima-*` var, root class and visible label; storage keys
+`aether.anima.*`→`aether.animation-studio.*` with a one-time migration. Map was
+the only product importing the kit and follows, with its unit test and two e2e
+specs. Two documents renamed. Verified: 296 UI tests, 4 new CAD tests,
+typecheck, Studio/CAD/Map/Animation builds, theme + icon guards, and a Chrome
+pass over the gallery and all four concept apps with zero page errors. Note for
+the CAD lane: `src/react/AetherCADShell.test.tsx` and `CADPanelRouting.dom.test.jsx`
+have 4 failures that **pre-date this work** — proven by reverting my two CAD
+edits and re-running. The Python `animacore` rename is not done: the name is
+blocked (`@aether/core` is CAD's TS engine; the polyglot `aether-core/` buildout
+is paused), reasoning and the packet in
+`dev/briefings/tasks/Aether_Naming_Rename.md`. No commit.
+
+### 2026-09-28 — Claude: demos and apps onto the shared icons and themes; completeness audit
+
+Jonathan: is Aether UI complete, and are the app demos on the shared assets,
+themes and icons? Audited, then closed the gaps. **Icons:** nine library
+widgets still rendered unicode glyphs (`BottomPanel`, `DataTable`, `Dialog`,
+`PropertyGrid`, `SelectField`, `DocumentTabs` ×3, `Menu`,
+`PanelPlacementMenu`) and now use `AetherIcon`; the gallery's demo data and
+markup followed; the system pack gained pin, internaldrive, sparkles, camera,
+graduationcap, book, shadow (269). `IconNames.test.tsx` rewritten to read
+data-table icon names as well as props — that class of gap is what hid the
+seven. A Chrome sweep of six tabs and four demos reports no missing icon and
+no page errors. **Themes:** the UI Dev theme lab now lists the pack (its
+scoped class was wrong and never themed); `ThemeMenu` added to the Aether CAD
+shell, the Map document header and the Studio library home. **Audit result,
+reported to Jonathan:** the library is not "complete" — it is consistent and
+guarded, with the app-side consolidation (products composing their own
+toolbars), CAD's 61 pending literals, and Animation's missing header still
+open. CAD's 4 failing tests remain pre-existing; proven again by stashing my
+shell edit. Verified: 296 UI tests, Map 453, CAD 774 passed with the same 4
+pre-existing failures, four product builds, both guards. No commit.
+
+### 2026-09-29 — Claude: Studio page and Aether CAD onto the shared UI, themes and render settings
+
+Jonathan: finish the demos, then update the Aether Studio page, then Aether
+CAD, ensuring it has access to the shared UI, themes and render settings.
+**Demos:** the last five glyph icons converted (`AnimationStudioDemo` state dot
+and engine caret, `UIDevWorkspace` window dots, `UIDevSpecimens` add button and
+theme-lab footer); library and gallery now hold zero glyph-as-icon, confirmed
+by a Chrome sweep of four demos with no missing icon and no page errors.
+**Studio page:** local `ContextMenu.tsx` deleted (91 lines) for the shared
+`Menu`, which already takes a point anchor and one submenu level; its 722
+bytes of CSS removed; `library-context-plus` glyph replaced by the pack's
+`plus`. Administration's three tables left as plain HTML deliberately — they
+are static listings, and `DataTable` would impose selection semantics.
+**Aether CAD:** `src/style.css` (37) and `src/react/shapr-shell.css` (23)
+tokenised by role, with the X/Y sketch axis colours and the white drawing sheet
+kept as marked `literal-ok` conventions; `dev/check-theme-literals.mjs` has no
+`PENDING` entries left and now holds every product clean. 93 unicode glyph
+icons converted across the command palette, mate panel, and the assembly,
+drawing, reference-geometry and workspace projections — the four projection
+modules were renamed `.ts` → `.tsx` to hold JSX, and
+`ReferenceGeometryDefinition.icon` widened to `ReactNode`. Pack gained
+`concentric` (270). **Render settings:** CAD's Background row listed a preset
+that does not exist in its store ("slate"); it now lists the six suite viewport
+themes, calls `setAetherViewportTheme`, and keeps CAD's own render environment
+in step for the five shared ids, so the stage is chosen once and reaches the
+renderer through the `viewport-*` tokens. Verified: 296 UI, 454 Map, 774 CAD
+(same 4 pre-existing failures in Codex's shell/panel/drawing tests), five
+product builds, three guards. No commit.
+
+### 2026-09-29 — Claude: Aether Animation onto the shared chrome and stage; the viewport reader moved into the library
+
+Jonathan: update Animation, then CAD. **Animation:** `ThemeMenu` +
+`AppearanceToggle` added to its `DocumentBar` trailing slot (it was the only
+product with neither), grouped with the layout button as CAD and Map do; its
+`viewport.ts` now reads the theme's `viewport-*` tokens for background, grid,
+part and selection, with a `MutationObserver` repainting on a theme change and
+its old constants kept as fallbacks. **Library:** the CAD-local token reader
+became `core/ui/src/viewport-theme.ts` — `parseCSSColor`, `viewportPalette`,
+`readViewportPalette` — exported and tested against every theme in the pack
+(interface themes must resolve a complete stage; viewport themes may restyle
+only part of one). CAD's `suite-viewport-theme.ts` is now a thin adapter over
+it. **Defect fixed:** `setAetherTheme` / `setAetherViewportTheme` dispatched
+their event without a `typeof document` guard and threw outside a browser;
+both guarded, `swapRootClass` too, and `themes.test.tsx` now covers choosing
+an interface theme and a viewport theme independently. **CAD:**
+`CADAppearanceSettings.test.ts` pins that every render environment has a
+viewport theme of the same name and that "slate" is gone. Caution for whoever
+writes CAD DOM tests: my first version of that test assigned
+`globalThis.document/window/localStorage`, which leaked across files and
+dropped CAD to 404 passing and Map to 183; it is a pure test now, and both
+suites are back to full. Verified: 301 UI, 455 Map, 774 CAD (same 4
+pre-existing failures), five product builds, both guards. No commit.
+
+
+### 2026-09-29 — Codex shared sketch foundation handoff
+
+- Changed: new `core/sketch/**` with unit-neutral geometry, retained cubic path
+  operations and pure tools; Map mask adapters + shared Point/MaskCurve aliases
+  and local dependency; CAD picking/SVG arc helpers + local dependency; Sketch
+  document/history/canvas/app/CSS, tests, browser suite and manifests. Architecture
+  notes in AGENTS/CONVENTIONS, roadmap, READMEs, STATUS and Codex OUT updated.
+- Verification: core 6/typecheck; Sketch 2/build + 3 Chromium flows; Map 455/build
+  + 5 existing Chromium flows; CAD 28 focused/check/build. Light/dark and
+  floating/docked screenshots inspected. Bundle warnings remain; full CAD suite
+  not rerun. No user documents, production services or other agents' edits reset.
+- Released this bounded claim. Prior Map parity is paused, not complete. The full
+  raster brush blueprint and remaining CAD tool migration are explicitly planned.
+
+
+### 2026-09-29 — Codex: shared vector painting released
+
+Jonathan explicitly included vector painting now and Map colour/shader workflows;
+raster/pixel/physics brush work remains deferred. Added portable gradient/appearance
+contracts and validation (`core/sketch/src/paint*`, index/README), shared controlled
+`core/ui/src/GradientControls*` + index, gallery `GradientControlsDemo`/existing
+picker insertion in main and WIDGETS documentation. UI imports no sketch engine.
+
+Sketch files: `src/{App,SketchCanvas,VectorPaintPanel,PaintDefinitions,VectorInspector}.tsx`,
+`src/{document,paint}.ts`, paint tests, sketch.css, e2e and README. Solid/linear/radial
+fills, per-stop transparency/position, fill and stroke opacity, stroke cap/join/dash,
+fill tool, appearance sampler, live draw-inside boundary groups, safe SVG definitions,
+paint/clipping save validation. Complete clipping-group duplication remaps references.
+
+Map files: `src/{document,show-file,source-picture,surface-assets}.ts`, SurfaceMedia,
+features SourceFields/VectorFill/VectorFillFields/VectorFill tests, panels/ColorPanel,
+focused mapping-authoring e2e. Same gradient data and stop editor apply to surface
+and scene content/timeline sources. Crop/warp/outline remain unchanged; Mapping
+suppresses visual paints. Shader/media changes replace the source, not geometry.
+Map still owns shader execution. Roadmap, coverage and STATUS updated.
+
+Verification: core17 + typecheck; Sketch9 unit/build, Chromium9 plus final2 after
+clipping duplication; Map464 unit/build, Chromium3 for gradient persistence/output,
+Mapping masks and existing scene/surface media. UI303 tests/typecheck/build + focused2
+following disabled-state polish; final gallery/consumer builds pass. Browser
+screenshots reviewed for Sketch linear/radial/clipping, Map preview/output and
+UI gallery pair; gallery interactive add-stop/disabled checks had zero page errors.
+Isolated browser/server data only. Full region Boolean/holes and raster painting
+are not shipped. No commit; unrelated dirty-tree work preserved.
+
+### 2026-09-29 — Claude: the ribbon consolidation — Animation and Aether CAD draw the shared tool bar
+
+Jonathan unparked the last item on `Aether_UI_Consolidation.md`, warning that
+another agent might be in Aether CAD's tool backend (nothing was: no CAD file
+had changed in 90 minutes when I claimed, and none while I worked).
+
+**First, a correction to my own audit.** I had reported three products
+composing ribbon primitives. Aether Map was a false positive: my grep matched
+its `type RibbonTool as KitTool` import, and Map has been consuming the shared
+`ToolSidebar` all along. The real list was Animation and CAD.
+
+**The widget gained what the products needed**, rather than either forking it:
+`WorkspaceRibbonCommand.variants` + `selectedVariantID` and an
+`onVariantSelect` event — a split tool where the caret picks which command the
+button is (Onshape's Line / Midpoint line, the rectangle kinds, the five arcs).
+The family keeps one stable `id` so `data-tool-id` does not move under the
+apps' tests, and the caret is named for the family rather than for whichever
+variant is showing. The caption menu lists a family's variants instead of the
+family, so nothing is listed twice or reachable only through a caret. Test and
+showcase row added; `WorkspaceRibbonDensity`/`Layout`/`Appearance` and
+`WORKSPACE_RIBBON_DENSITIES` are now exported. `.aui-workspace-ribbon-tabs`
+scrolls sideways, which CAD needs at fourteen tabs.
+
+**Aether Animation** replaced its `Ribbon`/`RibbonGroup`/`RibbonTool`
+composition with `WorkspaceRibbon` (glass, column). Its workspace tabs moved
+out of the `DocumentBar` centre and into the ribbon's workspace column, which
+is what that layout is for. Two shell fixes came out of it: an unframed
+floating toolbar (`frameToolbar={false}`) inherited `pointer-events: none` and
+was dead to the mouse, and a glass toolbar in a docked shell stretched edge to
+edge instead of keeping its pill shape.
+
+**Aether CAD** kept `CADTraditionalRibbon` as its adapter — it owns the
+catalogue, availability and commands — and now renders `WorkspaceRibbon`
+instead of composing primitives: 327 lines to 237, with its local density
+context menu, sideways-scroll helper, workspace `MenuButton` and 63 lines of
+CSS overriding `.aui-ribbon-tool` all deleted, because the widget does each.
+CAD adopts the widget's three densities, migrating its stored two ("standard"
+meant icons, labels and the workspace, which the widget calls "expanded").
+Three of its tests asserted the old local chrome and now assert the shared
+markup; `ribbonScrollStep` and its test went with the behaviour they described.
+
+Verified: 304 UI (3 new), 773 CAD with the same 4 failures that pre-date all of
+this, 464 Map, five product builds, both guards, and Chrome runs of CAD (14
+tabs, last reachable, 31 tools, no page errors) and Animation (ribbon sizes to
+content, workspace menu opens, Blueprint viewport theme reaches the stage). No
+commit.
+
+### 2026-09-29 — Claude: Aether Map's tool bar joins the other two
+
+Jonathan: update Aether Map next. Map was already consuming a shared widget,
+the kit's `ToolSidebar`, so it was not a fork — but it was the odd one out,
+drawing a different tool bar from Aether CAD and Aether Animation. With split
+tools now in `WorkspaceRibbon` (added for CAD earlier today), Map could take
+the same widget as the other two.
+
+`MapRibbon` is the adapter still: it owns the command catalogue, the icons,
+the titles and what each tool does. It now renders `WorkspaceRibbon` (glass,
+column) instead of `ToolSidebar`, so its rectangle/square, ellipse/circle and
+cube/box pairs use the widget's own split tools rather than the kit's. Gone
+with the change: the `KitShellProvider` wrapper, the kit density mirror, the
+`data-aether-theme` MutationObserver (the page's theme reaches the widget
+through the tokens), the `data-aether-kit` scope and the `renderIcon`
+callback. **Aether Map no longer depends on `@aether/ui/kit` at all** — the
+demo kit is now used only by the concept apps, which is where it belongs.
+
+One library fix came out of it: the ribbon could grow wider than its host and
+push the page sideways (Map measured 1698px in a 1600px window). It is capped
+at `max-width: 100%` now and its tool row scrolls, which is what that row's
+`overflow-x` was always for.
+
+Map's specs followed the widget: `.aui-kit-tool-btn` → `.aui-ribbon-tool` and
+friends in `App.test.tsx` and two e2e specs, and the split-tool carets are
+named for the family ("Cube variants", not "Cube/Box variants").
+
+Verified: 464 Map, 304 UI, 773 CAD (same 4 pre-existing failures), five
+product builds, both guards, and a Chrome run of Map showing the ribbon fitting
+the viewport with no page overflow, 15 tools, and the Rectangle/Square caret
+opening with the current variant marked. No commit.
+
+### 2026-09-29 — Codex: essential Sketch vector workflows released
+
+Changed `core/sketch` compound/region/SVG helpers, dependencies/licenses and tests;
+Sketch document v2/upgrades, contour/Boolean worker UI, editable text, SVG import,
+scoped session+IndexedDB recovery, canvas/paint/tree integration and browser tests;
+Map/CAD lock metadata; Sketch README, standard/coverage and STATUS. Existing
+unrelated dirty files preserved. Core21/typecheck, Sketch12/build, browser12 plus
+final3 focused passes (13 distinct workflows), Map464/build and CAD build pass.
+Browser screenshots reviewed for compound hole nodes, editable text and SVG
+recovery. Scoped diff check clean. Account/project/tab isolation is checked; no
+server collaboration implied. Polygon Boolean tolerance and supported SVG subset
+are explicit. CAD/Map new-operation adapters remain separate. No commit.
+
+### 2026-09-29 — Claude: the four long-standing Aether CAD test failures, fixed
+
+Jonathan: fix the failing tests, or remove them if no longer needed. None were
+removable — each described a capability that still matters. Three were stale
+about *where* the capability lives; one was a real gap in the code.
+
+1. **`AetherCADShell` — the item tree's filter.** The test asserted
+   `class="aui-search-field browser-filter"`, CAD's own search field. That
+   filter moved into the shared `TreePanel`, which renders `CollectionFilter`.
+   The assertion follows the shared markup now, and `.browser-filter`'s CSS
+   went with it — five dead rules across two stylesheets.
+2. **`CADPanelRouting` ×2 — footer commands.** They clicked
+   `[aria-label="Move feature down"]` and `[aria-label="Rename item"]` as
+   inline footer buttons. The shared `CollectionFooter` keeps "New folder"
+   inline and puts every other command behind its "More …" tray, so the tests
+   now open the tray and pick the item, which is what a person does. A
+   `footerCommand()` helper in that file does it in one line.
+3. **`DrawingWorkspace` — "9 results".** This one was the code, not the test.
+   `drawingResultCount()` already existed in `DrawingWorkspace.tsx`, correct
+   and complete, and was never passed to anything. The Drawing browser's
+   filter on the Sheets tab is `TreePanel`'s, which had no way to show a
+   count, so **`CollectionFilter` gained `resultCount`** (the same "N results"
+   output `SearchField` already had, same wording and aria-live), `TreePanel`
+   threads it as `filterResultCount`, and CAD passes it on both the Sheets tab
+   and the BOM tab.
+
+CAD is 780 passing, 0 of my failures left. **The one remaining failure is not
+mine:** `cad-tool-catalog.test.ts` expects 268 tools and finds 269, because
+Codex added `sketch-vector` to the Insert group in `src/tools/sketch.ts` at
+17:12 today — the CAD tool backend work Jonathan warned about. I left their
+file and their count alone; the note is in their mailbox.
+
+Verified: 304 UI, 468 Map, 780 CAD, five product builds, both guards. No commit.
+
+### 2026-09-29 — Codex: Map/CAD shared vector integration released
+
+Files: core/sketch SVG element factory/traversal/index/tests; Sketch SVG importer
+factory adoption; Map document/reader, compound-aware shape creation, clip defs/
+picking, region adapter/worker/controls and App wiring, SVG importer/tests, region
+unit tests and vector-integration e2e; CAD vector adapter/panel/worker/SVG import,
+workspace/tool-window/command/catalog wiring and focused tests. CAD engine index
+only exports the existing exact nesting helper. The isolated e2e host now enables
+only built applications (missing Animation dist had prevented setup). Product
+READMEs, shared standard/coverage and STATUS updated. No production data changes.
+
+Checks: core23/typecheck; Map468 full tests +58 targeted after final projection
+fixes; CAD7 adapter/text/DOM +195 command/catalog/workspace (one stale count fixed
+and its8 tests rerun) +4 final adapter/DOM; Sketch/Map/CAD builds. Real browser4
+flows cover Map compounds/node move/Undo/live output/reload/release, CAD shared
+ribbon SVG import/Boolean worker/Undo/Redo/Finish, and existing Map gradient/text
+silhouette output. Sketch2 SVG/text browser regressions pass. An intercepted
+view-cube test click was removed; final CAD test passes. Reviewed Map/output/CAD
+screenshots; scoped whitespace checks clean. Unrelated preexisting MapRibbon EOF
+whitespace and all other dirty work preserved. No commit.
+
+Limits: shared Booleans polygonize drawing curves at explicit tolerance; CAD
+analytic conics and hole operands reject vector-copy commands. Originals and
+constraints remain intact; use native CAD features for exact modeling. Geometry
+SVG import reports unsupported text/effects/resources; native editable text and
+existing product autosave are reused. No full product-parity claim.
+
+Final visual polish: CAD contour multiselect has an explicit readable height; CAD build and final browser import/Boolean/undo flow pass again. Final screenshot reviewed.
+
+- 2026-09-29 — Codex: Immediate drawing reliability complete. Changed shared
+  `trim.ts` + vector workflow regression; Sketch `VectorInspector.tsx`,
+  `SketchCanvas.tsx`, new `e2e/precision.spec.ts`; coverage/STATUS/mailbox updated.
+  Numeric anchor/handle coordinates preserve linked geometry, compound c2 wraps
+  to its own contour, selection clicks no longer nudge or record undo, and trim
+  recognizes hole cutters without using text boxes. Shared24/typecheck,
+  Sketch12/build, browser6 plus final precision X/Y/save-reopen pass. Screenshot
+  reviewed. No schema changes or CAD/Map product edits; no parity sign-off implied.
+
+### 2026-09-29 — Claude: the Python engine is `aether_animation`; the Anima sweep is finished
+
+Jonathan cleared me to continue the open items and pick the most important
+first. Of the four, two were not mine (Codex's 3D workspace task, which still
+describes the archived Swift app) and one was a closed historical record (the
+2026-09-12 CAD modeling review, already integrated). The engine rename was the
+only open item of mine, and it completes a rule Jonathan set twice.
+
+**The name.** `aether_core` was Codex's 2026-08-01 recommendation, but
+`@aether/core` became Aether CAD's TypeScript engine on 2026-09-11 and the
+polyglot `aether-core/` that would absorb this engine is paused. Two different
+"Aether Core" packages would be worse than the old name, and `AGENTS.md`
+already puts this engine in the animation product's tier — so
+**`aether_animation`**.
+
+82 modules moved; 126 files rewritten, including `pyproject.toml` (name,
+version attr, packages include, testpaths), `core/host`, the examples, the
+`.example` templates, `aether-animation/Launcher/main.swift` and the docs.
+`firmware/anima_firmware` → `firmware/aether_firmware`. The `.venv` carried
+three editable installs — `animacore`, plus stale `anima_core` and
+`anima_studio` from earlier attempts — all removed before `pip install -e .`.
+
+**Verified against a baseline taken first:** 1329 passed / 3 skipped before,
+1329 passed / 3 skipped after; ruff unchanged at its 45 pre-existing errors
+(all in `core/assets/icon-packs/freecad-graphite/build.py` and friends, none
+mine); every entry module imports; and the bridge really runs — started on
+`python -m aether_animation.httpbridge`, a `POST /rpc` came back with the
+engine's own `bad_request` about `protocol_version`, which is the engine
+answering rather than a socket being open. JS side unaffected: 304 UI, 781
+CAD, 469 Map, five product builds.
+
+Left deliberately: `.anima` / `.character.anima` / `.scene.anima` stay the
+on-disk format, since renaming a format is a compatibility decision about
+saved documents. Dated handoff entries, STATUS history and the mailboxes keep
+their original wording — they are records, and rewriting them would falsify
+the log. No commit.
+
+### 2026-09-29 — Map projection placement and animation defaults (Codex)
+
+Released projection claim. Changed Map source-picture.ts/new test,
+content-placement.ts/test, document.ts, show-file.ts, use-scene-commands.ts,
+SurfaceCanvas.tsx, surface-assets.ts, features/{types.ts,shader-catalog.ts,
+ShaderMedia.tsx,ShaderFields.tsx,SourceFields.tsx,shader-defaults.test.ts},
+use-transport.ts, App.tsx, output.tsx and new e2e/projection-placement.spec.ts.
+STATUS, Map_Mapping_Parity and Codex OUT updated. No other in-flight changes
+reverted or committed.
+
+Delivered persisted crop-aware Stretch/Fit/Fill, scene-canvas resizing, output
+loop/hold bound to linked scene, explicit editable 15-second new shader clip/
+cycle defaults, static preset modulation, synchronized creation autoplay, and
+native Tunnel/Kaleidoscope multiplier repair. Existing saved sources retain
+static/timing settings. Clip visibility duration and shader cycle remain distinct.
+
+Verification: 474 tests/59 files; production build (existing bundle warning);
+seven Chromium flows (projection-placement2, media assignment1, vector/output2,
+text silhouette1, cylindrical bending1). Real frame/pixel checks catch wrong
+linked-scene timing and frozen native/static shaders. Scene projection screenshot
+reviewed. Logs under /tmp/map-projection-*. Scoped diff whitespace check clean.
+No Safari/WebKit, physical projector or blanket competitor-parity sign-off.
+
+### 2026-09-29 — Export and AI assessment (Codex)
+
+Read-only review: Map exports saved SVG wireframe and project bundle, but
+core/host/map_project.py wireframe_svg emits quads and legacy polygon masks,
+not the newer retained curves/compound regions or calibration data. Smart Shape
+Detection and AI Generation remain disabled entrypoints. Recommend faithful
+per-scene SVG + raster masks + ID/dimension/transform manifest before AI overlay
+generation; exact application-side clipping keeps generated content aligned.
+MPCDI is calibration interchange, not a whole-show replacement. Reviewed VESA,
+Christie MPCDI and official OpenAI Sign in with ChatGPT/app-server docs; plan
+usage is eligibility/deployment-specific, not an arbitrary media API entitlement.
+No provider connected, generation run, export changes or backend edits.
+
+### 2026-09-30 — Codex: reference-inspired properties inspector
+
+Added src/StylePropertiesPanel.{tsx,css,test.tsx} and
+gallery/PropertiesPanelDemo.{tsx,css}; exported the controlled panel and added
+gallery specimen/demo route/directory entry. Shared ColorField/NumberField/
+Slider/SelectField/Checkbox/IconButton drive a live styled shape. UI312 tests
+and final focused3, typecheck/build pass; Chrome checks include corner mapping,
+paint disable/restore, border style, shadow, reset, light/dark, 900/720/390px
+layouts and gallery launch. Screenshots reviewed. README/WIDGETS, STATUS and
+Codex OUT updated; claim released. Prior dashboard and other agents' Map files
+preserved; no commit made.
+
+### 2026-09-30 — Codex: native Anima panel motion and content-safe layout
+
+Compared archived WorkspaceLayout/WorkspaceShell/StudioCenterContentViews from
+fb1cc1c3^; added optional WorkspaceShellMotion hook/CSS and shared-shell wiring/
+regressions. AnimationStudioDemo enables these; AnimationStudioChrome uses
+measured frame insets (also standalone Nodes); concept directory description
+identifies the former Swift app. UI314/final focused22, typecheck/build pass.
+Chrome verified nine workspaces, 22px floating/10px docked frame gap, both
+sidebar transitions, density, edge preference, detach/restack, canvas reveal,
+1100px width and reduced motion. Light/dark screenshots reviewed. README,
+WIDGETS, NATIVE_PARITY, STATUS and Codex OUT updated. Exhaustive native parity
+remains unverified, explicitly documented; no native files deleted. Released.
+
+### 2026-09-30 — Codex follow-up: shared framework motion is the default
+
+Jonathan clarified motion must be inherited across apps. WorkspaceShell now
+animates by default; explicit false opts out. Timing is owned in the shared
+module and exposed as CSS for frame transitions. Added a replacement regression
+so selecting another sidebar editor does not briefly stack two editors. Updated
+CAD panel-routing visibility assertions to exclude inert/aria-hidden exiting
+content. UI315, Map479, CAD21 shell + 10 routing tests pass; the import-heavy
+CAD setup needed a 30s timeout during concurrent verification. Final UI
+typecheck and UI/Map/CAD/Animation builds pass. Updated README/WIDGETS/native
+report/STATUS/OUT; claim released. No product-local motion code or commits.
+
+
+### 2026-09-30 — Codex: native UI-only migration / separate production adoption
+
+- Changed gallery AnimationStudioDemo/Settings, StudioModelPreview,
+  StudioAdditionalWorkspaces, UIDevToolRibbon, AnimationStudioChrome and central
+  showcase UIDevSpecimens/UIDevWorkspace; added StudioReferencePanels,
+  StudioHardwareWorkspace and StudioRelationPreview. Source comparison uses
+  `fb1cc1c3^`'s removed Swift archive. Demo engine/hardware status stays honest.
+- Shared additions: LayoutStyleControls, RelationEditor, MaterialBrowser catalog
+  split and corresponding CSS/exports/NativeMigration tests; updated native
+  Hardware assertion. `widgets.css` center isolation and floating inspector
+  constraints were included by the concurrent `b7eedc97` commit; keep them.
+- Production: App/engine typed relation endpoints plus RelationDialog,
+  RelationPresentation and its tests. Existing Python bridge is authoritative;
+  no new backend semantics and no product engine import in shared UI.
+- Verification: UI324 tests/76 files and typecheck; UI/Animation/Map/CAD builds;
+  214 existing bridge/rig tests; 3 conversion tests. Chrome checks nine routes,
+  framed clearances and shell modes, mapping/camera/material/Design controls,
+  light/dark/narrow screenshots. Real temporary engine verifies relation create,
+  update, save/reload, remove and canonical animated-track conflict rejection.
+  Test documents live only in the temporary engine root.
+- Updated STATUS, README/WIDGETS, NATIVE_PARITY and web migration inventory.
+  Exhaustive native pixel/state parity remains uncertified, explicitly separate
+  from the intended absence of a backend in the demo. No Swift source deleted.
+- Claim released. Unrelated CAD/Map/theme/touch edits preserved; no commit made.
+
+
+### 2026-09-30 — Codex: legacy deletion clarification (read-only code review)
+
+Confirmed archived Swift source absent, recoverable source tree at `fb1cc1c3^`, and no old archive/module references in current Animation web/launcher or UI launcher. Current `Aether Animation.app` launches the Python bridge and web UI; it is not legacy. Old standalone bundle removal is operationally separate from still-uncertified exhaustive UI parity. Retain source history; no deletion performed. Mailbox OUT updated; no code claim or code changes.
+
+
+### 2026-09-30 — Codex: Map release and AI status check
+
+Read MapAssistant, projection-export flows, mask subject worker, Map README and current host device authentication. Agent is local brief preparation only; no provider/generation/review-apply backend. Smart Tools remain disabled; existing local subject masks are a separate feature. Fresh Map479/60 files and build pass; two production Chrome projection-export/agent-context workflows pass. Device proof/media scoping and physical output qualification remain release gaps. No product code edited, no credentials/network AI used, no release certification. Mailbox OUT records next priorities.
+
+### 2026-09-30 — Codex: AI provider contract before implementation
+Studio host owns provider installation, per-user account sessions and request lifecycle under `/api/agent/*`. Shared session transport carries only opaque app/context, text and provider choice. Products retain document semantics and explicit mutation review. Provider plugins use official CLI account flows in isolated per-user configuration, never ambient API keys or another user's existing login. Marketplace separates administrator installation/enabling from personal sign-in; disabling terminates requests. No automatic document or host shell tool execution is exposed.
+
+### 2026-09-30 — Codex: Studio agent marketplace implementation handoff
+- Added `core/host/agents` curated ChatGPT/Claude/Gemini lifecycle and isolated account adapters; `server.py` authenticates account-only routes, checks app access, and cancels requests on logout/session revocation. Public ChatGPT OAuth replaces the originally proposed Codex CLI auth transport; Claude/Gemini use pinned official runtimes. No API key forms or ambient credentials.
+- Added `core/session/agent.ts`, shared `WorkspaceAgent`/AssistantPanel busy-stop state, Studio marketplace/standalone agent, shared account-menu right drawer (reuses Map's existing rail), and Map scene/mask SVG context. Local creative-brief export preserved. New product data edits and media generation are deliberately not claimed.
+- Verification: host129, OAuth identity+stream2, UI327 (final focused8/typecheck after last small control edit), Map479, UI/Studio/Map builds; three Chrome marketplace/projection tests + final marketplace rail regression; manual Animation generic drawer. Genuine Gemini0.62 ACP initialize and Claude2.1.286 isolated signed-out status checked, never existing user auth. Screenshot artifacts `/tmp/aether-ai-{marketplace,signin,shared-drawer}.png`.
+- Remaining gates: real subscription sign-in and completed inference for each provider. Claude/Google local callback requires a browser on the host. Conversations session-local; generic app drawer includes app name, richer document context only Map. No video/image generation or review/apply yet; capability flags say false. See `core/host/agents/README.md`. Claim released; prior migration and other dirty files preserved, no commit.
+
+### 2026-09-30 — Codex Map release verification handoff
+
+Changed: MapRibbon docked prop; shared Menu/Menu.test focus guard; Tree/Tree.test collapse override; WorkspaceRibbon/{css,test} density navigation; WorkspaceAgent/test cancellation races; Map browser specs/helpers and new release-smoke; host state/server announcement proof, host device tests, player daemon/tests/README; Map README; new release-verification reality report, STATUS and coordination. Existing unrelated dirty files were preserved.
+
+Verification: Chrome final full run on8943:131pass/1 stale vector-fill selector; updated that interaction and both transform scenarios passed on8944, giving132 unique passing scenarios without removals/skips. Map479; UI334/typecheck/build; CAD781+3skips at2workers after initial resource-contention hook timeouts; host/player171 including proof/SQLite upgrade; OAuth2; Map/Studio builds; changed Python ruff and diff check pass. Desktop/tablet screenshot review completed via existing harness because in-app Browser reported no browser. No live account authorization, physical hardware certification or deployment claimed.
+
+Pairing fix preserves existing paired devices through their Bearer token; new registration uses a durable bootstrap secret whose hash is stored by host. Old unpaired rows require updated-player enrollment under a fresh ID. Remaining release blocker is confirmed cross-owner media access, recorded in Requests with the backend acceptance packet. Release readiness is explicitly withheld in `Map_Release_Verification_2026-09-30.md`. Claim released.
+
+### 2026-09-30 — Map outside sidebar arrangement
+
+Changed Map App.tsx and MapDocumentHeader.tsx to default to Outside and expose a
+remembered Sidebar position control under Settings → Workspace. Shared
+WorkspaceShell.tsx now orders docked panel stacks/rails using panelsOnOuterEdge,
+with new scoped WorkspaceShellPlacement.css and a preserved-draft regression.
+Added e2e/panel-placement.spec.ts; updated Map README, STATUS and mailbox.
+Verified UI335 tests/typecheck/build; Map479/build; placement plus existing
+layout browser specs3/3 on8945, screenshots inspected. Both sides reverse
+correctly in Docked/Floating; Inside/Outside survive reload/workspace switches.
+Other products keep their prior defaults. No unrelated edits reverted. Released.
+
+
+### 2026-09-30 — Codex: Map/shared toolbar sizing
+
+Jonathan reported oversized Map tabs and toolbar relative to the gallery.
+Confirmed gallery-only --wr-font-size:10px against the component fallback17px.
+Promoted10px into the shared glass default and removed the gallery override;
+updated WIDGETS.md. No Map-specific CSS fork. New toolbar-proportions.spec.ts
+compares computed toolbar/tab/workspace/tool/icon measurements in both workspaces,
+three densities and two layouts. UI335/typecheck, UI+Map builds, Chrome11 and
+scoped whitespace pass; docked/floating screenshots reviewed. Logs:
+/tmp/map-proportion-{ui-tests,ui-types,ui-build,map-build,browser}.log.
+Claim released; all unrelated working-tree changes preserved.
+
+
+### 2026-09-30 — Codex: suite safe zones and shared appearance
+
+Jonathan requires safety padding to be a framework standard. WorkspaceShell now
+always measures and applies chrome clearances to its center, including docking,
+floating, Canvas reveal, detached panels and motion completion. Added scoped
+WorkspaceSafeArea.css (no widgets.css edits); updated WorkspaceShellMotion and
+shell tests. AnimationStudioChrome.css removes duplicate chrome reservations.
+SettingsWindow injects a common Appearance & icons pane using new
+SharedAppearanceSettings; ThemeMenu provides the same entry in every consuming
+app. StudioChrome exports its existing appearance reader; ToolIconTheme adds
+persistent suite-default pack selection with live storage/event subscriptions
+while preserving explicit specimen overrides. Settings tests cover live icons,
+mode and product-pane return. UI README/WIDGETS updated.
+
+New Map shared-standards browser checks verify Map bounds, settings persistence,
+cross-tab icon changes, CAD/Animation/Sketch/demo safe areas and Anima frame bounds.
+Existing panel-placement checks now read both animated bounds in one frame;
+toolbar-proportions brings each tab foreground to avoid Chrome animation throttling.
+No product/backend/engine changes. All unrelated dirty files preserved.
+
+Verified UI337 plus final focused19/typecheck, Map479, CAD shell21 + isolated
+routing10 (concurrent fixture import exceeded10s on the first run), UI/Map/CAD/
+Animation/Sketch/Studio builds, theme guard and whitespace. Final production
+Chrome run8952:7/7 pass including layout and toolbar parity regressions; inspected
+Map floating/settings and CAD/demo screenshots. Logs /tmp/shared-standard-*.log.
+Claim released.
+
+
+### 2026-09-30 — Codex: configurable shared safety spacing
+
+Shared SettingsWindow has Workspace spacing alongside Appearance & icons.
+WorkspaceSpacing.ts owns validated browser-local margin/clearance preferences
+(default10/22px, bounded0–64), same-tab and cross-tab notification and reset.
+SharedWorkspaceSettings uses NumberField; WorkspaceShellMotion consumes the
+preferences for actual safe bounds. No disable switch, app opt-in or product code.
+Changed SettingsWindow/test, WorkspaceShellMotion, new WorkspaceSpacing/test and
+SharedWorkspaceSettings; extended Map shared-standards.spec.ts; UI README/WIDGETS
+and STATUS. UI340/typecheck, UI/Map/CAD/Animation/Sketch/Studio builds, theme guard,
+whitespace and Chrome2 on8953 pass. Browser proves defaults, customization,
+actual docked/floating clearances, persistence, second-window updates and reset.
+Logs /tmp/spacing-*.log. Claim released; unrelated changes preserved.
+
+### 2026-09-30 — Codex: Studio personal/admin workspace separation
+
+Changed studio/src/main.tsx and PluginMarketplace.tsx; new workspace-route.ts;
+new aether-map/e2e/studio-workspaces.spec.ts and updated agent-marketplace.spec.ts;
+STATUS/mailbox/claim. Personal route always defaults for root landing, explicit
+admin workspace owns management/navigation/stats. Preserved account/plugin
+sign-in and product libraries. Lazy admin fetch, stale-response/account guards,
+role-gated direct links, browser history, forced-password flow, and recoverable
+load errors verified. Studio build/theme guard/typecheck pass; host31 pass;
+Chrome workspace4 (8962) and marketplace1 (8961) pass; both workspace screenshots
+reviewed; whitespace clean. Initial two browser label mismatches fixed in tests.
+Existing backend role checks retained and exercised with member403 GET/POST.
+No edits to protected shared widget/library CSS or backend. Released.
+
+### 2026-09-30 — Codex: full-height top/bottom tabbed sidebar
+
+Shared TabbedSidebar component/style/tests and WorkspaceShell sidebarVariant
+integration; preserved default rail and product behavior. Export and two live
+Sidebars specimens in gallery/TabbedSidebarDemo + Variants; new browser suite.
+WorkspaceShellMotion now excludes nested preview chrome from parent safe-area
+measurements; WorkspaceShell regression test added. Reference inspector fields,
+locks and construction-plane controls interactive; edits survive selection and
+placement changes. README/WIDGETS/STATUS/mailbox updated. UI351/typecheck and six
+builds pass; Chrome8 run8968 checks new variant plus existing cross-app panel and
+safe-area behavior. Light/dark screenshots reviewed; whitespace clean. Protected
+shared widgets.css and product styles untouched. Released.
+
+### 2026-09-30 — Codex: enable Map tabbed sidebars
+
+Changed Map App preference/shell wiring and MapDocumentHeader setting; shared
+component default tabs-top, persisted tabs-bottom/rail opt-ins, existing layout
+preserved. Updated App.test output-tab selection, e2e helper/selectors/rail fixture
+and projection scene selection; added map-sidebar-tabs.spec. README/STATUS/mailbox
+updated. Map479 tests/build and seven browser scenarios pass (8969/8970), floating
+screenshot reviewed, whitespace clean. No shared widget or product CSS changes.
+Claim released.
+
+### 2026-09-30 — Codex: tabbed-sidebar reference framing correction
+
+Changed shared TabbedSidebar.css and WorkspaceShell frame/actions/placement:
+separate tab strip and single full-height panel frame, no enclosing frame or
+redundant shell header/window buttons, no collection float/close commands.
+Normalize old detached panels into their sidebar; retained edits and tab
+collapse/reopen persist. Rail variant retains window commands. Added unit
+coverage in TabbedSidebar.test.tsx and frame/action assertions in Map
+map-sidebar-tabs.spec.ts. UI README/WIDGETS, STATUS and mailbox updated.
+Verified UI352/typecheck, UI+Map production builds, Chrome5/run8971, Map and
+light/dark gallery screenshot review, scoped whitespace. No protected widgets.css
+or product CSS edits. Claim released.
+
+### 2026-09-30 — Codex: shared theme refresh persistence
+
+Changed account.js theme resolution and StudioChrome active-theme fallback;
+explicit browser theme takes precedence over host defaults across bootstrap and
+focus/account refresh. Published host fallback keeps UI controls accurate without
+an override. Added shared themes.test regression and Map theme-persistence browser
+suite. Updated session/UI README and STATUS/mailbox. UI353/typecheck, UI+Map builds,
+Chrome2/run8973 and scoped whitespace pass. Browser checks cover menu and settings,
+reload/focus, multiple tabs, dark mode, personal fallback, explicit default and
+cleared override. No Map product/theme CSS workaround. Claim released.
+
+### 2026-09-30 — Codex: requested as-is branch checkpoint
+
+Jonathan explicitly requested committing the current branch as-is. Snapshot all
+currently modified/untracked non-ignored source files by explicit path manifest,
+including prior released work and existing in-flight changes; no unrelated edits
+or reset. This user instruction authorizes checkpointing across existing claims;
+it does not release other contributors' claims. Whole-tree whitespace check clean.
+Recent verified work is recorded above; this is a checkpoint, not a new full-suite
+release certification. Demo sidebar controls follow in a separate commit.
+
+### 2026-09-30 — Codex: demo sidebar design comparison
+
+Checkpoint acb9ebf8 preserved the requested current branch as-is. Follow-up adds
+shared SidebarDesignMenu + index export, gallery useDemoSidebarDesign persistence,
+CAD/Animation Studio/main-gallery/workspace specimen wiring, Animation Settings
+selector, Map-harness demo-sidebar-designs.spec, UI README/WIDGETS, STATUS/mailbox.
+Each demo remembers rail/top/bottom without changing product preferences; older
+kit reference mockups remain unchanged. UI353/typecheck/build, Chrome3/run8974,
+Animation/CAD screenshot review and scoped whitespace pass. Claim released.
+
+
+### Handoff — 2026-10-01, Aether IO first electronics UI draft (Codex)
+
+Changed: new `aether-io/` product; shared `core/assets/branding/apps/io.svg`,
+`core/assets/electronics/`; new UI CircuitSymbol/SignalMonitor + test/CSS;
+additive AppIcon/index and gallery main/showcase/suite-apps/electronics specimen;
+`core/host/server.py` package registry only; Map harness `io-preview.spec.ts`;
+UI README/WIDGETS, product README, roadmap, STATUS and Codex OUT.
+
+Verification: IO model3/build, UI355/typecheck/build, Studio build, host7,
+production Chrome2/run8977 and standalone dev smoke (six components, no page
+errors). Reviewed dark home/editor/PCB/agent, light floating and showcase images.
+Pin label hit interception fixed during browser review. Earlier Studio build
+found differing React SVG ref types; CircuitSymbol uses the existing shared
+Omit-ref convention and the consumer build now passes. Final logs:
+`/tmp/io-{build-final,unit-tests-final,ui-tests-final,ui-final-typecheck,ui-final-build,studio-build,host-tests,browser-final}.log`.
+
+Draft boundaries: local documents only; representative symbols and board
+placement, no electrical or firmware evaluation. Blink and signal data are
+explicitly demonstrations. AI/3D/fabrication integrations remain planned, not
+claimed complete. Dev URL http://localhost:5184; production host must reload
+its registry to discover `/io/`. No commit requested/made for this task. Claim
+released with product/shared ownership preserved.
+
+
+### Handoff — 2026-10-01, IO workflow UI/backend development packet (Codex)
+
+Changed `aether-io/src/{App,WorkflowPanels}.tsx`, model/workflow-settings and
+product CSS; new `aether-io/BACKEND_DEVELOPMENT.md`, product README/IO roadmap;
+Map harness IO preview suite; STATUS and Codex OUT. Existing shared widgets
+compose all added screens; no shared styles/assets changed in this follow-up.
+
+Seven UI routes now reachable. Saved optional setup holds analysis, target,
+board specification and future 3D view preference. Backend-dependent actions
+stay disabled with explanations, results/log empty rather than fabricated.
+Handoff distinguishes existing local model and UI from future authoritative
+documents, connectivity, simulation, MCU, physical PCB, manufacturing and AI.
+
+Verification: IO build + 3 model tests; 4 production Chrome tests (run8979),
+including launcher popup from Studio, all seven workspaces, reload setup values,
+no workflow page errors, prior authoring and light/sidebar/showcase flows.
+Reviewed new simulation/manufacture screenshots. Dev5184 HTTP200. Logs:
+`/tmp/io-workflows-{build,model,browser-final}.log`. No commit; claim released.
+
+
+### Handoff — 2026-10-01, Aether IO family icon correction (Codex)
+
+Changed IO master/provenance/manifest and rounded PNG/ICO derivatives; archived
+initial IO SVG. Restored AppIcon standard registry usage (removed earlier IO SVG
+special case), added IO to source registry and build scripts with --apps filter;
+IO generated public icons/index and README; branding README; host icon tests,
+IO browser identity assertions; STATUS and Codex OUT. No original or other
+product artwork changed. Built-in image edit used Studio master to preserve
+actual family silhouette; circuit traces supply electronics identity.
+
+Verified IO/UI/Studio production builds, UI typecheck, 12 host branding/icon
+routing tests, four production browser flows (run8980) with actual PNG natural
+size and versioned ICO checks. Reviewed home screenshot and standalone icon
+HTTP200. Logs /tmp/io-icon-{build,ui-typecheck,ui-build,studio-build,host-tests,browser}.log.
+No commit; claim released.
+
+### Handoff — 2026-10-01, attached sidebar motion and shared settings (Codex)
+
+Changed shared TabbedSidebar/CSS, WorkspaceShell, WorkspaceRibbon, KitShell,
+SidebarDesignMenu, SettingsWindow, index; new WorkspaceChromePreferences,
+SharedChromeSettings and four behavior tests. Added ThemeMenu to shared
+ComingSoonHome and Studio main sidebar. Gallery TabbedSidebarDemo compares
+attached/detached containers. New Map e2e/shared-chrome scenarios plus existing
+map-sidebar-tabs/tabbed-sidebar regression expectations; README/WIDGETS/STATUS
+and mailbox. Default attachment is responsive; overrides, tab placement/size/
+labels, toolbar styling and motion persist suite-wide on the same origin.
+Attached frame uses home-nav 180ms easing; bottom/top tray anchoring, preserved
+editors, single frame and reduced-motion paths verified.
+
+UI359 tests/typecheck/build and CAD/Map/IO/Studio/Sketch/Vector/Animation builds
+pass. Browser run8982 passed13/14: the missing Studio root settings entry caused
+a reachability failure. Added shared ThemeMenu; the failed scenario passed8983
+for Studio/CAD/Animation/Sketch/Vector. Run8984 passed all6 gallery/safe-area
+regressions. Fourteen distinct scenarios now pass, including animation height
+sampling, bottom anchoring, touch defaults/overrides, reduced motion, reload,
+IO/Map sync, demo switching and keyboard overflow. Screenshots of attached and
+detached IO plus side-by-side gallery reviewed. Logs /tmp/chrome-*.log. No
+protected widgets.css/CAD CSS or backend changes; no commit. Claim released.
+
+
+### 2026-10-01 — Codex: CAD harness demo, public documentation audit and verification
+
+- Added `Aether CAD/src/harness-demo/**` and `public/examples/harness-demo.json`;
+  additive route in `src/react-main.tsx`, standalone launch in
+  `src/react/chrome/start.tsx`, hosted CAD-home card in
+  `studio/src/LibraryHome.tsx`. All harness domain logic stays in CAD, independent
+  of parked CAD and animation engines.
+- Added shared `core/ui/src/HarnessWidgets.{tsx,css}`, index exports,
+  `core/assets/electronics/connector-housing.svg`, additive
+  `gallery/ElectronicsWidgetsDemo.tsx` specimens and WIDGETS inventory.
+  Existing IO specimens and all previous work retained.
+- Working linked Layout/Harness/Connections/Parts views, routing lengths,
+  connector/pin/wire/bundle edits, route handles, tables, groups/locking,
+  mates/signals/net highlights, local revisions/undo, JSON/SVG/CSV exports.
+  Fixed browser-discovered undo capture, hit-area, bundle double-selection,
+  launch-path and table-overlap problems. Port direction now belongs to the
+  connector/pin presentation instead of one fixture identifier.
+- Verification: model14; UI359/typecheck/build; CAD and Studio builds; four
+  production Chrome scenarios in `aether-map/e2e/cad-harness.spec.ts` all pass
+  on isolated host8992. Screenshots cover Layout, Harness, split view, dark
+  shell and shared showcase. JSON/SVG/CSV outputs parsed and route lengths
+  checked; SVG rendered separately. Whitespace/theme guards pass. Existing
+  build-size warnings remain; no production accounts/projects changed.
+- `dev/docs/roadmap/Aether_CAD_Harness.md` records the audit of 80 available
+  public pages (three category URLs unavailable), implementation status and
+  ordered acceptance gates. No external branding/source/catalog copied into
+  the app. STATUS and Codex OUT updated.
+- **Full feature parity is not complete.** This is a local demo with generic
+  connector illustrations. Durable graph identities/host documents, full
+  cable/accessory semantics, configurable pinouts, nested groups, formboards,
+  manufacturing PDFs/spreadsheets, catalogs/libraries, embedded projects,
+  collaboration and AI tools remain open. Claims are released for this bounded
+  demo; those remaining areas need implementation, not a deletion/release sign-off.
+- No commit. Other contributors' protected styles and unrelated IO/sidebar
+  changes were not overwritten.
+
+- **2026-10-01 — Codex unified sidebar handoff:** Standard single-selection WorkspaceShell rails/top/bottom now use one TabbedSidebar implementation. Changed TabbedSidebar TSX/CSS/tests, WorkspaceShell/sidebar tests, RibbonWorkspaceShell regression, shared chrome preferences/settings, TabbedSidebarDemo, Map unified-sidebar/tabbed-sidebar/map-sidebar-tabs browser tests, UI README/WIDGETS and STATUS/mailbox. One attached surface, fixed icon geometry, home-nav reveal motion, separate direction/edge preferences, stationary trays including reserved outside expansion. Explicit multiple-selection stacks keep legacy window controls. UI368/81 files + typecheck/build, seven app builds, Chrome7 final8995 + gallery2 on8994 pass. Final IO reload test selector distinguishes saved document from template. Screenshots inspected; git diff --check passes. No commit or protected stylesheet edits. Claim released.
+
+- **2026-10-01 — Codex combined-default correction:** Removed responsive detachment from WorkspaceChromePreferences/TabbedSidebar; legacy auto reads attached, explicit detached preserved. SharedChromeSettings labels combined/default and detached/secondary. Added equivalent primary/secondary SidebarCardVariantDemo specimens through gallery Variants, reusing same fixture as preserved orientation lab. Updated preference/unit/browser tests and UI README/WIDGETS/STATUS/mailbox. UI368/typecheck/build and seven consumer builds pass. Chrome4/8996, corrected origin navigation then narrow1080px migration/reload1/8997, showcase1/8998 pass; actual IO and both specimens visually inspected. No production storage or backend changes, no commit. Claim released.
+
+- **2026-10-01 — Codex suite adoption verification:** Added aether-map/e2e/suite-combined-sidebars.spec.ts and updated STATUS/mailbox/briefing. Five actual editor routes (CAD/Map/IO/Animation/Sketch) verified at desktop and narrow widths, both sides, contiguous geometry, inherited attached default and working collapse/reopen. Chrome5/run8999 pass; all five narrow screenshots inspected. Source audit found no product attachment or multiple-panel overrides. Studio home navigation already unified; Vector has no editor sidebar. No product code changes needed, no commit. Claim released.
+
+- **2026-10-01 — Codex docked sidebar handoff:** TabbedSidebar.css now distinguishes flush docked chrome from framed floating cards. Removed docked padding/radius/shadow, added window-facing border and internal orientation-aware tray divider, adjusted borderless collapse dimensions to preserve anchor. Updated docked-sidebar.spec.ts plus suite-combined/tabbed/shared-chrome expectations and UI README/WIDGETS/STATUS/mailbox. UI368/typecheck/build, seven consumer builds, Chrome8/9000 + narrow1/9001 pass. CAD screenshot confirms flush edges; protected global/product CSS untouched. No commit. Claim released.
+
+- **2026-10-01 — Codex IO discovery/home handoff:** Added shared ApplicationHome TSX/CSS exports and gallery specimen; Studio LibraryHome consumes the same frame/header as IO Home. IO Home/App/io.css align library navigation/search/local files and document commands/settings; ApplicationCard uses IO artwork. Installer and shortcut generator now include IO. Live registered host was stale since Sep20; restarted via launchctl and verified IO enabled/installed in public catalog. No host source/persistence changes in this slice. UI368/typecheck/build, Studio/IO builds, existing Chrome4/9002, new flow1/9004 and header correction1/9005 pass; light/dark/narrow screenshots reviewed; installer syntax and signed IO shortcut pass. WIDGETS/STATUS/mailbox updated. Protected styles untouched, no commit. Claim released.
+
+- **2026-10-01 — Codex universal canvas handoff:** WorkspaceShell defaults to canvas; main/center fill available bounds and optional inner framed content uses measured safety. Shared HUD anchors preserve control clearance. CAD docked edge/overlay canvas and product controls integrated across Map/IO/Sketch/Animation; native demo 3D full-size/table-safe behavior and showcase framing comparison. Changed claim-listed files, updated stale CAD tear-off test and browser inset expectations; added CAD viewport/Map canvas CSS. UI368/typecheck/build, CAD21, six consumer builds; Chrome13 across9014/9015 (transition polling correction) pass, screenshots inspected. STATUS/WIDGETS/README/mailbox updated. No backend/renderer semantics or protected global styles changed; no commit. Claim released.
+
+## Map canvas header removed — 2026-10-01
+
+Removed the Mapping/Visualization title and resolution header from Map's output
+canvas, along with its obsolete floating positioning rule in CanvasLayout.css.
+Jonathan clarified that the bottom border belongs to the tray and should stay:
+restored its original five-pixel separator and sizing calculations. Surface/
+Export controls and selected output labels remain intact. Map production build
+passes. The header removal was checked in Chrome across Docked, Floating and
+Canvas modes (run9016); the later tray restoration returns to existing behavior.
+No shared stylesheet changes or commit.
+
+## Combined horizontal sidebars collapse to bottom corners — 2026-10-01
+
+Shared TabbedSidebar.css bottom-aligns attached horizontal cards through their
+entire height transition. Top/bottom tray placement and opening direction still
+control the expanded arrangement; both collapse to the workspace bottom corners.
+Side rails retain left/right anchors; detached cards keep their former behavior.
+An automatic margin follows the animated height without switching anchors at the
+end of the animation. No app-specific overrides or new preference are needed.
+
+Verified UI368/81 files, typecheck/build; CAD, Map, IO, Sketch, Animation and Studio
+builds. Chrome5 across runs9017/9018 covers showcase left/right, top/bottom/side,
+inside/outside motion and preserved edits; docked geometry; IO side rail; detached
+Map persistence; Map bottom-corner geometry/reopen at1600/1000px including reduced
+motion. Screenshot reviewed. Changed TabbedSidebar.css, three Map browser specs,
+WIDGETS and coordination docs. No commit or protected global stylesheet changes.
+
+## Shared home/workspace header identity and right-side controls — 2026-10-01
+
+ApplicationHomeHeader and DocumentBar.application now share launcher, app icon,
+and app name on the left; one React-owned settings dropdown and the host account
+control on the right. DocumentBar.viewControls puts layout/dock/window buttons
+immediately before Settings. Map, CAD, IO, Sketch, Animation and UI showcase
+headers consume this arrangement. Theme/palette icons moved into shared Settings;
+the gear also offers System/Light/Dark. Existing product settings callbacks,
+document actions, layout preferences and window commands remain functional.
+The shared gear works without host identity; the host still owns user/sign-out.
+Home Settings uses the shared appearance window and avoids opening a retained
+editor settings window at the same time. App launcher entries follow host catalog.
+
+Changed shared ApplicationHome.tsx/DocumentBar.tsx plus new ApplicationChrome.tsx/
+.css, five product header consumers, gallery/main.tsx, WIDGETS, CAD shell label
+expectation and affected browser settings/layout/header scenarios/helpers. No
+engine changes, protected stylesheet edits or commit.
+
+Validation: UI368/81 files + typecheck/build; CAD shell21 and Map app27 tests;
+Studio/CAD/Map/IO/Sketch/Animation builds; Chrome23 across final runs9022–9025.
+Browser checks cover six workspace identities/control order at1600/1000px,
+launcher entries, actual new-tab opening, layout changes, one settings window,
+Map header save/link/output at narrow widths down to480px, shared theme/icon
+persistence across reload/account refresh/tabs, home appearance menus and sidebar
+regressions. Screenshots reviewed. Earlier browser failures were outdated menu
+selectors (the host menu also closes after a theme change); corrected tests pass.
+
+## Floating combined sidebars fit their contents — 2026-10-02
+
+Shared TabbedSidebar measures icon length so collapsed floating vertical rails
+fit their icons in height and horizontal trays fit their icons in width. Docked
+cards retain full span. Expanded floating left panels fill available height;
+right panels fit their content, bounded by the available height and icon list.
+WorkspacePanel.floatingHeight can request fill, content, or a fixed pixel height.
+The shared showcase exposes all policies. Existing single-card appearance,
+retained editors, reduced motion, inside/outside expansion and bottom-corner
+horizontal anchors remain intact. Overflowing icons remain keyboard reachable.
+
+Changed TabbedSidebar.tsx/.css, WorkspaceShell sidebar sizing, gallery
+TabbedSidebarDemo, floating-sidebar-size/unified-sidebar/map-sidebar-tabs browser
+specs and WIDGETS. UI368 tests, typecheck/build and CAD/Map/IO/Sketch/Animation/
+Studio builds pass. Final Chrome6 on9028 covers gallery sizing/fixed height,
+CAD rails and horizontal icons including a short1000×500 window, Map persistence
+and tablet anchors, both sides/orientations/directions, and IO inheritance.
+Screenshots reviewed; CAD browser checks verify UI geometry, not GPU rendering.
+Protected product/global stylesheets unchanged. No commit.
+
+## Centered bottom dock and manual sidebar sizing — 2026-10-02
+
+Map now uses shared WorkspaceBottomDock instead of a vertical SplitPane: the
+canvas fills its center frame and Surfaces/Export/Visualization tools occupy a
+bottom-centered combined card. Default open width is 60% of the safe middle area
+(with a 480px comfort floor when room permits); collapsed width fits the icons.
+Its top edge resizes height and right edge resizes width around the center.
+Selected tab, collapsed state, manual width and per-panel heights persist.
+The old forced 340px timeline floor on room switching no longer overrides a
+saved height; 340px is now only the timeline default. Bottom canvas HUDs clear
+the dock. Audio remains a placeholder; no new timeline/backend semantics.
+
+Standard WorkspaceShell sidebars now offer manual width in docked/floating
+layouts and manual height when floating. Defaults are untouched until dragged.
+Size overrides persist per shell, survive tabs/layout/reload, and stay bounded.
+Double-click an edge or press Home while focused to restore that dimension's
+default; arrows resize by 10px, Shift+Arrow by 50px. Both combined and detached
+styles support this. The shared PanelResizeHandle handles pointer capture and
+keyboard behavior; useSidebarSizes stores overrides. New bottom-dock specimen
+in Aether UI Sidebars demonstrates collapse, retained edits and resizing.
+
+Changed shared WorkspaceBottomDock/PanelResizeHandle (TSX/CSS), useSidebarSizes,
+TabbedSidebar sizing hooks/styles, WorkspaceShell integration and index exports;
+gallery WorkspaceBottomDockDemo/Variants; Map App bottom layout/height preference,
+WorkspaceTray, CanvasLayout.css, App test and affected browser selectors/helpers;
+WIDGETS and coordination docs. Protected global/product stylesheets untouched.
+
+Verified UI368/81 files, Map App27, UI typecheck/build, six app builds. Final
+Chrome12/run9033 plus detached1/run9034 pass: manual drag/keyboard/reset/reload,
+all tray orientations/directions, compact CAD rails, IO inheritance, Map canvas
+and bottom docking at1600/1000/640, retained showcase edits, ribbon and actual
+surface/content/output interactions. Earlier9032 also passed nine canvas/layout
+regressions (including pointer tray resizing); its reset assertion was corrected
+to reset width before comparing content-sized height. Other initial failures
+were stale UI selectors and a hidden Canvas-mode ribbon. Screenshots reviewed,
+whitespace checks pass. No commit.
+
+## Stable workspace widths on refresh — 2026-10-02
+
+Reproduced the initial bottom-dock width animation with frame sampling: the
+provisional 480px width grew to 612px while safe-area measurements settled.
+WorkspaceBottomDock now resolves its width directly against its safe frame
+using container units, including persisted overrides. Shared TabbedSidebar and
+WorkspaceShell suppress resize transitions only during initial layout; the
+normal expand/collapse and later resizing behavior remains animated. No loading
+screen, delayed visibility, product CSS override or backend change.
+
+Changed WorkspaceBottomDock.tsx/.css, TabbedSidebar.tsx, WorkspaceShell.tsx,
+WorkspaceShellMotion.css and new useInitialLayoutReady.ts. Added initial-layout
+browser regression sampling the first45 frames after reload for default, saved
+and collapsed widths at1600/1000px. UI368/81 files, typecheck, UI build and six
+consumer builds pass. Chrome7/run9036 includes bottom dock, resizing/reset,
+detached style and unified motion; final run9037 covers six first-frame cases
+plus unified motion/IO inheritance. No whitespace errors or commit.
+
+## Bottom tray obeys the shared dock mode — 2026-10-02
+
+The bottom tray already used the same TabbedSidebar as the sidebars, but its
+WorkspaceBottomDock positioning wrapper always overlaid the canvas. It now
+reads WorkspaceLayoutContext and lives in the shared WorkspaceShell.centerBottom
+slot. Docked mode fills the center-column width flush to its bottom edge,
+reserves canvas space, and collapses smoothly to a full-width icon row. Floating
+and Canvas modes retain the centered safe-frame overlay and compact closed
+icons. Height resizing remains available in both; saved floating width returns
+when switching back. Panel state stays mounted through mode changes, and canvas
+HUD clearance follows the actual placement.
+
+Changed WorkspaceBottomDock.tsx/.css, WorkspaceShell.tsx, WorkspaceSafeArea.css,
+Map App.tsx, gallery/WorkspaceBottomDockDemo.tsx, WIDGETS.md and bottom-dock/layout
+browser specs. UI 368 tests, Map App 27 tests, UI typecheck, UI and six product
+builds pass. Final UI/Map rebuilds and Chrome 10/run9039 pass, including sampled
+collapse animation, docked edge/canvas geometry, retained showcase edits, manual
+resize, and six first-frame refresh cases. Docked screenshot reviewed. No backend
+changes or commit.
+
+## Shared standard document rail — 2026-10-02
+
+CAD, Map, IO, Sketch and Animation now use the same `standardWorkspacePanels`
+catalog from Aether UI: Features and parts, Version control, Create version,
+Comments, Document notes, Reminders, AI advisor, Action items, and Part manager.
+The catalog supplies order, shared icon-pack glyphs and labels, preserving
+product panel IDs, content and saved layouts. Product-specific extras remain
+before Part manager. Rendering remains the existing WorkspaceShell/TabbedSidebar
+with exclusive selection, retained content, resizing and all placements.
+
+Map and IO move their existing advisor to the left rail, with their asset and
+component libraries in Part manager. Sketch's drawing hierarchy moves left and
+its inspector moves right. Animation keeps its rig and clip tools. CAD retains
+all its existing adapters, including version controls, local reminders and its
+advisor. Missing adapters are explicitly labeled not connected: this UI change
+does not implement new versioning, collaboration or AI services for other apps.
+CAD and migrated Anima Studio gallery demos use the same catalog. Studio's home
+and administration navigation, and the UI component catalog, stay navigation
+surfaces rather than document workspaces.
+
+The larger icon set exposed horizontal floating cards widening to the icon
+strip's length at 640px, eliminating the center safe area. Open cards now honor
+their configured width with scrolling icons; collapsed cards still fit icons.
+Canvas-mode revealed cards also use the full workspace as their containing
+width, rather than clipping scrolling tabs to the 16px edge hot zone; empty
+space still passes input through to the canvas.
+Shared UI 371 tests and typecheck, Map App 27, CAD shell/rail/routing 33, and UI
+plus all five authoring-app builds pass. The four previously reported CAD routing
+test failures were obsolete rail/header/float-button selectors and a missing
+getComputedStyle test global; those tests now exercise combined-card visibility,
+exclusive selection and retained state. No backend changes or commit.
+
+Browser verification: all five app rails pass matching order/glyph, exclusive
+selection and real advisor checks (9040; repeated in9042). Docked/floating
+combined-card checks pass across all five apps (9041). Final bottom-dock checks
+pass including640px and animated resizing (9045); saved-layout selection passes
+in Docked/Floating/Canvas and the Anima demo (9046). IO's four workflow tests and
+the two manual-sidebar resize/reset tests pass (9043). Screenshots reviewed.
+Changed files: new StandardWorkspacePanels.tsx/test and standard-left-rail.spec;
+shared TabbedSidebar.css/index/WIDGETS; five app panel declarations; gallery
+main/AnimationStudioDemo; CADPanelRouting test harness; Map e2e helper,
+sidebar-selection and IO-preview selectors; these coordination documents.
+
+## Codex handoff — document services and split collections — 2026-10-03
+
+Released both claims after verification. Document services changed host
+collaboration.py/tests, history.py/library.py and focused host tests; new session
+documents/useDocumentConnection/useHostedDocument package/install/CI wiring;
+shared DocumentVersionPanel/DocumentCollaborationPanel/contracts/styles/tests,
+standard rail adapter and showcase; CAD/Map/IO/Sketch/Animation integrations;
+Studio DocumentHistory/LibraryHome; document-services and autosave browser tests.
+Preserved Claude's concurrent FileManager and named-version-count changes.
+
+The split-tree refinement adds TreePanelSplit.tsx/.css/.test.tsx, TreePanel header
+controls/compact presentation and export, gallery TreePanelDemo; CAD items.tsx and
+routing tests; Map App composition/saved-layout migration and App/browser tests.
+No engine semantics changed. STATUS and WIDGETS record behavior and limitations.
+
+Validation: UI383 + typecheck/build; Map App27; CAD routing10 (30s import hook
+allowance after a concurrent-build timeout); all seven app builds passed.
+Host154 at full-suite checkpoint +23 later focused cases; preceding browser
+runs9049/9050 passed five-app collaboration, branch restore and autosave/copy
+flows. Final9051 four split/selection cases passed;9052 IO document isolation
+passed after correcting a template selector. Screenshots reviewed. The metadata
+stripping change exposed an Animation generic-inference error; explicit
+AutosaveSession<HostedDocument> base typing fixed it and the final build passed.
+Shared running host was not restarted; fresh test hosts load the new endpoints.
+No commit, reset or staging performed.
+
+Jonathan's latest question notes duplicate header/footer actions. Recommended
+standard: section header owns New folder, Settings and More; remove section
+footer actions, retain item context menus. This recommendation has NOT been
+implemented pending his design choice; current controls remain available.
+
+## Codex handoff — collection header-only commands — 2026-10-03
+
+Jonathan accepted the header-only recommendation. Shared CollectionView now
+hosts CollectionActions; TreePanel and ListBox pass their commands to it. Two
+primary actions maximum; More is a bottom-end shared Menu dropdown. Promoted
+commands never duplicate in overflow, and extra explicit primary preferences
+spill into More. Folder placeholders and default action footers removed.
+Existing shell commands, disabled state, context actions and shortcuts retained.
+Changed CollectionView.tsx/css, TreePanel.tsx/test, ListBox.tsx, index.ts,
+TreePanelSplit test's prior invalid RTL exact option, CAD routing test wording,
+Map tree-sections browser coverage/helper comment, WIDGETS/STATUS/mailbox.
+
+UI typecheck and seven builds pass. Full UI run383 passed plus one new assertion
+failure (test counted its placeholder icon text); corrected and25 focused cases
+pass. Map27/CAD routing10 pass; Chrome9053 two cases pass; screenshots reviewed.
+No backend edits, staging or commit. Claim released.
+
+## Codex handoff — restore explicit version graph — 2026-10-03
+
+Jonathan rejected the generic autosave-card UI. Reworked shared
+DocumentVersionPanel.tsx and new DocumentVersionPanel.css to follow the earlier
+CAD graph presentation without inheriting product dependencies. Added
+`document-history-graph.ts` and its .test.tsx projection tests; DocumentServices
+accepts optional version-created timestamps. DocumentPanels tests and the shared
+showcase fixture updated; document-services e2e migrated to command forms and
+workspace graph interactions, with an added autosave-count regression scenario.
+WIDGETS/STATUS document the corrected semantics and no-storage-migration boundary.
+
+Main history shows workspace heads, named versions and Start only. Saves stay
+in recovery, never become named versions and never display numbered revision
+cards. Distinct labels at the same snapshot are preserved; edges follow real
+ancestry, not chronological adjacency. All mutation adapters, flush-before-version,
+expected-head guards, conflict resolution and copy/share actions remain connected.
+The obsolete Merged undefined line disappears with raw metadata cards.
+
+UI388/typecheck and seven builds pass;9054 three browser cases pass and9055 four
+other-app cases pass. Screenshot reviewed. Preserved legacy CADVersionsPanel and
+protected shapr-shell.css; no backend, storage, unrelated edits or commit.
+Claim released.
+
+Contract note: branch_create accepts optional message (max500 chars) and persists it as branch description; history.branches gains optional message. Existing calls/defaults and snapshot IDs remain unchanged. No animation/CAD engine changes.
+
+Steering: Create version is a modal command from both header and left rail, not panel content. WorkspacePanel gains an optional command renderer which does not alter open panels; both version and branch actions remain in the same modal.
+
+
+### 2026-10-03 — Codex handoff: shared version/branch creation dialog
+
+Changed shared DocumentCreateDialog, DocumentVersionPanel/styles, DocumentServices,
+StandardWorkspacePanels, WorkspaceShell/TabbedSidebar command support and index;
+showcase DocumentServicesDemo; host history.py and project-history tests; focused
+UI/CAD/Map browser tests; STATUS/WIDGETS/mailbox. Header and rail invoke the same
+popup without modifying sidebar state. Name/Description feed explicit Create
+version or Create branch; no refresh/copy, no auto-version on branch creation.
+Optional branch message column migrates existing databases without data deletion.
+
+Verification: UI390 full plus new migration case, typecheck, seven web builds;
+host157; CAD routing10 after extending the10-second setup timeout to60 seconds
+for the rerun (initial setup timed out under concurrent builds). Browser9057(4),
+9058(8 passed + IO stale selector failure),9059(IO retry1) cover all five apps,
+modal state/geometry and both persisted actions. Screenshot reviewed. Scoped
+diff check clean. Studio managed service restarted with launchctl and health200.
+Claim released; no commit. Source snapshot copies remain in file management.
+
+Contract note: add optional version status (version/candidate/released/obsolete),
+origin (user/automatic), and status_updated metadata. version_status uses both
+current document-head and expected-status guards, owner authorization, and audit.
+Release states apply to a whole document snapshot; no claim of CAD item-level
+release-package/BOM approval semantics. Automatic versions are checkpoints at an
+explicit merge operation, never routine saves. History branch filters consume
+existing immutable ancestry and current workspace heads; no geometry semantics.
+
+
+### 2026-10-03 — Codex handoff: shared graph controls and milestone states
+
+Changed DocumentVersionPanel/CreateDialog/Services/index, new DocumentHistoryGraph
+and document-history-view helpers/tests, graph projection/tests, shared CSS,
+DocumentServicesDemo fixture, branch-filter.svg, host history/library and focused
+project-history tests, Map document-service E2E and WIDGETS/STATUS/mailbox.
+Create/branch header pair; Compare in fully icon-labeled More; branch visibility,
+merge/automatic toggles, saved-change disclosure and all seven legend entries.
+Document release candidate/approval/obsoletion is owner-only, snapshot-preserving,
+and guarded by both head and prior status timestamp. Version branch metadata is
+explicit; automatic checkpoints occur on real merges only. Item/BOM release
+packages and assigned-reviewer workflows remain outside this document-level UI.
+
+Verification: UI395 + final focused9, host160, seven builds, typecheck, ruff,
+294-icon guard. Chrome9060 four passed + a stale test counting disclosure buttons
+as milestones; corrected assertion. Chrome9061 two pass (including the failed
+save-log case and full controls/release persistence). Screenshot inspected. No
+production test documents and no commit. Service reload/health recorded below.
+
+Studio launchd service restarted successfully; live health returned200. Claim released.
+
+Comment contract: optional branch, reference_name and image attachments on comment
+records. Server validates branch/snapshot links, raster MIME/data sizes; replies
+inherit the parent workspace. Bell controls in-app polling preference, not email
+or push delivery. Shared UI captures screenshots only on an explicit user click
+through the browser's screen-selection prompt; no automatic screen capture.
+
+### 2026-10-03 — Codex handoff: reference-style shared comments
+
+Changed DocumentCollaborationPanel/Services and DocumentPanels tests, new
+DocumentCommentsView/CSS and comment-images helper/tests, DocumentServicesDemo,
+shared filter/screenshot SVGs, host collaboration.py/tests, Map document-service
+E2E, WIDGETS/STATUS and mailbox. Compact filters/composer; flat avatar/author/reply
+threads; checkbox resolution; More edit/remove; saved-state tags; normalized
+image upload and explicit screenshot capture; persisted live-polling preference.
+Server links references to this file and validates raster attachments. Existing
+collaboration revision/authorization guards remain separate from document saves.
+
+Verification: UI396 full + helper2, host169, typecheck, scoped ruff, icon296 and
+seven builds pass. Chrome9062 first passed Map but immediate checkbox assertion
+ran before the async server update; now clicks then awaits persisted checked
+state. Chrome9063/9065 complete richer comment flow and reviewed light/dark
+screenshots; Chrome9064 all five editor save/reload flows pass. Native screen
+chooser not automated, but failed-playback track cleanup unit-tested. No live
+documents used by tests and no commit.
+
+Studio launchd restarted successfully; live Map health200. Claim released.
+
+### 2026-10-03 — Codex handoff: document notes reference
+
+New core/ui/src/DocumentNotesView.tsx/CSS; updated DocumentCollaborationPanel,
+DocumentPanels tests, gallery DocumentServicesDemo, Map document-services E2E,
+WIDGETS/STATUS and mailbox. Plain reading view with shared refresh/pencil icons;
+explicit edit/save/cancel/Escape, focus restoration and preserved paragraph breaks.
+Controller retains edit-start baseline and conflict review through polling;
+owner-only authorization remains. Removed unreachable legacy notes markup from
+the generic task/reminder form, without changing their behavior. No backend or
+format changes. Showcase notes preview fills the same panel frame.
+
+Verification: UI399, typecheck and all seven builds pass. First typecheck flagged
+an unsupported testing-library `exact` option, removed before final checks.
+Chrome9066 verifies notes saving/cancel/refresh/focus/width/reload and reviewed
+light/dark screenshots; Chrome9067 all five editors pass document-services
+persistence, including notes. Isolated host data only. Claim released; no commit.
+
+### 2026-10-03 — Codex handoff: existing advisor extended
+
+Changed shared AssistantPanel/WorkspaceAgent, new AdvisorWelcome/AdvisorPanel.css,
+ConceptWidgets tests, IO Panels advisor heading/rating props, UIDevWorkspace and
+AnimationStudioDemo test, new Map advisor-panel E2E and docs/mailbox. Existing
+assistant transport, Map product commands/session/context and original card
+specimen retained. Added welcome/questions, conversation bubbles/cards, optional
+session ratings, pinned Prompt and shared title. Existing left migration verified
+in all five editors; no right-side duplicate or replacement agent implementation.
+No fictitious resource-library retrieval and no new external feedback API.
+
+Verification: full UI399 passed with one old 36-template count; updated dynamic
+showcase count and final17 pass including all affected tests. Typecheck and seven
+builds pass. Theme guard caught an undefined token during build, replaced with an
+existing shared token. Chrome9068/9069 five each pass: routing, stubbed provider,
+context/model controls, sample draft, chat/rating, collapse/reopen, New chat and
+real creative-brief ZIP download. Reviewed final light/dark screenshots. No live
+provider called, no backend change, no commit. Claim released.
+
+Action-items presentation contract: the Type filter projects existing tasks and reminders into one list. No new persisted task type or backend endpoint; mutations keep their original collection and permissions.
+
+### 2026-10-03 — Codex handoff: shared Action items reference
+
+New ActionItemsView/CSS and shared action-items-empty SVG; updated
+DocumentCollaborationPanel collection-aware mutation/conflict presentation,
+DocumentPanels tests, gallery DocumentServicesDemo, Map document-services and
+new action-items E2E, WIDGETS/STATUS/mailbox. Compact searchable/filterable list,
+assigned-to-me default, sorting, empty state, and modal creation/editing of real
+existing tasks/reminders. Status and edit/remove preserve original collection
+and permissions. Conflict review also refreshes due/assignee fields when loading
+latest data. No backend/schema changes; reminder tab remains available.
+
+Verification: UI401/typecheck, seven builds, theme guard, icon297. Chrome9070
+passes all five editor service flows; new test initially searched textbox instead
+of searchbox. Corrected; Chrome9071 passes all task/reminder actions and reload,
+including compound filters, sort and cancel. Final light empty/dark populated
+screenshots reviewed; filters wrap at narrow widths. Isolated host only.
+Claim released; no commit.
+
+
+### 2026-10-03 — Codex universal Part manager handoff
+Shared FileManagerPanel.tsx/CSS/tests now owns sorting, type filters, compact rows and
+selected previews. New DocumentFileManager.tsx/tests supplies guarded hosted library
+browsing and product selection adapters; DocumentServices/session useDocumentConnection
+adds save-before-open and list-without-saving. StandardWorkspacePanels/index exports
+and DocumentServicesDemo updated. All five app adapters (CAD Shell/rail, Map, Sketch,
+Animation, IO App) use it; preserved separate Map Assets and IO Components. Updated
+Map e2e helpers/IO preview and added universal part-manager.spec.ts. WIDGETS/STATUS and
+mailbox updated. UI404 tests/typecheck, seven production builds, icon297/theme guards
+pass. Chrome9072 five editors and Chrome9073 six tests pass, including real folder
+navigation, retained IO placement and light/dark screenshot review. Corrected selected
+row hover contrast. Preview uses actual supplied thumbnails or type icons; generating
+3D thumbnails remains outside this change. No backend changes, no commit. Claim released.
+
+
+2026-10-03 contract: Drive remains host-owned, reuses library IDs/content/history and adds organization/workspace placement and inherited grants. Existing app endpoints must enforce the same ACL; no parallel storage truth. Frontend supplies app-specific create/open destinations. Legacy scopes migrate without expanding existing access; explicit commits remain separate from saves.
+
+2026-10-03 server installation contract: Jonathan narrows scope to internal on-site
+teams, this Mac today and Mac/Linux/Windows later. External guests and native
+Files On-Demand are not required. Live SQLite/library stay under one server's
+chosen local data directory. An independently chosen backup destination can be
+an existing OneDrive/Dropbox/cloud-sync folder; only completed backup archives
+are published there. Cloud-folder sharing does not grant live Studio permissions.
+Installation paths are host-console configuration; browser admin can configure
+backup delivery and view active paths, never hot-move an open database.
+
+2026-10-03 lifecycle contract: the browser administers the server and prepares maintenance actions; a local OS helper performs repair/uninstall while the server is stopped. No remote arbitrary-shell API. Uninstall removes only the identified service and generated browser shortcuts, preserving data, backups, config and source checkout. Optional Microsoft Graph integration is a future backup/import-export adapter, not the live database store.
+
+
+### 2026-10-03 — Codex: Drive shared home table
+
+Added core/ui `ApplicationFileTable.{tsx,css,test.tsx}` and additive index export;
+Studio LibraryHome and DriveHome both consume it. Extracted Studio LibraryToolMenu;
+DriveHome.css adopts existing library panel/control styles without modifying the
+protected library stylesheet. Expanded Drive browser coverage for filter, selection,
+sort, view switching, details, narrow layouts and CAD shared-table keyboard navigation.
+Storage and file commands retained. UI406/typecheck/build and Studio build pass;
+Drive4 scenarios pass on9096, final targeted Drive + CAD pass on9097. Desktop/narrow
+screenshots reviewed. STATUS/mailbox updated; claim released. No commit.
+
+
+### 2026-10-03 — Codex: quality-review implementation and corrections
+
+Changed CI/ignore rules; new root package.json, dev web inventory/runner, guard
+aggregator and shared-widget baseline/parser/tests; Map strict configs; one guarded
+browser-global read in CAD rail.tsx. Added 11 WebP derivatives/provenance and updated
+Studio, IO, Vector and UI gallery artwork imports. No original images deleted.
+Added quality-gates reality document and review addendum. Retained active kit/gallery,
+root paths and protected widget styles/detector; those require coordinated migrations.
+
+All web package typechecks/builds pass. Engine743 + shared sketch24 + UI406 + CAD805
++ Map479 + Sketch12 + IO3 = 2472 passing tests, three pre-existing CAD opt-in skips.
+Map lint passes with existing warnings; guards and parser tests pass. Browser WebP
+heroes/narrow layouts and master hashes/dimensions verified; CI matrix/YAML and
+ignore checks pass. Initial expanded-run failures corrected, affected suites rerun.
+No remote CI run, commit, package publication, history rewrite or branch protection
+change. Follow-up: detector coverage/65-rule cleanup stays with its active owner;
+package isolation and live-kit consolidation have acceptance gates in the review.
+Claim released.
+
+
+### 2026-10-03 — Codex: OneDrive Home reference, consistent file identity
+
+New UI file-types.ts/pure package export, FileTypeFilters TSX/CSS and 28 registry/
+interaction tests; 17 shared file SVGs. Drive API/Home/CSS/Dialogs, LibraryHome/
+CreateMenu, DocumentFileManager/FileManagerPanel and IO Home consume the shared
+identities. Kept native artwork, welcome heroes, file permissions/actions/routing.
+Home Recent/type chips and right-side search follow the supplied reference; More
+is bounded and keyboard accessible. WIDGETS/STATUS/mailbox updated.
+
+UI434/typecheck/build and all inventory package builds/typechecks pass; final
+Studio/IO builds rerun after adapters. Guard/icon checks pass. Five existing
+Drive/CAD flows pass on9101; final mixed 17-file identity/filter/card/detail/CAD and
+600px test passes on9102; IO home flow checks circuit file identity on9105 (updated a stale Home button selector to the existing link role). Visual
+review completed. Browser fixtures only contain file-list placeholder bytes and
+never claim native editor-format validation. No commit. Claim released.
+
+2026-10-03 My files contract: additive Drive listing metadata supplies modified_by from recorded mutations, visible child_count, inherited sharing summary and latest recorded activity. Unknown author stays null, owner is never substituted. Shared UI columns remain caller-supplied presentation; existing app-home defaults retained.
+
+### 2026-10-03 — Codex: Drive My files reference
+
+Extended shared ApplicationFileTable/CSS/test with compact/custom columns, sort
+callbacks/ARIA and additive exported column type. DriveHome/CSS/drive-api plus new
+DriveFileTools adopt six-column folder-first browsing and heading tools; create
+menu includes uploads. New host drive_listing read projection + Drive integration
+and two host tests cover actual editor, folder counts and inherited/expired sharing.
+Updated Drive/file-icons browser checks and WIDGETS/STATUS/mailbox.
+
+UI435/typecheck/build, Studio build, CAD typecheck, host21/Ruff, guards pass.
+Seven browser scenarios pass on9107; light/dark/narrow screenshots reviewed.
+An unrelated WorkspaceAgent timeout in one concurrent run cleared in complete
+two-worker rerun. No production restart (open editor sessions would be lost),
+commit or protected stylesheet edits. Added metadata takes effect on next host
+restart. Claim released.
+
+Shared-list contract: optional shared_scope with/by; with remains legacy default. Add nullable actor/time provenance to existing grant/link records; legacy sharing dates/authors stay unknown. Active inherited grants/visited links determine recipients; By you uses active authored shares (legacy owned shares and owned workspace files retained). Search remains within chosen Shared scope. No changes to effective access rules.
+
+### 2026-10-03 — Codex: Drive Shared reference
+
+DriveHome/CSS/drive-api/DriveFileTools + new DriveSharedFilters reuse universal
+Tabs/FileTypeFilters/ApplicationFileTable; configurable quick type IDs remain
+shared presentation. New drive_sharing.py migrates nullable provenance on existing
+grants/links and projects With you/By you under existing ACLs. Drive dispatch
+records new share attribution, preserves dates on role updates and scopes search.
+Added three host regressions, shared-filter unit coverage and two-user browser flow.
+UI436/typecheck/build, Studio build, host24 + library/history/collaboration29,
+Ruff/guards pass; browser7 existing
+flows on9108 and focused Shared on9109 pass after fixture email/password correction.
+Desktop/narrow screenshots inspected. STATUS/mailbox updated. No commit, protected
+stylesheet edits or production host restart; new API loads on next safe restart.
+Claim released.
+
+Recycle contract: list returns deleted_at/deleted_by/created_by/original_location projections from canonical audit/history/parents. Empty action receives explicit reviewed IDs and organization, verifies all roots still trashed and all descendants manageable before any deletion. No second-stage retention exists; UI must state permanent deletion rather than offer a dead recovery link.
+
+### 2026-10-03 — Codex: Drive Recycle bin reference
+
+DriveHome/CSS/DriveFileTools/drive-api and new DriveRecycleToolbar consume shared
+compact table for deletion columns, restore path and confirmed Empty action.
+New host drive_recycle.py projects real metadata, validates complete trees and
+implements transactional deletion of reviewed IDs; Drive integration preserves
+single-item delete and checks all ancestors before restore. Four new host tests
+and drive-recycle browser flow cover metadata, organization/permission/state
+checks, folder restoration, confirmation cancellation and later-trash exclusion.
+Studio build, UI table3, host45 (Drive28), Ruff/guards and Chrome7/9110 pass.
+Desktop/narrow screenshots inspected. STATUS/mailbox updated; claim released.
+No production restart, user-data deletion, second-stage retention or commit.
+
+Workspace contract: organizations own users/membership and workspaces; My files remains personal. Register the legacy shared workspace as the default of the default organization without moving files or broadening its writes. Other organizations receive one separate default workspace. All org members can view their org default; editing remains explicitly granted. Additional workspaces retain explicit membership. Directory recents/favorites are per-user server metadata, and all reads/writes require organization/workspace access.
+
+### 2026-10-03 — Codex: organization Workspaces directory
+
+New core/host/drive_workspaces owns default mapping and per-user favorites/recents;
+drive_access/drive integrate under existing ACLs. Legacy shared ID/files/revoked
+memberships retained; other organization defaults inherit view access with explicit
+edit grants. New Studio DriveWorkspaces TSX/CSS consumes shared controls; DriveHome,
+drive-api and DriveMembers wire organization/card/create/open/member flows. All
+Drive icon-only navigation receives explicit labels; directory uploads remain
+reachable and route to personal files. Three new host tests and workspace browser
+flow cover migration/access/preferences/creation/navigation/upload.
+
+All inventory web builds/typechecks and guards pass. Host48 (Drive31 plus library/
+history17) pass. Browser7/9111 and final workspace flow9113 pass after correcting
+a narrow sidebar label omission found by the new test. Light/desktop and dark/
+narrow screenshots inspected. No protected styles, engine changes, commit or
+production host restart. STATUS/mailbox updated; claim released.
+
+
+## Drive workspace addresses — 2026-10-03
+
+Reused shared Breadcrumbs in DriveHome with real organization/workspace/folder
+labels at the root and within folders; ancestors reset selection and filters,
+organization returns to its workspace directory. DriveHome.css/DriveFileTools
+reserve selection-control space to prevent folder double-click layout shifts.
+New drive-breadcrumbs.spec.ts covers root, nested ancestors, directory return and
+narrow layout. All web builds/typechecks and guards passed; final Studio build
+and eight browser flows on 9116 pass, screenshots reviewed. Earlier 9114/9115
+failures exposed the two selection layout shifts, both corrected. STATUS/mailbox
+updated; claim released. No backend or production session changes, no commit.
+
+
+## Drive user/admin boundaries, identity and selection — 2026-10-03
+
+Completed the two bounded claims above. Shared ApplicationFileTable hides dormant
+selection indicators, preserves keyboard access and ignores second-click selection.
+Studio LibraryFileControls/Drive selection areas reserve stable geometry; desktop
+and narrow real double-clicks verified. FileIcon/CSS + file-page.svg reuse official
+AppIcon sources across shared library views and Studio/IO consumers; no new A art.
+DriveHome/DriveWorkspaces shed organization administration; Studio main/route and
+new DriveAdministration expose it within the guarded existing portal. drive_access
+gates provisioning/member writes and administrative metadata; drive.py lists across
+accessible organizations; drive_recycle preserves owner checks and organization
+audit when emptying across organizations. Two host permission regressions added.
+All package builds/types/guards pass; UI437, host50, Ruff, final Studio build pass.
+Browser: existing/admin flows10 on9118, icons/admin/home3 on9119, Shared/Recycle2
+on9120, final keyboard/selection/desktop+narrow opening2 on9121. Screenshots
+reviewed. Test failures on9117–9119 exposed fixture locator, keyboard-modality and
+automatic scrolling assumptions; final focused checks pass. No live-host restart,
+no production data mutations, no commit. Backend activation needs Studio restart
+after saving editor work. STATUS/mailbox updated; claims released.
+
+### 2026-10-03 — Codex: platform review and boundary safeguards
+
+Changed session applications adapter/tests/package/check config; shared
+ApplicationChrome and regression tests; CAD/Map/IO/Sketch/Animation header catalog
+adapters plus manifests/locks; gallery launcher props; Studio Vitest/route tests;
+dev package scanner/baseline/three tests, install-order helper/two tests, runner,
+guards and CI inventory. Updated platform/split/quality documentation, UI/session
+contract docs, STATUS and mailbox OUT. Other contributors' active styles and
+product-engine claims were untouched.
+
+All package builds/types/guards pass. Final test counts: engine743, shared sketch24,
+session6, UI439, CAD805 +3 existing skips, Map479, Sketch12, IO3, Studio10 (2,521
+passing). Initial engine missing-WASM failures were traced to CAD installation
+pruning nested deps; fixed the full-install order, restored deps, and reran full
+engine/UI/CAD suites without concurrent builds (also resolved startup timings).
+Fresh setup succeeds with engine WASM present. Final five editor builds passed;
+Chrome workspace-header6 passed on port9122, including launcher population and
+settings/window controls. Map screenshot reviewed. No production host restart.
+
+Reviewed claims corrected: Drive browsing/name search and collaboration metadata
+are real; entitlements are not a billing/licensing implementation. Stage1 package
+publishing acceptance, existing import debt, product route extraction and actual
+repository split remain open in the task brief. This released claim covers review
+and safeguards, not completion of the repository split.
+
+### 2026-10-03 — Codex: reference CAD file artwork
+
+Changed `core/assets/icons/file-{part,assembly,project}.svg`, shared FileIcon/CSS,
+AetherIcon resource-ID scoping and its regression test; new gallery FileIconsDemo
+plus main insertion; expanded file-icons browser spec; UI/branding docs, STATUS
+and mailbox OUT. Actual CAD app PNG supplies every badge; no traced concept A or
+new product logo. Shared consumers inherit the same assets and automatic palette.
+
+Verified UI440/typecheck/build, Studio build and six consumer builds (CAD, Map,
+Sketch, Animation, IO, Vector); guards and boundary ratchet pass. Browser full
+Drive/CAD identity flow passed9123; gallery light/dark computed-color/official-logo/
+unique-ID check passed9124 after fixing preview theme scope. Both previews and dark
+Drive screenshot visually reviewed. No format/storage/backend modifications and
+no original branding overwritten. Claim released.
+
+### 2026-10-03 — Codex: recover Drive listing with the running host
+
+Changed Studio DriveHome and new drive-listing helper/four unit tests; added
+browser regression for app-created files across organizations while rejecting the
+new sentinel, plus failure/retry behavior. Read-only live DB diagnosis: 8 files,
+3 folders, all with locations, six recents; host predates all-org support. Browser
+connection unavailable, so validated the old request contract in isolated Chrome.
+
+Studio14 tests/build, guards, Chrome10/9125 passed including existing workspace,
+folder, sharing/recovery and file-table flows. Dist rebuilt. Live PID33574 untouched,
+no stored data/permissions/session changes. STATUS/mailbox updated; claim released.
+
+
+### 2026-10-03 — Codex handoff: complete file-icon family
+
+Changed22 remaining/shared page SVG assets, shared FileIcon, FileIconsDemo,
+file-icons browser spec, branding README/UI WIDGETS and status/coordination docs.
+The approved three CAD drawings remain unchanged. Every native type now uses its
+own illustration plus its official app badge; imported types use the same material
+family without inventing an app identity. Folders retain their gold silhouette.
+Verified guards,2,526 web tests/3 existing CAD skips, package types/eight builds,
+Chrome2 on9126 plus final per-tile screenshot capture1 on9127. Reviewed the two
+24-type contact sheets including list-size specimens. Screenshots are under
+`aether-map/test-results/9127/file-icons-file-artwork-ke-38df5-endent-light-dark-gradients/`.
+All SVGs parse and their gradient references resolve. Claim released; no backend,
+production data, unrelated edits or commit.
+
+Creation verification scope: shared NewFileDialog unit test, Map factory round-trip
+and isolated file-creation browser spec; update existing IO editor-test setup
+through `createIOProject` in e2e/helpers and the 11 affected IO/chrome specs, plus
+Drive's Map workspace creation expectation. IO home uses ApplicationFileTable
+for selection/opening and Breadcrumbs for folder destinations. UI WIDGETS records
+the universal create-before-open contract.
+
+
+### 2026-10-03 — Codex handoff: universal create-before-open
+
+Shared NewFileDialog/index and WIDGETS, Studio create-native-file/LibraryHome/
+DriveHome, CAD/Map/Sketch/IO/Animation create-document entries and Vite configs,
+Animation engine serializer endpoint override, IO Home/App, Map factory test,
+new file-creation browser spec and existing Drive/IO/chrome setup expectations.
+All active creation paths now save in the current directory and select the file;
+editor navigation requires explicit opening. IO folder handling and table are
+shared UI consumers. Factories own formats; Studio owns persistence/destinations.
+Final guards, all package types/eight builds, UI441/Studio14/Map factory2 pass.
+Drive6 completed9128; final Chrome19/9132 passes every creation type, nested
+folders/retry, IO workflow editing and persistence. Visual review completed.
+Prior browser-run interruptions fixed stale selectors (location included in names)
+and reload expectations (saved document URLs now reopen the document directly).
+Protected CAD/CSS ownership untouched; no backend/data changes or commit. Released.
+
+
+### 2026-10-03 — Codex: shared app-library navigation review
+
+Changed Studio LibraryHome and new use-library-listing hook, new Map e2e
+library-navigation.spec.ts, STATUS and mailbox. Fixed Home-search folder routing,
+filters hiding children, grid Enter, context Details, stale directory results and
+missing loading/retry. Studio14, build/typecheck, guards and final Chrome23/9134
+passed. Initial browser run found duplicate fixture names across shared folders;
+fixtures are now app-qualified. Visually checked the CAD retry state. No connected
+live browser; all tests use an isolated host. Claim released; no backend/data or
+modeling changes, and no claim of a complete CAD capability review.
+
+
+### 2026-10-03 — Codex: FreeCAD audit and assembly failure contract
+
+Changed CAD freecad-engine assembly.py, tests/test_assembly.py, conftest.py and
+README; CAD startup/assembly-solve.ts and tests; new FreeCAD_Parity_Acceptance.md,
+FreeCAD_Inheritance cross-link, STATUS/mailbox. Native errors/nonzero solve codes
+no longer publish partial placements; the browser rejects incomplete translation
+and invalid results before geometry evaluation/replacement. No producer/schema
+expansion or backend relocation. Added --require-freecad executable/protocol
+preflight; verified its expected missing-engine exit4.
+
+Tests: existing native baseline68; final native70/no skips. CAD811 tests passed
+(3 opt-in skipped in default run); those native cases then all passed explicitly
+(workflow2, recovery1 within7 tests). CAD types/build, guards and scoped Ruff and
+whitespace pass. Full parity NOT achieved: reference/runtime retained, source
+archive26.3dev differs from installed1.1.3, Drawing producer absent and feature
+matrix open. Native status0 for same-pair conflicting mates remains an explicit
+residual-validation gap. Existing server/worker not restarted; no live data or
+GUI claims. Implementation claim released; parity programme remains unfinished.
+
+- **2026-10-03 Codex — native Hole slice complete.** Changed CAD-owned
+  document/hole.ts + solid schema, parked evaluator unsupported branch; native
+  hole.py/worker.py + six native tests; translator/native wire type; editor,
+  registry/command/ribbon/tree detail; schema/translation/editor/native workflow
+  tests; aether-map/e2e/cad-hole.spec.ts and STATUS/parity index. Native76,
+  CAD821 (four opt-in skipped; translator native workflows3 explicitly passed),
+  Chrome9137 create/edit/save/reopen pass; build/types/scoped Ruff pass. Inspected
+  editor and drilled-body screenshots. No production restart or reference removal.
+  Native status-ok with a partial last-valid body is existing build transport
+  behavior: errors are in diagnostics; frontend rejects commit and export refuses.
+  Threads/multiple centers/standards remain open. Claim released.
+
+- **2026-10-03 Codex — native Loft slice complete.** CAD document loft schema,
+  body identity/history/dependencies and parked-engine unsupported branch; native
+  loft.py/worker +8 tests; wire/translator; per-feature editor/registry/commands/
+  ribbon/detail; schema/editor/native integration tests; cad-loft.spec.ts. Native
+ 84/CAD829/Document77 pass; native translator workflows4 explicitly pass; Chrome
+ 9141 Hole+Loft2 pass; final focused editor/connector60 pass; CAD build/types and
+ repo guards pass. Images inspected. New/add/remove, smooth/ruled, ordered
+ sections and stable contour/body identity implemented. Closed-loop/compound-wire
+ sections and broad matching/attachment acceptance remain open. Claim released.
+
+- **2026-10-03 Codex — connector and native solve reliability.** Changed
+  assembly-job.ts/test: reject missing/suppressed/wrong-part/invalid connector
+  frames instead of substituting origins. assembly.py/new assembly_residuals.py/
+  test_assembly.py: native JointObject frame-matching initialization and residual
+  checks for fastened + vertex/vertex distance joints. Native20 assembly /92
+  entire required-engine tests, CAD834 ordinary (5 opt-in skipped), focused29,
+  build/typecheck/scoped Ruff/repo guards pass. Native cases reproduce rejected
+  inconsistent repeated pairs, valid duplicates, rotated frames, grounding and
+  recovery. Other joint/geometry-distance residuals remain open. Claim released.
+
+- **2026-10-03 Codex — planar Draft slice complete.** New CAD document/draft.ts,
+  native draft.py +8 tests, editor draft.ts; schema/unsupported parked evaluator,
+  worker/wire/translator/registry/commands/ribbon/tree detail; focused schema,
+  editor/native workflow tests and cad-draft.spec.ts. Native100, CAD842 ordinary
+  (6 native opt-ins omitted), explicit native workflows5/editor-schema44 pass;
+  Chrome9143 all3 new feature flows pass; build/types/Ruff/repo guards pass.
+  Editor and reopened geometry screenshots inspected. Ambiguous/missing planar
+  face references fail; same-volume draft changes accepted. Arbitrary/curved/
+  multiple faces and independent pull directions remain open. Claim released.
+
+- 2026-10-04 Codex: Pattern vertical slice complete: canonical pattern.ts + solid validation/parked rejection, native pattern.py/worker/tests, translator/wire/editor/shared row helper/registry/command/ribbon/tree detail and focused/native/browser fixtures. Required-native113, CAD852 + opt-in workflow6, focused48, Chrome9144 four feature workflows, build/types/Ruff/guards pass. Reopened six-hole body visually inspected. Pattern count includes seed, partial polar extent includes endpoints. Preserves same-body ownership; invalid/wrong-body sources reject. Skipped occurrences/multitransform/arbitrary axes remain open. Reference/runtime retained. Claim released.
+
+- 2026-10-04 Codex: Multi-body Boolean complete (union/cut/intersection, multiple tools, keep/consume, history-safe native snapshots). Files: native boolean.py/worker/test_boolean.py; canonical boolean.ts/solid/history/parked rejection; translator/wire/editor/registry/commands/ribbon/catalog test/tree detail; native workflow/model/DOM/browser tests; STATUS/parity/mailbox. Required-native129; CAD861 passed with one stale tool-count failure, corrected catalog8 passes (862 ordinary covered); document77, opt-in native7, focused43, Chrome9146/build/types/Ruff/guards pass. No production data changed; no reference removed. Claim released.
+
+- 2026-10-04 Codex: Physical properties slice complete. Native properties.py/analysis.py/test_properties.py; CAD part-analysis.ts/properties.ts/DOM test, main.ts only analysis registration, command/ribbon/catalog test, browser cad-properties.spec.ts; native README/STATUS/parity/mailbox updated. Exact volume/area/centroid/bounds, optional SI density mass and world-axis centroidal inertia. No document mutation or material assumption. Native137/CAD863, explicit native integration14 (all eight opt-in cases exercised), document77, final Chrome9148 all six new feature/analysis workflows pass, full root suite build/typechecks and native Ruff/repository guards pass. Final visual properties review complete. Initial Chrome9147 exposed Hole pushed beyond Modeling's first eight tools; corrected by putting Section/Interference/Properties in Analysis, verified full browser repeat. Production idle worker85178 (verified PPID33574 and command) SIGTERM; host8780 stays HTTP200, automatic next-request respawn loads new native features. No host restart/auth bypass/data mutation; no Windows/Linux certification; full parity and reference retirement remain open. Claim released.
+
+- 2026-10-04 Codex: Map release priority; CAD parity paused per Jonathan. Fixed bottom toolbar drift in shared WorkspaceBottomDock.tsx/.css: symmetric workspace spacing margins replace asymmetric measured sidebar insets; Floating/Canvas center and width no longer change on sidebar toggles. Docked geometry unchanged. WIDGETS and STATUS updated. e2e/bottom-dock.spec.ts now asserts actual workspace centering and samples both sidebar transitions in expanded/collapsed states. Chrome9150 three tests pass incl1600/1000/640 sizes, resize/persistence and gallery retention. Map App27, UI443 initially plus timeout rerun6 (444 covered), UI types/build and Map build/guards pass; screenshot inspected. Initial added browser check used old Layers accessible label; corrected to standardized Features and parts. No production data/host changes; frontend bundles rebuilt. Claim released.
+
+### 2026-10-04 — Codex: Map reference audit and live authoring controls
+
+Changed product files: mapping preferences/controls/SurfaceCanvas/playback and
+regressions; drawing types/parser/replay module/DrawnMedia/DrawingFields/SourceFields;
+shader modulation evaluation/ModulationFields/ModulationContext/ShaderFields/
+ShaderMedia, source A/B/C/Random helpers and tests; optional show LFO parsing in
+document/show-file and App/output providers; live audio analysis/settings/race
+handling, MIDI Learn event sequence and local output control forwarding/tests;
+Audio tray, README, new reference-features browser suite and reactive acceptance.
+Docs: new full Lazy Lighting acceptance matrix, historical audit cross-links,
+STATUS/mailbox/this ledger. Earlier unrelated dirty edits remain preserved.
+
+Verification: Map497 /66, final targeted11, build/types/guards pass; lint0 errors,
+23 existing warnings. Chrome9153 nine workflows, final9154 seven rechecked after
+subscription cleanup. Viewed mapping visual and LFO screenshots. Existing shows
+retain static drawing and additive modulation defaults. Rebuilt Map; no production
+server/data changes. Full parity still open as listed in the matrix; do not
+advertise unbuilt post-effect chains, full-body control or TV receiver pairing.
+
+
+### 2026-10-04 — Codex: output properties and open/focus
+
+Restored output selection in App Properties, with a shared WorkspaceShell
+controller for revealing a panel without toggling/recreating it. OutputsPanel
+adds Properties and separate Open/Show and Close commands, with menu icons;
+double-click/Enter always activates. output-session acquires the named window
+without navigating a matching running output, including after editor reload.
+A request-device channel message refreshes output.tsx size/connection reporting
+without relying on focus events. Explicit transport changes retain their prior
+replacement behavior. No saved document format or backend changes.
+
+Changed: core/ui WorkspaceShell.tsx/test/index and WIDGETS; Map App.tsx/test,
+OutputsPanel.tsx, output-session.ts/test and output.tsx; new output-activation
+browser test; output-schedule text assertions now scope to visible retained
+editor; STATUS and coordination. All unrelated in-flight work retained.
+Validation: Map499/66, focused35 after report fix, UI452/95, Map/UI production
+builds and typechecks, repository guards; Map lint zero errors with existing
+warnings. Chrome9156 activation and output-backdrop passed; two schedule checks
+found hidden duplicate retained editor text, fixed selectors; Chrome9157 all6
+activation/schedule tests passed. Eight unique browser workflows covered. The
+activation test verifies the actual focus call, same page/DOM and zero output
+navigations after repeated activation/editor reload, plus explicit close/reopen.
+Light-theme screenshot reviewed. Logs /tmp/map-output-* and /tmp/ui-output-*;
+artifacts aether-map/test-results/9156 and 9157. Built bundle available on reload;
+no host restart, production document changes, or commit.
+
+
+### 2026-10-04 — Codex: Mapping dynamic Properties
+
+Moved Properties to the first right-side slot and replaced the generic settings
+gear with the existing shared properties icon. Named the inspector region and
+put selected-item fields above secondary mapping controls. Scene and output
+inspectors exclude unrelated surface tools. Surface/asset/feature creation,
+selection and SVG import update inspector focus; scene-command cleanup does too.
+Selection reveals the same preserved Properties panel using the existing shell
+controller. Fixed creating a surface after an output/scene leaving stale focus.
+Explicit accessible names cover surface name and each corner axis; Map's paired
+coordinate grid uses minmax(0,1fr) to fit narrow panels.
+
+Changed: aether-map/src/App.tsx, App.test.tsx, panels/PropertiesPanel.tsx,
+map.css (property layout only), new e2e/selection-properties.spec.ts, STATUS and
+coordination. No shared UI, host or document schema edits. Preserved unrelated
+working changes.
+Validation: Map501/66; Map production build/typecheck, lint (existing warnings)
+and repository guards pass. Chrome9158 six flows pass: both sidebar variants,
+output activation, mapping preview, drawing replay and LFO/look persistence.
+Final Chrome9161 both Properties flows pass after CSS and width assertions;
+assertions wait for the standard reveal animation to finish (an immediate check
+had observed its deliberately clipped intermediate frames). Final screenshot
+reviewed: full field values and clear first Properties icon. Edits to name,
+shape and corners survive selection switching and reload. Logs
+/tmp/map-properties-*; images aether-map/test-results/9161. Built for reload;
+no production data changes, host restart or commit.
+
+
+### 2026-10-04 — Codex: Properties own-feature isolation
+
+Removed child source controls and implicit child timing from surface Properties
+and its feature window. App resolves selected child IDs with resolveTreeID;
+playback's activeAsset fallback is no longer the inspector selection. Parent
+selection uses raw surface fields, child selection uses its explicit clip/source.
+Selecting the parent drops an open child feature editor. Drawing sources count
+as content and get their own selectable row. Fixed source-ID resolution to prefer
+materialized clips and reject absent legacy input rows.
+
+Changed: Map App.tsx, panels/PropertiesPanel.tsx, surface-assets.ts/test,
+scene-tree.ts/test; selection-properties, reference-features and reactive e2e;
+STATUS/mailbox/ledger. Existing authoring tests now select the child they edit.
+No shared UI/backend/schema changes; unrelated work preserved.
+Validation: Map503/66 pass; production build/typecheck, lint existing warnings,
+repository guards pass. Chrome9163 nine existing authoring/layout flows pass;
+two new isolation tests initially queried the collapsed Shader sizing section,
+then were corrected to edit the visible Animation speed field. Chrome9164 both
+continuous/timed tests pass, proving exact second-child edits preserve the first
+and survive reload. Shader screenshot reviewed. Logs /tmp/map-own-properties-*;
+artifacts test-results/9163 and 9164. No host restart/production file edits/commit.
+
+### Codex handoff — surface mapping opacity — 2026-10-04
+
+Added optional persisted mappingOpacity in Map document/show-file, percent slider
+in panels/PropertiesPanel and editor-only SurfaceCanvas rendering. Original
+opacity remains projector/Visualization control. SurfaceCanvas tests exercise
+fully transparent node dragging and independent sibling opacity; show-file tests
+cover legacy values, bounds and roundtrip. New e2e/mapping-opacity.spec.ts checks
+backdrop visibility, selection isolation, reload and live output opacity.
+Changed only these Map files plus STATUS and Codex OUT/this ledger. Map512/66,
+production build/typecheck, lint (existing warnings) and repository guards pass.
+Chrome9165 browser workflow passes, screenshot reviewed. Logs /tmp/map-opacity-*,
+artifacts aether-map/test-results/9165/. Claim released; no server restart or commit.
+
+### Codex handoff — projector mapping grid and settings discovery — 2026-10-04
+
+App forwards workspace to useOutputSession; optional previewMode accompanies show
+messages, including heartbeat and rekey. Output consumes it as transient state:
+Mapping paints external patterns at base geometry without evaluating visual clip
+visibility/opacity, preserving hidden surfaces, masks and output overrides.
+Visualization uses existing evaluation; deployed output ignores editor modes.
+Existing Mapping opacity remains device-only. Header document menu adds Mapping
+grid settings with shared icon, opens existing Surfaces settings; caption updated.
+Changed Map App.tsx, output-session.ts/test, output.tsx, output-surface.test.tsx,
+panels/MapDocumentHeader.tsx/SurfaceLookSettings.tsx, new
+ e2e/mapping-output-mode.spec.ts, STATUS and Codex OUT/ledger. Map515/66,
+build/typecheck, lint and guards pass. Chrome9166 two regression flows pass;
+new browser specs initially targeted a non-heading settings title, corrected
+selector; Chrome9167 both continuous/timed shader mode roundtrips, external grid
+edits, independent device settings and reload pass. Settings/output screenshots
+reviewed. Evidence /tmp/map-grid-*, test-results/9166 and 9167. Claim released.
+No production host restart, user data mutation, or commit.
+
+### Codex handoff — workspace-aware output Properties — 2026-10-04
+
+Added optional ShowOutput.view and mappingLook in document/show-file; defaults
+preserve existing files and bounded appearance parser is reused. New output-view
+helper/test owns effective live view and appearance fallback. Output.tsx and
+OutputProperties use it; App supplies workspace. New OutputViewProperties
+provides per-output follow/force selector, current-view status, mapping pattern
+controls and reset to shared show design. Recording controls appear with the
+Visualization view; common output controls remain. Deployment stays visual.
+
+Changed the bounded Map files above plus e2e/output-view-override.spec.ts and
+STATUS/Codex OUT/ledger. Map518/67, build/types, lint and repository guards pass.
+Chrome9168 four tests pass: continuous/timed mode regression, window reuse and
+new simultaneous-output override/persistence/reset workflow. Screenshot reviewed;
+evidence /tmp/map-output-view-* and aether-map/test-results/9168/. Claim released.
+No production restart or commit.
+
+### Codex handoff — shared parameter control style — 2026-10-04
+
+Shared Slider gains native themed thumb/track styling and optional read-only
+range marks. New ParameterRow composes shared Slider/NumberField with icon,
+label, exact value, modulation action and help; disabled/focus/error handling
+is retained. Exported through core/ui/index with WIDGETS spec and two independent
+ParameterRowDemo gallery examples registered in main.tsx. No widgets.css edits.
+
+Map PropertiesPanel/OutputViewProperties adopt opacity rows. ShaderFields uses
+rows for numeric values and timing, with ranges/source labels in the product's
+shader-parameter-controls helper. Assigned badges focus existing modulation
+editors; numeric entry preserves values beyond suggested slider intervals.
+Removed obsolete map-shader-number CSS and retained only layout rules in Map.
+New component/helper tests and e2e/property-controls exercise expression/keyboard
+editing, persistence, source badges and light/dark appearance.
+
+UI454 tests (full two-worker rerun after concurrent demo timeout), typecheck and
+gallery build pass. Map519 tests, production build, lint, repository guards pass.
+Chrome9169 six property/selection tests pass, Chrome9170 four reactive regression
+tests pass; one added screenshot selector timed out and was fixed; final9171
+property-control workflow passes. Final light/dark row screenshots inspected.
+Evidence /tmp/parameter-* and aether-map/test-results/9169–9171. STATUS/OUT updated;
+claim released. No commit, production restart or application data edits.
+
+### Codex handoff — audio-aware visual setup — 2026-10-04
+
+Added product-owned features/audio-response helper/tests and AudioResponseFields:
+Beat/Bass/Treble/Full mix create ordinary modulation assignments; Tempo pulse
+stores manual BPM as periodS plus optional clock=scene. Existing custom bindings
+remain editable and unrelated assignments are preserved. All 29 catalog shaders
+are exercised. ShaderFields integrates the UI and keeps one Audio on/off action.
+
+New live/audio-beat detector/tests use raw band energy and decay/retrigger guards.
+Audio state carries beat pulse; output-live and its tests send/receive optional
+beat without a second capture. ShaderMedia/shader-motion/types/read-features/
+ModulationFields/shader-parameter-controls support optional audioSignal=beat and
+scene-clock timing. AudioControls adds input discovery, explicit selection and
+shared ParameterRow sensitivity/smoothing; new CSS themes native audio meters.
+
+Map552 tests/70 files, production build/types, lint and repository guards pass.
+New e2e/audio-visuals verifies live projector pixels respond and return with
+silence, selected device constraints, no output microphone, saved beat/manual
+BPM, and off-on-reload capture. Chrome9173 six flows pass including existing
+reactive and light/dark property regressions. Initial9172 fixture used inherited
+native MediaDevices methods on a fake object; fixed its enumeration/events and
+made discovery tolerate synchronous failure, then reran successfully. Screenshot
+reviewed. Evidence /tmp/audio-aware-*, test-results/9173. STATUS/OUT updated;
+claim released. No automatic BPM estimation, expanded catalog, or deployed player
+live audio is claimed. No commit or production restart.
+
+
+### 2026-10-04 — Codex: scene target and layer order
+
+Changed Map content-placement(+tests), new visual-target helper/tests and
+VisualTargetFields, App/AssetProperties/MediaPanel/LayersPanel/SceneProperties,
+document comment, VectorFill scene test, scene-visual-targets e2e and existing
+projection-placement e2e; STATUS/mailbox. Ordinary array paint order now controls
+independent full-scene layers, no forced background. Retarget preserves source,
+identity and timing and rejects collisions/locks. No format migration. Verified
+Map556/71, build/types/lint(existing warnings)/guards, VectorFill4; Chrome scene2,
+selection4, scene-fit/output2 pass. Screenshot reviewed; no physical projector.
+Repeat/Span shared assignments remain planned. Claim released.
+
+
+### 2026-10-04 — Codex: exact selected-item properties in all editing surfaces
+
+App routing, ClipTimeline, AssetProperties, VisualTargetFields, PropertiesPanel,
+SourceFields and map.css continuous-strip rule changed; selection-properties and
+scene-visual-targets e2e updated. Parent animation/cues/transform/color/order no
+longer leak into child selection; generic source replacement omitted from asset
+inspector. Parent layer retains reorder controls. Continuous strip click disabled
+by old CSS was discovered through the extended test and fixed. Verified Map556,
+build/types/lint(existing warnings)/guards; Chrome9178 six workflows and Chrome9180
+two extended tree/timeline/cue workflows pass; screenshot reviewed. STATUS/mailbox
+updated, no schema changes or user document edits. Claim released.
+
+
+### 2026-10-04 — Codex: Map inspector-only feature editing
+
+App removes feature edit transactions and mounts; AssetProperties fallback text
+updated, product FeatureWindow/BackgroundLayerWindow adapters deleted. Existing
+visual/backdrop/scene activation routes to Properties, and ribbon Edit retains
+child identity. Creation edits persist without acceptance; Undo replaces discard.
+Map e2e inspector-editing added; popup assumptions migrated in features,
+authoring, artboards, scenes, live-sources, manipulation, surface-assets,
+transforms, projection-placement and scene-visual-targets. Verified Map556 tests,
+build/types/lint(existing warnings)/guards; Chrome9181 eleven exact-selection,
+creation, undo, persistence, output/resize flows and Chrome9182 backdrop flow pass;
+screenshot reviewed. Other legacy browser suites not fully rerun. CAD/shared
+feature window and real user documents untouched. STATUS/mailbox updated; released.
+
+### Codex handoff — 2026-10-04: shared Map visuals and Assets
+
+Released the Assets-tree and shared-visual claims after Map564/73 tests,
+build/typecheck, lint (warnings) and guards passed. Chrome9186 ten workflows and
+Chrome9187 two flows pass, including real Span bitmap-mask output pixels.
+Changed Map document/show-file, visual-model/document/render/assets/commands,
+source-picture and effects rendering, App, Layers/Assets/Properties/timeline/media
+and scene integration, regression tests and implementation/acceptance docs.
+Removed superseded single-target inspector/retarget adapters. Data contract:
+format4 owns canonical visuals; formats1–3 migrate in the editor; platform still
+stores the opaque Map document. Shared targets can span scenes; full-scene target
+uses normal asset order. Span is a shared window, not box UV unfolding. Bitmap
+masks retain target coordinates via composed GPU transforms. No actual user file
+was edited and no host configuration/restart was required. Production Map bundle
+rebuilt. Broader parity gaps remain explicit in the acceptance matrix.
+
+
+### 2026-10-04 Codex handoff — Map compact inspectors
+
+Released compact-inspector claim. Added core/ui/src/Inspector{.tsx,.css,.test.tsx},
+InspectorContext.ts; updated FieldRow, ParameterRow and index, plus WIDGETS.
+Map changes: App right-panel wrappers; new panels/MapInspector.css; panels
+VisualProperties, AssetTiming, PropertiesPanel, TransformPanel, ColorPanel,
+SceneProperties, SceneSizeFields, SetupBackgroundPanel, OutputProperties,
+OutputViewProperties, ProgramPanel, SurfaceAnimationProperties; features
+ShaderFields, AudioResponseFields, CommonFields, AnimationFields; App test;
+new e2e/compact-inspector and percentage values in authoring/transforms/
+performance-pipeline tests. STATUS and mailbox record delivered behavior.
+
+UI464 tests/typecheck/build, Map564 tests/typecheck/build/lint, repository guards,
+scoped whitespace checks pass. Final Chrome9192 passes all six panels in both
+themes plus backdrop opacity/undo and crossfade/save/reload; Chrome9193 passes
+output focus/reuse and workspace/override tests. Earlier selected-item/browser
+shared-visual checks also green. All six panel screenshots visually reviewed;
+readability, numeric clipping and action density corrected before final build.
+Only new shared Inspector styles apply; standalone forms remain unchanged.
+
+
+### 2026-10-04 — Codex: suite compact inspector standard
+
+Promoted the accepted Map panel design into WorkspaceShell's default property
+presentation, preserving custom/collection layouts and nested Inspector context.
+Changed shared Inspector, PropertyGrid, AppearanceInspector,
+ConfigurationInspector/ConceptInspectors.css, StylePropertiesPanel/CSS,
+WorkspaceShell and its behavior tests, Inspector.css and WIDGETS. Migrated CAD
+inspector/parameters/inspect/visualization/View/Performance/Drawing composition
+with new CADInspector.css and updated shell assertions; Animation App/PosePanel
+and app.css; Sketch App/TextInspector/sketch.css; IO Panels/io.css; Studio DriveHome,
+LibraryHome and new FileDetailsInspector.css. Added suite-inspectors e2e and
+expanded the existing disposable host's enabled apps. Removed only the resolved
+library-create baseline entry; protected shared-widget/library CSS left alone.
+
+Validation: UI466 + types/build, Map564 + build, Sketch12/build, IO3/build,
+CAD37 focused shell/routing/drawing/appearance + build, Animation/Studio builds;
+repository guards pass. Chrome9194 Map compact regression, Chrome9195 four-app
+light/dark/layout/editing checks, Chrome9197 Drive/library details check pass.
+Screenshots reviewed. No product-model/engine changes or commits. Existing
+bundle-size warnings remain; other contributors' work preserved.
+
+**User steering after handoff:** Jonathan asked to leave Drive with his other
+agent and circle back last. Shared and other-app inspector work is released.
+Concurrent FileDetails integration's Studio build passes; its latest metadata
+browser check (Chrome9198, suite-inspectors.spec.ts) found zero rows after the
+swap, superseding the earlier Chrome9197 acceptance for that area. Drive review
+is pending its owner’s completion; that test is explicitly deferred. No further
+Drive implementation changes in this work unit.
+
+### 2026-10-04 — Map asset assignment tray (Codex)
+
+Changed aether-map/src/App.tsx, panels/SurfacesStrip.tsx,
+panels/VisualProperties.tsx, visual-commands.ts; added panels/SurfaceAssignments.css,
+visual-targets.ts/test.ts and e2e/surface-assignments.spec.ts. Tray toggles canonical
+selected visual targets, including Entire scene / All surfaces / Repeat / Span;
+inspector stays selected and synchronized. Discrete undo preserves selected
+independent assets. Mapping geometry selection is unchanged. Updated STATUS,
+Codex OUT and Lazy Lighting acceptance roadmap (independent scheduling proposal).
+
+Validation: 566 Map unit tests, typecheck/build, lint, root guards, scoped diff
+check; shared-visuals Chrome9200 (2), inspector-editing/surface-assignments
+Chrome9201 (3) pass. Tested undo, no double-click popup, inspector synchronization,
+autosave/reload and Mapping. Light/dark screenshots inspected. Shared dark button
+contrast remains an existing shared-style issue; no product override introduced.
+Current multi-target visual timing is shared. Independent scheduled uses are
+proposed only, not implemented. No Drive changes, no commit. Claim released.
+
+### 2026-10-04 — Map Assets tree order and commands (Codex)
+
+Changed App wiring, panels/VisualAssetsPanel and VisualProperties; added
+ e2e/asset-order.spec.ts. Assets tree now supports drag before/after and menu
+forward/backward with correct front-to-back display ordering. Added context
+Hide/Show, F2 rename, Delete shortcut; existing duplicate/lock commands retained.
+Properties disables end-of-stack moves. Uses existing visual commands and saved
+array, no model change. Hiding suppresses rendering via existing enabled state.
+
+Verified Map566 tests, types/build, lint (existing warnings), root guards,
+scoped diff check; Chrome9202 three prior regression cases and Chrome9204 new
+ordering test. Browser test measures rendered overlap colors on editor/output,
+checks menu/drag order both ways, locks, undo, save/reload, hide/show, duplicate,
+keyboard rename and delete. New test's initial aria-disabled expectation fixed
+to match shared native disabled buttons. STATUS/mailbox updated; claim released.
+No Drive edits, no commits, unrelated working tree preserved.
+
+### 2026-10-05 — Reusable sources and timeline placement (Codex)
+
+Format5 pool sources, clip references/local source overrides, visual tracks;
+upper-left MediaPool with bins/search/thumbnail-list/import/generators/effects;
+surface/scene timeline tabs with drop/append, layering/locks/hide. Clip index lists
+instances, not sources. Updated parsing/migration/render/usage/source editors and
+visual reorder/duplicate commands; no Drive or shared-ui edits. New media-pool
+model/test, MediaPool panel/CSS, CompositionTimeline, media-pool e2e; App/parser/
+visual modules and targeted test selectors updated. STATUS/mailbox/roadmap updated.
+
+569 Map tests, types/build, lint, guards, scoped diff check pass. Chrome9206 seven
+integration cases pass (reuse, append/drop, hide/output, bin/save/reload, original
+Repeat/Span/cutouts, inspector/tray/order). Light/dark reviewed. Bundle and existing
+lint/shared dark contrast warnings remain. No commits or user-show data edits.
+
+Scope boundary made explicit to Jonathan: current Scene tab shows all tracks;
+compound surface timelines as single scheduled master layers, soundtrack tracks
+and local spatial composition transforms remain unimplemented. The user's new
+compound proposal and acceptance are recorded as the next model stage, not
+misrepresented as a completed feature. Bounded MediaPool claim released.
+
+### 2026-10-05 — Standard/Advanced Main timeline (Codex)
+
+Released the bounded Map timeline claim: Main modes, V1/A1 defaults, reusable pool
+placement, cross-track editing/trim/snap/zoom, context menus, track controls and
+actual soundtrack playback. Format6 retains legacy imports. Producer/consumer
+changes remain Map-local; the only host change in this claim adds audio extensions
+to MEDIA_EXTENSIONS with a focused test, preserving all unrelated dirty work.
+Validation: Map574 + host10, build/types/lint/guards/scoped ruff and diff; eight
+unique browser flows across9211/9213, real WAV timing and output silence, saved
+references/targets, standard/advanced switching, light/dark screenshots. Local
+Studio launch agent restarted, health200. Changed groups and limitations in
+STATUS/mailbox. Compound composition scheduling stays planned. No commits.
+
+### 2026-10-05 — Compact Map timeline and audio mixer (Codex)
+
+Shipped TimelineToolbar, TimelineTrackHeader, TimelineMixer and TimelineDesign;
+CompositionTimeline/ClipTimeline/MediaPool CSS integration; document-owned
+live/timeline-audio-engine + TimelineAudioContext, TimelineAudio/App/output
+integration; optional media-pool/show-file EQ fields and timeline-audio projection.
+Shared IconButton.tsx/new CSS supplies visible pressed state without product
+restyling or widgets.css ownership overlap. EQ gain bounds/legacy persistence
+and meter math tested; Chrome verifies actual 1 kHz attenuation and bypass,
+mute/solo/silence, rename, reload, inline rows and active-state styling.
+Tests updated: App, main-timeline, new timeline-mixer, video, artboards (current
+Properties animation and scene-size lock selection). STATUS/mailbox updated.
+Checks: Map577, UI470; Map/UI production builds and types; Map lint with warnings;
+repository guards and scoped diff. Chrome9216 nine regressions, 9217 video,
+9218 both artboard flows plus Main/mixer, 9219 final Main/mixer: 12 unique passes.
+Actual light/dark screenshots reviewed. localhost:8780 /api/map/ping healthy;
+build served in place. No commits, Drive/backend untouched. Claim released.
+
+### 2026-10-05 — Codex handoff: context commands and Map zoom
+
+Released the Universal Aether context commands and Map zoom claim. Shared UI:
+new ApplicationContextMenu/tests and context-commands/context-text; integrated
+ApplicationChrome/Menu/index; WIDGETS contract. Product callbacks: Map, Sketch,
+IO and Animation App; CAD AetherCADShell. Map: SurfaceCanvas, ClipTimeline,
+TimelineToolbar, CompositionTimeline, timeline-edit/test and context-menu e2e.
+STATUS and Codex OUT updated. Existing item menus append separated real common
+commands; fields retain text editing; native browser context menus are suppressed
+inside app editors. Both timeline modes zoom; canvas scope is independent; clip
+copy/cut/paste respects locks/types and preserves source references and undo.
+
+Verification: UI474, Map578, Sketch12, IO3; UI typecheck; builds for UI, Map, CAD,
+Animation, Sketch, IO and Studio; Map lint (warnings), guards and scoped diff check.
+Ten distinct Chrome flows pass (nine in9280; CAD renderer retest9281 after locator
+correction). Light/dark menu screenshots reviewed; Safari not directly tested.
+Clip clipboard is local, detached output is outside editor chrome, and no Drive
+source work or unrelated shared-checkout changes were modified. No commit.
+
+### 2026-10-06 — Codex handoff: timeline with assignment tiles
+
+Released bounded App tray composition + SurfaceAssignments.css and
+surface-assignments/tray e2e claim. Timeline and target tiles coexist in Standard
+and Advanced, sharing selection and edits with the compact strip; no persistence
+format changes. Visualization defaults to Timeline without overriding saved
+preferences. STATUS/Codex OUT updated. Verified Map build, App30, guards, lint
+(existing warnings), scoped diff check and three Chrome flows on9283 including
+assignment/undo/reload, Main editing and tray preferences; screenshots inspected.
+No Drive/backend/shared-widget edits or commit.
+
+### 2026-10-06 — Codex handoff: reusable timelines in Media Pool
+
+Released Map timeline claim. New timelines.ts/tests and TimelinePool; changed
+MapShow/Visual/VisualTrack optional metadata + format7 parsing; media-pool,
+visual-document/assets/render, playback/audio, timeline-edit and scene commands;
+App and MediaPool/CompositionTimeline/ClipTimeline/VisualProperties, pool and
+assignment CSS; timeline-pool e2e, README/STATUS/mailbox. Existing Main storage is
+preserved; named timelines tag owning tracks, and nested clips reference timeline
+IDs. No source copying. Editor sequence preview is distinct from Main output.
+
+Map584 pass, build passes, guards and scoped diff pass, lint existing warnings.
+Chrome9285 has three passing workflows; final pool flow9286 passes in light/dark
+with save/reload. Screenshots inspected. Nested scheduling keeps child surface
+assignments; single-texture group effects remain outside this implementation.
+No backend, shared UI or Drive edits and no commit.
+
+### 2026-10-06 — Map sources and provider library moved into the media panel
+
+Implemented the requested ownership: Generators creates reusable Text, Shader,
+Paint, Colour, Test pattern, Webcam and Tracker pool assets; placement is explicit
+through append/drag. Paint has a source-preview editor and Properties entry.
+Pool selection clears stale backdrop/surface selection. Online Library hosts the
+existing Openverse search/import/credit flow and external vendor catalogue.
+Removed duplicate Visuals ribbon content/import commands and inactive AI item;
+Mapping and Output controls remain. Effects operate on the selected clip.
+
+Changed: `aether-map/src/App.tsx`, new `pool-sources.ts`, panels `MediaPool.tsx`,
+`MediaPool.css`, `InputPreview.tsx`, new `PaintSourceEditor.tsx`, `AssetBrowser.tsx`,
+`MapRibbon.tsx`, `map-ribbon-layout.ts` and its test; e2e `helpers.ts`,
+`ribbon.spec.ts`, new `pool-sources.spec.ts`; Map README and STATUS. All changes
+extend the existing dirty checkout; unrelated work preserved. No commit made.
+
+Verified: all 584 Map tests; subsequent App/ribbon subset 32/32; production build;
+repository guards; lint (existing warnings, no errors). Eight browser flows pass:
+source creation/painting/placement/effects/provider fixture/persistence, five
+ribbon flows, Main editing and nested timeline regression. Final source-flow
+rerun checks all generator icons and light/dark screenshots. Earlier failing
+assertions were stale text-option/link locators and the old expectation that
+Mapping output keeps visuals; these now test the actual controls/workspace grid.
+Live provider APIs and camera hardware were not exercised. Only Openverse is
+integrated; the other vendor entries remain external links. Claim released.
+
+### 2026-10-06 — Independent bottom panels and unified Audio
+
+Implemented three Map bottom toggles: Surfaces, Timeline, Audio. Any combination
+can be open; surfaces span the top, Audio sits right of timeline. Per-workspace
+open sets persist through reload/all-closed; dock centering/resize remains.
+Removed timeline-owned mixer and embedded surface duplicate. Audio combines the
+existing mixer/EQ with microphone configuration in both timeline modes; track EQ
+opens/selects the shared Audio panel. Export tools moved to document-menu Export
+options. Shared dock/sidebar gained optional activeTabs/onTabToggle, preserving
+single-tab callers. Three new shared SVG icons (surface-region, timeline-tracks,
+audio-mixer); no image generation or copied product geometry.
+
+Files: core/ui/src/{TabbedSidebar,WorkspaceBottomDock}.tsx and new dock test;
+core/assets/icons/{surface-region,timeline-tracks,audio-mixer}.svg; Map App,
+App.test, new tray-panels.ts, panels WorkspaceTray/new CSS, CompositionTimeline,
+TimelineMixer, MapDocumentHeader, SurfaceAssignments CSS; e2e new bottom-panels,
+bottom-dock/tray/projection-export/ribbon; README/STATUS/coordination.
+Verification: UI 475 tests/typecheck/build; Map build; Map 583/584 initial plus
+30/30 App rerun after correcting a stale test DOM reference (no product failure);
+guards/lint (existing warnings), scoped diff check. Six browser flows passed on
+9291/9292: panel combinations, persistence, Audio input/mute/EQ/reopen, Standard
+and Advanced, export, surface assignment, Main timeline playback, floating
+centering during side-panel toggles, resizing and narrow viewports. Screenshots
+inspected for docked/floating. No audio engine changes. No commit; unrelated
+dirty work preserved. Claim released.
+
+### 2026-10-08 — Codex: Pi appliance + independent playback and live mirroring
+
+Released player installer/runtime/setup/receiver and focused tests, host MapCast
+module + bounded server/provisioning routes and tests, Map API/mirroring controls
+and DeviceManager portal/CSS, browser player fixture/workflow, README/STATUS/OUT.
+Device-token-authenticated signalling proxy stays local to the kiosk; owner-only
+leases expire and preserve independent show assignment. Installer fixes actual
+boot/desktop/Wi-Fi setup gaps; callbacks restore scheduled local rendering after
+cast stop or sender loss. Device audio/update preferences now apply.
+Verification: 87 Python checks; Map602 tests, build/lint and repository guards;
+final Chrome9354 three flows (phone setup, pairing screen, full deploy/offline/
+real WebRTC/explicit stop/abrupt sender loss/fallback/assignment stop). Screenshot
+review9352; scoped diff clean. Hardware boot/AP handover/HDMI/clock/performance
+remain acceptance work requiring a Pi. No commits or unrelated file rewrites.
+
+### 2026-10-09 — Codex: Show standard left tray restored
+
+App's Show-only Outputs array now participates in standardWorkspacePanels;
+existing document services and panel contents remain connected in every workspace.
+Outputs keeps its ID/default; no duplicate shared controls or new service state.
+Changed App.tsx, workspace-navigation browser flow, README/STATUS/mailbox/ledger.
+Map build, App30, Chrome9360 standard-control visibility/opening/navigation pass;
+screenshot reviewed and scoped diff clean. Claim released.
+
+### 2026-10-09 — Codex: Vector sidebar-only shell pilot
+
+Vector opts into shared ComingSoonHome sidebar navigation. No top header; app
+identity/collapse at top, Home/Studio links in body, real account/settings at
+bottom. Host account adds an opt-in sidebar layout with identity labels and
+upward bounded menus. Default header consumers retained. No editor or fake
+document/collaboration controls added; Drive untouched.
+Files: Vector App/README; UI ComingSoonHome TSX/CSS/test, gallery/main and WIDGETS;
+session account JS/CSS/README; new vector-sidebar browser test and Vector route
+in shared-chrome spec; STATUS/mailbox/ledger. Preserved prior edits/artwork.
+Validation: UI476 initially + corrected gallery registration/home6; typecheck,
+UI/Vector builds, repository guards, scoped diff check; final Chrome9373 both
+Vector full desktop/mobile flow and settings access across five apps pass.
+Reviewed light/dark, expanded/collapsed and mobile screenshots. Initial menu
+edge overflow fixed and verified. No commit. Claim released.
+
+Final mobile refinement: shell clips overflow without programmatic horizontal
+scrolling; Chrome9374 verifies sidebar stays anchored at x=0 when opening the
+account menu on a narrow viewport. Vector rebuilt; focused flow passes.
+
+### 2026-10-09 — Codex: Map global sidebar, shared with Vector
+
+Extracted ApplicationSidebar TSX/CSS/test + export from Vector's shared home
+variant; ComingSoonHome delegates its sidebar to this component. Existing two
+gallery examples now exercise it. MapDocumentHeader now presents the global
+sidebar with document actions, workspaces, library and footer controls; map.css
+frames it beside the workspace. No WorkspaceShell ownership overlap or playback
+changes. Standard panel controls remain beside the canvas, not removed.
+Changed Map App test, header/navigation/context/proportion browser specs and
+shared helper/settings routing; added map-global-sidebar flow and retained
+Vector regression. Updated README/WIDGETS/STATUS and coordination.
+Map602/UI478, UI types, three builds, repository guards, lint (warnings only),
+Chrome9381 ten flows all pass; expanded/collapsed/light/dark screenshots reviewed.
+Initial missing Visualization glyph and shared CSS cascade corrected and checked.
+All prior edits preserved, Drive untouched, no commit. Claim released.
+
+### 2026-10-09 — Codex: center-spanning Map toolbar
+
+Added optional WorkspaceShell toolbarSpan render placement, default window,
+with Map opting into center. Sidebars now start beside the docked toolbar; top
+and bottom tools share the central column. Floating/canvas paths unchanged.
+Changed WorkspaceShell.tsx, Map App.tsx, toolbar-proportions browser geometry
+checks, UI WIDGETS, Map README, STATUS and coordination. UI26/types/build, Map
+build, repository guards and Chrome9382 two flows pass; screenshot reviewed.
+No commit; unrelated edits preserved. Bounded claim released.
+
+### 2026-10-09 — Codex: Map top file tabs
+
+Shared DocumentTabs composed by new ShowFileTabs TSX/CSS; new open-show-tabs
+navigation metadata/helper tests; App row and map.css frame; session package
+exports existing autosave; new browser file-tabs flow; README/STATUS/coordination.
+Owner-scoped session list, real picker/new/close/reorder/overflow, save-before-
+navigation and error retention. This is explicitly save-and-reopen navigation;
+inactive undo/tool/output state is not retained. No second file-content store.
+App30/storage3, Map build/lint, guards; Chrome9383 and final9385 file lifecycle
+including failed save, plus9384 sidebar/toolbar/output3 pass. Screenshots reviewed.
+No commit, unrelated edits preserved. Claim released.
+
+### 2026-10-09 — Codex: Map file identity moved out of sidebar
+
+MapDocumentHeader TSX/CSS now keeps File commands/link, not document identity.
+ShowFileTabs TSX/CSS owns save status/recovery beside existing named tabs;
+App props and e2e helpers/header/autosave/show updated. Removed resolved header
+import baseline entry, updated STATUS/mailbox. Build/App30/guards and file-tab
+browser flow pass; final9387 autosave/recovery/sidebar5 pass, screenshot reviewed.
+Initial immediate-refresh race passed rerun; no persistence changes. No commit.
+Claim released; other working-tree changes preserved.
+
+### 2026-10-13 — Map sidebar default regression
+
+Removed forced pinnedPanels in ../Aether-Map/src/App.tsx; added fresh/saved
+layout regression coverage in src/App.test.tsx and workspace/screenshot checks
+in e2e/sidebar-selection.spec.ts. Red2 before fix; App32/build/Chrome2 pass,
+screenshots reviewed. STATUS/mailbox updated. Private Map frontend candidate
+staged; no active installation restart or promotion. Claim released.

@@ -88,6 +88,7 @@ mod tests {
         let asset = Asset {
             bytes: Bytes::from_static(source.as_bytes()),
             mime: "text/html; charset=utf-8",
+            digest: Default::default(),
         };
         let mut snapshot = Snapshot::default();
         snapshot.apps.push("map".into());

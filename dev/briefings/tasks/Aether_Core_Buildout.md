@@ -29,7 +29,7 @@ then consumes Core.
 From the animatronics stack (rename into the Aether identity at the
 border — product names never enter Core):
 
-- `animacore/` (Python) — semantics engine: mates/DOF/kinematics/scenes/
+- `aether_animation/` (Python) — semantics engine: mates/DOF/kinematics/scenes/
   evaluation/hardware contracts. Owns all animation meaning; stays canonical.
 - `app/Sources/AnimaCAD` + `AnimaCADShim` → the OCCT kernel seam
   (**AetherKernel**): STEP import, renderer-neutral document, exact topology.
@@ -72,7 +72,7 @@ whatever its `AETHER_CORE_EXTRACTION.md` already designates as Core.
 ## Verification baseline at handoff
 
 `cd app && swift build && swift test` → 378 XCTest + 72 Swift Testing green.
-`.venv/bin/pytest animacore/tests` → ~1160+ green. Root app builds and
+`.venv/bin/pytest aether_animation/tests` → ~1160+ green. Root app builds and
 launches via `app/Scripts/build-root-app.sh`. Branch is ~70 commits ahead of
 origin (unpushed); working tree carries Jonathan's and Codex's in-flight
 files (`Aether CAD/`, README/briefing edits) — leave them uncommitted.

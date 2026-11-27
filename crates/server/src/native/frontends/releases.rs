@@ -2,6 +2,14 @@
 use super::*;
 use sha2::{Digest, Sha256};
 
+impl Asset {
+    fn digest(&self) -> [u8; 32] {
+        *self
+            .digest
+            .get_or_init(|| Sha256::digest(&self.bytes).into())
+    }
+}
+
 #[derive(Clone)]
 pub(crate) struct AppBuild {
     files: BTreeMap<String, Asset>,
@@ -81,11 +89,11 @@ impl Frontends {
             .flat_map(|build| build.files.values())
         {
             shared
-                .entry(format!("{:x}", Sha256::digest(&old.bytes)))
+                .entry(old.digest())
                 .or_insert_with(|| old.bytes.clone());
         }
         for asset in build.files.values_mut() {
-            if let Some(bytes) = shared.get(&format!("{:x}", Sha256::digest(&asset.bytes))) {
+            if let Some(bytes) = shared.get(&asset.digest()) {
                 asset.bytes = bytes.clone();
             }
         }

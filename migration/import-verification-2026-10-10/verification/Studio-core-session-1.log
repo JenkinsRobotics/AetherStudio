@@ -1,0 +1,5 @@
+
+> @aether/session@0.2.0-alpha.5 build:library
+> node emit-library.mjs
+
+Compiled Aether session library JavaScript and declarations.

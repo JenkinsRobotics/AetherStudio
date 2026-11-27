@@ -1,0 +1,71 @@
+Obtaining file:///Users/jonathanjenkins/GITHUB/aether-animation
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Obtaining file:///Users/jonathanjenkins/GITHUB/aether-platform
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Collecting pyyaml>=6 (from aether_animation==0.1.0)
+  Using cached pyyaml-6.0.3-cp311-cp311-macosx_11_0_arm64.whl.metadata (2.4 kB)
+Collecting pyserial>=3.5 (from aether_animation==0.1.0)
+  Using cached pyserial-3.5-py2.py3-none-any.whl.metadata (1.6 kB)
+Collecting numpy>=1.26 (from aether_animation==0.1.0)
+  Using cached numpy-2.4.6-cp311-cp311-macosx_14_0_arm64.whl.metadata (6.6 kB)
+Collecting pillow>=10 (from aether-platform==0.2.0a1)
+  Using cached pillow-12.3.0-cp311-cp311-macosx_11_0_arm64.whl.metadata (9.1 kB)
+Collecting pytest>=7 (from aether_animation==0.1.0)
+  Using cached pytest-9.1.1-py3-none-any.whl.metadata (7.6 kB)
+Collecting ruff (from aether_animation==0.1.0)
+  Using cached ruff-0.16.10-py3-none-macosx_11_0_arm64.whl.metadata (20 kB)
+Collecting imageio>=2.34 (from aether_animation==0.1.0)
+  Using cached imageio-2.38.1-py3-none-any.whl.metadata (9.7 kB)
+Collecting imageio-ffmpeg>=0.5 (from aether_animation==0.1.0)
+  Using cached imageio_ffmpeg-0.6.0-py3-none-macosx_11_0_arm64.whl.metadata (1.5 kB)
+Collecting iniconfig>=1.0.1 (from pytest>=7->aether_animation==0.1.0)
+  Using cached iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+Collecting packaging>=22 (from pytest>=7->aether_animation==0.1.0)
+  Using cached packaging-26.3-py3-none-any.whl.metadata (3.5 kB)
+Collecting pluggy<2,>=1.5 (from pytest>=7->aether_animation==0.1.0)
+  Using cached pluggy-1.6.0-py3-none-any.whl.metadata (4.8 kB)
+Collecting pygments>=2.7.2 (from pytest>=7->aether_animation==0.1.0)
+  Using cached pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+Using cached imageio-2.38.1-py3-none-any.whl (328 kB)
+Using cached imageio_ffmpeg-0.6.0-py3-none-macosx_11_0_arm64.whl (21.1 MB)
+Using cached numpy-2.4.6-cp311-cp311-macosx_14_0_arm64.whl (5.5 MB)
+Using cached pillow-12.3.0-cp311-cp311-macosx_11_0_arm64.whl (4.8 MB)
+Using cached pyserial-3.5-py2.py3-none-any.whl (90 kB)
+Using cached pytest-9.1.1-py3-none-any.whl (386 kB)
+Using cached pluggy-1.6.0-py3-none-any.whl (20 kB)
+Using cached iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+Using cached packaging-26.3-py3-none-any.whl (129 kB)
+Using cached pygments-2.21.0-py3-none-any.whl (1.3 MB)
+Using cached pyyaml-6.0.3-cp311-cp311-macosx_11_0_arm64.whl (175 kB)
+Using cached ruff-0.16.10-py3-none-macosx_11_0_arm64.whl (9.8 MB)
+Building wheels for collected packages: aether_animation, aether-platform
+  Building editable for aether_animation (pyproject.toml): started
+  Building editable for aether_animation (pyproject.toml): finished with status 'done'
+  Created wheel for aether_animation: filename=aether_animation-0.1.0-0.editable-py3-none-any.whl size=7815 sha256=504707d88fa153c1aa760167bad86c6890109d37e702509d9ee423827e984b93
+  Stored in directory: /private/var/folders/sw/9gk79bcn0r30dr3vk76whpxc0000gn/T/pip-ephem-wheel-cache-3zxyghvw/wheels/f9/61/96/4b35fc79895d8c8cd0f5f835df8030470423d06d4be0e9330f
+  Building editable for aether-platform (pyproject.toml): started
+  Building editable for aether-platform (pyproject.toml): finished with status 'done'
+  Created wheel for aether-platform: filename=aether_platform-0.2.0a1-0.editable-py3-none-any.whl size=7116 sha256=a87ad573959f02145ea24fd7c6a5888010397a2e131f88fca02261eed8088cfa
+  Stored in directory: /private/var/folders/sw/9gk79bcn0r30dr3vk76whpxc0000gn/T/pip-ephem-wheel-cache-3zxyghvw/wheels/19/11/79/1d194fd282258bd87b96e6505d4e4812b7e584510cdc3a8015
+Successfully built aether_animation aether-platform
+Installing collected packages: pyserial, ruff, pyyaml, pygments, pluggy, pillow, packaging, numpy, iniconfig, imageio-ffmpeg, pytest, imageio, aether_animation, aether-platform
+
+Successfully installed aether-platform-0.2.0a1 aether_animation-0.1.0 imageio-2.38.1 imageio-ffmpeg-0.6.0 iniconfig-2.3.1 numpy-2.4.6 packaging-26.3 pillow-12.3.0 pluggy-1.6.0 pygments-2.21.0 pyserial-3.5 pytest-9.1.1 pyyaml-6.0.3 ruff-0.16.10
+
+[notice] A new release of pip is available: 26.1 -> 26.2.1
+[notice] To update, run: /Users/jonathanjenkins/GITHUB/aether-platform/.venv/bin/python -m pip install --upgrade pip
+Prepared. Start with .venv/bin/python -m core.host serve --data /an/explicit/separate/data-directory

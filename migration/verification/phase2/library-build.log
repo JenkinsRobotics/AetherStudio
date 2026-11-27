@@ -1,0 +1,8 @@
+npm warn deprecated whatwg-encoding@3.1.1: Use @exodus/bytes instead for a more spec-conformant and faster implementation
+
+added 144 packages in 3s
+
+> @aether/session@0.2.0-alpha.5 build:library
+> node emit-library.mjs
+
+Compiled Aether UI JavaScript and declarations.

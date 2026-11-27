@@ -1,0 +1,15 @@
+
+Running 8 tests using 1 worker
+
+(node:10762) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 e2e/drive.spec.ts:9:1 › Drive files, previews, folders, sharing and recovery (7.4s)
+  ✓  2 e2e/drive.spec.ts:35:1 › Drive organizations, workspaces and Map creation destination (2.3s)
+  ✓  3 e2e/drive.spec.ts:47:1 › Drive streams downloads, supports byte ranges, and renders in dark mode (4.2s)
+  ✓  4 e2e/drive.spec.ts:68:1 › Drive uses the shared home table with filters, selection, views and details (3.2s)
+  ✓  5 e2e/drive.spec.ts:115:1 › CAD home consumes the same table and preserves keyboard folder navigation (656ms)
+  ✓  6 e2e/drive.spec.ts:133:1 › My files keeps folders first and exposes real metadata and header sorting (2.2s)
+  ✓  7 e2e/file-tabs.spec.ts:5:1 › open-show tabs save before switching, deduplicate, restore, create and close real files (5.0s)
+  ✓  8 e2e/map-global-sidebar.spec.ts:4:1 › global sidebar owns Map navigation and account while workspace tools remain usable (3.4s)
+
+  8 passed (36.1s)

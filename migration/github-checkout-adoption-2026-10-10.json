@@ -1,0 +1,69 @@
+{
+  "repositories": [
+    {
+      "app": "CAD",
+      "source": "/Users/jonathanjenkins/GITHUB/Temp Aether/aether-cad",
+      "source_head": "4fafa8b730de0d86d4ef6b67e34d13db81f27bcf",
+      "destination": "/Users/jonathanjenkins/GITHUB/Aether-CAD",
+      "destination_head": "6196372cd3f6e02b5c8627b30ec3a529959299bb",
+      "origin": "https://github.com/JenkinsRobotics/Aether-CAD.git",
+      "template_backup": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/Aether-CAD"
+    },
+    {
+      "app": "Map",
+      "source": "/Users/jonathanjenkins/GITHUB/Temp Aether/aether-map",
+      "source_head": "8d0dc2a6c091126f6b5811c58d45470a41d34844",
+      "destination": "/Users/jonathanjenkins/GITHUB/Aether-Map",
+      "destination_head": "0a1821ce5d3e25a72c9672d28661534f45b1245a",
+      "origin": "https://github.com/JenkinsRobotics/Aether-Map.git",
+      "template_backup": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/Aether-Map"
+    },
+    {
+      "app": "Animation",
+      "source": "/Users/jonathanjenkins/GITHUB/Temp Aether/aether-animation",
+      "source_head": "ed715e62ea85a82b51715a50866f5a7cc9f3b57f",
+      "destination": "/Users/jonathanjenkins/GITHUB/Aether-Animation",
+      "destination_head": "566018736bc67422b998eac64f42bd8ef79c2457",
+      "origin": "https://github.com/JenkinsRobotics/Aether-Animation.git",
+      "template_backup": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/Aether-Animation"
+    },
+    {
+      "app": "IO",
+      "source": "/Users/jonathanjenkins/GITHUB/Temp Aether/aether-io",
+      "source_head": "9137fc880b9c9b7a2f40a18b52d092e43a958e62",
+      "destination": "/Users/jonathanjenkins/GITHUB/Aether-IO",
+      "destination_head": "224782ca790e3a1816dd898407c4dd8d09a82fc0",
+      "origin": "https://github.com/JenkinsRobotics/Aether-IO.git",
+      "template_backup": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/Aether-IO"
+    },
+    {
+      "app": "Sketch",
+      "source": "/Users/jonathanjenkins/GITHUB/Temp Aether/aether-sketch",
+      "source_head": "a815346b29aa2a6e2dfa0e3c80f1fe9cb62abe77",
+      "destination": "/Users/jonathanjenkins/GITHUB/Aether-Sketch",
+      "destination_head": "a473aed82e7ad8597bc49e38dce074aba6e80baf",
+      "origin": "https://github.com/JenkinsRobotics/Aether-Sketch.git",
+      "template_backup": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/Aether-Sketch"
+    },
+    {
+      "app": "Vector",
+      "source": "/Users/jonathanjenkins/GITHUB/Temp Aether/aether-vector",
+      "source_head": "1340e02911a55f6ff3ff4108c1aa8a5077af915e",
+      "destination": "/Users/jonathanjenkins/GITHUB/Aether-Vector",
+      "destination_head": "6e46c94cbd9b8cde130842122e834ae017b20be3",
+      "origin": "https://github.com/JenkinsRobotics/Aether-Vector.git",
+      "template_backup": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/Aether-Vector"
+    },
+    {
+      "app": "Studio",
+      "source": "/Users/jonathanjenkins/GITHUB/Temp Aether/aether-platform",
+      "source_head": "6005d0f36ad54599f5589de2d10d0a926056cdf2",
+      "destination": "/Users/jonathanjenkins/GITHUB/AetherStudio",
+      "destination_head": "ece02091759c85c58b56f79f5807115379fef175",
+      "origin": "https://github.com/JenkinsRobotics/AetherStudio.git",
+      "template_backup": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/AetherStudio"
+    }
+  ],
+  "source_hash_report": "/Users/jonathanjenkins/GITHUB/AetherStudio/migration/import-verification-2026-10-10/import-report.json",
+  "cleanup_record": "temp-aether-cleanup-2026-10-10.json"
+}

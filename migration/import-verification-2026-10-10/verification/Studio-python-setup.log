@@ -1,0 +1,98 @@
+Obtaining file:///Users/jonathanjenkins/GITHUB/Aether-Animation
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Obtaining file:///Users/jonathanjenkins/GITHUB/Aether-CAD
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Obtaining file:///Users/jonathanjenkins/GITHUB/Aether-Map
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Obtaining file:///Users/jonathanjenkins/GITHUB/AetherStudio
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Collecting pyyaml>=6 (from aether_animation==0.1.0)
+  Using cached pyyaml-6.0.3-cp311-cp311-macosx_11_0_arm64.whl.metadata (2.4 kB)
+Collecting pyserial>=3.5 (from aether_animation==0.1.0)
+  Using cached pyserial-3.5-py2.py3-none-any.whl.metadata (1.6 kB)
+Collecting numpy>=1.26 (from aether_animation==0.1.0)
+  Using cached numpy-2.4.6-cp311-cp311-macosx_14_0_arm64.whl.metadata (6.6 kB)
+Collecting pillow>=10 (from aether-platform==0.2.0a4)
+  Using cached pillow-12.3.0-cp311-cp311-macosx_11_0_arm64.whl.metadata (9.1 kB)
+Collecting pytest>=7 (from aether_animation==0.1.0)
+  Using cached pytest-9.1.1-py3-none-any.whl.metadata (7.6 kB)
+Collecting ruff (from aether_animation==0.1.0)
+  Downloading ruff-0.17.0-py3-none-macosx_11_0_arm64.whl.metadata (20 kB)
+Collecting imageio>=2.34 (from aether_animation==0.1.0)
+  Using cached imageio-2.38.1-py3-none-any.whl.metadata (9.7 kB)
+Collecting imageio-ffmpeg>=0.5 (from aether_animation==0.1.0)
+  Using cached imageio_ffmpeg-0.6.0-py3-none-macosx_11_0_arm64.whl.metadata (1.5 kB)
+Collecting iniconfig>=1.0.1 (from pytest>=7->aether_animation==0.1.0)
+  Using cached iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+Collecting packaging>=22 (from pytest>=7->aether_animation==0.1.0)
+  Using cached packaging-26.3-py3-none-any.whl.metadata (3.5 kB)
+Collecting pluggy<2,>=1.5 (from pytest>=7->aether_animation==0.1.0)
+  Using cached pluggy-1.6.0-py3-none-any.whl.metadata (4.8 kB)
+Collecting pygments>=2.7.2 (from pytest>=7->aether_animation==0.1.0)
+  Using cached pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+Using cached imageio-2.38.1-py3-none-any.whl (328 kB)
+Using cached imageio_ffmpeg-0.6.0-py3-none-macosx_11_0_arm64.whl (21.1 MB)
+Using cached numpy-2.4.6-cp311-cp311-macosx_14_0_arm64.whl (5.5 MB)
+Using cached pillow-12.3.0-cp311-cp311-macosx_11_0_arm64.whl (4.8 MB)
+Using cached pyserial-3.5-py2.py3-none-any.whl (90 kB)
+Using cached pytest-9.1.1-py3-none-any.whl (386 kB)
+Using cached pluggy-1.6.0-py3-none-any.whl (20 kB)
+Using cached iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+Using cached packaging-26.3-py3-none-any.whl (129 kB)
+Using cached pygments-2.21.0-py3-none-any.whl (1.3 MB)
+Using cached pyyaml-6.0.3-cp311-cp311-macosx_11_0_arm64.whl (175 kB)
+Downloading ruff-0.17.0-py3-none-macosx_11_0_arm64.whl (9.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.3/9.3 MB 58.8 MB/s  0:00:00
+Building wheels for collected packages: aether_animation, aether-cad-service, aether-map-service, aether-platform
+  Building editable for aether_animation (pyproject.toml): started
+  Building editable for aether_animation (pyproject.toml): finished with status 'done'
+  Created wheel for aether_animation: filename=aether_animation-0.1.0-0.editable-py3-none-any.whl size=8553 sha256=6f5d222e900642e9dbdb37b19576f59c12a74f2f7a77c8efbd154261b5ef4b7c
+  Stored in directory: /private/var/folders/sw/9gk79bcn0r30dr3vk76whpxc0000gn/T/pip-ephem-wheel-cache-crf6jqkj/wheels/9e/09/f9/6d61360c400d77c6a23a2a9ca0912ae3502459f5e20c7b6db7
+  Building editable for aether-cad-service (pyproject.toml): started
+  Building editable for aether-cad-service (pyproject.toml): finished with status 'done'
+  Created wheel for aether-cad-service: filename=aether_cad_service-0.2.0a5-0.editable-py3-none-any.whl size=4684 sha256=d3e69e87256b38969704997190e4bbfbb0848c516a19ec67a9b5ca3abe514682
+  Stored in directory: /private/var/folders/sw/9gk79bcn0r30dr3vk76whpxc0000gn/T/pip-ephem-wheel-cache-crf6jqkj/wheels/fa/fb/ea/1eadb2f3af3aa6e2f0a72b415e617dab0aec8bd1b5c3b2f878
+  Building editable for aether-map-service (pyproject.toml): started
+  Building editable for aether-map-service (pyproject.toml): finished with status 'done'
+  Created wheel for aether-map-service: filename=aether_map_service-0.2.0a4-0.editable-py3-none-any.whl size=7412 sha256=7e5bf08b7c1832426da13573a83f2c1eb2ac15fc1cdb103b73e63471917ab6ce
+  Stored in directory: /private/var/folders/sw/9gk79bcn0r30dr3vk76whpxc0000gn/T/pip-ephem-wheel-cache-crf6jqkj/wheels/45/27/d6/857d640da3510e1b0f7f8316c364e4ba3a8af20711fadf49c5
+  Building editable for aether-platform (pyproject.toml): started
+  Building editable for aether-platform (pyproject.toml): finished with status 'done'
+  Created wheel for aether-platform: filename=aether_platform-0.2.0a4-0.editable-py3-none-any.whl size=7100 sha256=62c252929112843c918a962deafb5db8c20cb18c32524323afc4659bc4c8df8d
+  Stored in directory: /private/var/folders/sw/9gk79bcn0r30dr3vk76whpxc0000gn/T/pip-ephem-wheel-cache-crf6jqkj/wheels/c1/07/5f/3d3810f1ca04c2f7f464567b37e4f78a5509088bb8fdb575c1
+Successfully built aether_animation aether-cad-service aether-map-service aether-platform
+Installing collected packages: pyserial, ruff, pyyaml, pygments, pluggy, pillow, packaging, numpy, iniconfig, imageio-ffmpeg, pytest, imageio, aether-platform, aether_animation, aether-map-service, aether-cad-service
+
+Successfully installed aether-cad-service-0.2.0a5 aether-map-service-0.2.0a4 aether-platform-0.2.0a4 aether_animation-0.1.0 imageio-2.38.1 imageio-ffmpeg-0.6.0 iniconfig-2.3.1 numpy-2.4.6 packaging-26.3 pillow-12.3.0 pluggy-1.6.0 pygments-2.21.0 pyserial-3.5 pytest-9.1.1 pyyaml-6.0.3 ruff-0.17.0
+
+[notice] A new release of pip is available: 26.1 -> 26.2.1
+[notice] To update, run: /Users/jonathanjenkins/GITHUB/AetherStudio/.venv/bin/python -m pip install --upgrade pip
+Prepared. Start with .venv/bin/python -m core.host serve --data /an/explicit/separate/data-directory

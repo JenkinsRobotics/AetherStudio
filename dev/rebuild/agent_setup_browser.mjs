@@ -1,0 +1,58 @@
+// Compiled Studio + disposable native host + actual generated stdio bridge.
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {randomUUID} from 'node:crypto';
+import {mkdir,writeFile,readFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {spawn} from 'node:child_process';
+import {createInterface} from 'node:readline';
+const {chromium,expect}=createRequire(new URL('../../core/files/package.json',import.meta.url))('@playwright/test');
+const origin=process.env.AETHER_TEST_ORIGIN,evidence=process.env.AETHER_FRONTEND_EVIDENCE;
+assert.equal(new URL(origin).hostname,'127.0.0.1');
+const browser=await chromium.launch({headless:true});
+const context=await browser.newContext({viewport:{width:1440,height:1100},permissions:['clipboard-read','clipboard-write']});
+const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+let child;
+try{
+ await mkdir(evidence,{recursive:true});
+ await page.goto(origin+'/cad/');
+ await page.locator('input[name="username"]').fill('editor');await page.locator('input[name="password"]').fill('account-test-password-2026');await page.getByRole('button',{name:'Sign in',exact:true}).click();
+ await page.waitForURL(origin+'/cad/');await page.goto(origin+'/?section=plugins');
+ await page.getByRole('button',{name:'Set up an external agent'}).waitFor({timeout:45000});await page.getByRole('button',{name:'Set up an external agent'}).click();
+ const guide=page.locator('section.agent-connections');
+ await expect(guide.getByRole('heading',{name:'Connect an external agent'})).toBeVisible();
+ await expect(guide.getByRole('button',{name:'Create connection',exact:true})).toBeDisabled();
+ await guide.getByRole('textbox',{name:'Connection name'}).fill('Claude Desktop acceptance');
+ await guide.locator('label.aui-checkbox').filter({hasText:'Aether CAD'}).click();await expect(guide.getByRole('checkbox',{name:'Aether CAD',exact:true})).toBeChecked();
+ await guide.getByLabel('Access',{exact:true}).selectOption('content');
+ await guide.getByRole('button',{name:'Create connection',exact:true}).click();
+ await guide.getByRole('textbox',{name:'MCP configuration'}).waitFor();
+ const config=JSON.parse(await guide.getByRole('textbox',{name:'MCP configuration'}).inputValue());
+ const entry=config.mcpServers.aether;assert.ok(entry.command.startsWith('/'));assert.deepEqual(entry.args,['mcp']);assert.equal(entry.env.AETHER_SERVER_URL,origin);
+ await guide.getByRole('button',{name:'Copy configuration',exact:true}).click();assert.deepEqual(JSON.parse(await page.evaluate(()=>navigator.clipboard.readText())),config);
+ const downloading=page.waitForEvent('download');await guide.getByRole('button',{name:'Download configuration'}).click();const download=await downloading;assert.deepEqual(JSON.parse(await readFile(await download.path(),'utf8')),config);
+ await guide.getByRole('button',{name:'Test Aether access',exact:true}).click();await expect(guide.getByRole('status')).toContainText('Aether access verified');
+ const api=(path,data)=>page.evaluate(async({path,data})=>{const r=await fetch(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});if(!r.ok)throw Error('Fixture API rejected');return r.json();},{path,data});
+ const doc={format:'aether-part',formatVersion:16,documentId:randomUUID(),name:'Setup plate',units:'millimeter',features:[]};
+ const file=await api('/api/library/create',{app:'cad',kind:'file',scope:'personal',operation_id:randomUUID(),name:'Setup plate.acpart',data_base64:Buffer.from(JSON.stringify(doc)).toString('base64')});
+ child=spawn(entry.command,entry.args,{env:entry.env,stdio:['pipe','pipe','pipe']});
+ const lines=createInterface({input:child.stdout});let serial=0;const pending=new Map();
+ lines.on('line',line=>{const message=JSON.parse(line);pending.get(message.id)?.(message);pending.delete(message.id);});
+ const rpc=(method,params={})=>new Promise((resolve,reject)=>{const id=++serial;const timer=setTimeout(()=>{pending.delete(id);reject(Error('MCP test deadline'));},60000);pending.set(id,r=>{clearTimeout(timer);resolve(r)});child.stdin.write(JSON.stringify({jsonrpc:'2.0',id,method,params})+'\n');});
+ assert.ok((await rpc('initialize',{protocolVersion:'2025-11-25',capabilities:{},clientInfo:{name:'setup-acceptance',version:'1'}})).result);
+ child.stdin.write(JSON.stringify({jsonrpc:'2.0',method:'notifications/initialized'})+'\n');
+ const catalog=await rpc('tools/list');assert.ok(catalog.result,JSON.stringify(catalog));const tools=catalog.result.tools;assert.ok(tools.some(t=>t.name==='cad_part_runprogram'));assert.ok(tools.some(t=>t.name==='cad_sketch_inspect'));
+ const program={version:1,steps:[{id:'outline',tool:'aether_cad_sketch_rectangle',arguments:{plane:'XY',x_mm:-20,y_mm:-10,width_mm:40,height_mm:20}},{id:'solid',tool:'aether_cad_extrude',arguments:{profile_id:{$ref:'outline.feature_id'},depth_mm:5,operation:'new'}}]};
+ const edited=await rpc('tools/call',{name:'cad_part_runprogram',arguments:{app:'cad',id:file.id,expected_revision:1,program_json:JSON.stringify(program)},_meta:{'aether/operationId':'setup-build-plate'}});assert.equal(edited.result?.isError,false,JSON.stringify(edited));
+ const proof=await rpc('tools/call',{name:'cad_part_verify',arguments:{app:'cad',id:file.id}});assert.equal(proof.result?.isError,false);assert.ok(Math.abs(proof.result.structuredContent.result.measurements[0].volume_mm3-4000)<1e-8);
+ const saved=JSON.parse(Buffer.from((await api('/api/library/read',{app:'cad',id:file.id})).data_base64,'base64').toString());assert.equal(saved.features.length,2);
+ await page.screenshot({path:join(evidence,'guided-setup.png'),fullPage:true,mask:[guide.getByRole('textbox',{name:'MCP configuration'})]});
+ await guide.getByRole('combobox',{name:'Your agent'}).selectOption('remote');await expect(guide.getByRole('note')).toContainText('cannot reach it');await expect(guide.getByRole('button',{name:'Copy MCP URL'})).toHaveCount(0);
+ await guide.getByRole('combobox',{name:'Your agent'}).selectOption('claude-code');await guide.getByRole('button',{name:'Copy setup command'}).click();assert.ok((await page.evaluate(()=>navigator.clipboard.readText())).includes('--transport http --scope user aether'));
+ await guide.getByRole('combobox',{name:'Your agent'}).selectOption('antigravity');await expect(guide.getByText(/The discontinued Gemini CLI sign-in/)).toBeVisible();
+ for(const width of [900,640,390]){await page.setViewportSize({width,height:1100});if(width===390)await page.getByRole('button',{name:'Collapse Studio sidebar'}).click();await expect.poll(()=>guide.evaluate(e=>e.scrollWidth>e.clientWidth+1),{timeout:3000}).toBe(false);}
+ await guide.getByRole('button',{name:'Revoke',exact:true}).click();await expect(guide.getByRole('textbox',{name:'MCP configuration'})).toHaveCount(0);assert.ok((await rpc('tools/list')).error);
+ await expect(guide.getByRole('button',{name:'Test Aether access'})).toBeDisabled();
+ assert.deepEqual(errors,[]);
+ const result={passed:true,realStudio:true,generatedConfiguration:true,copyAndDownload:true,accessTest:true,realStdioMCP:true,exactCADVolumeMm3:4000,savedFeatures:2,revocation:true,remoteLocalhostGuard:true,claudeCodeOAuthCommand:true,antigravityInstructions:true,responsive:true,realProviderInference:false};await writeFile(join(evidence,'results.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result));
+}catch(error){await writeFile(join(evidence,'layout.json'),JSON.stringify(await page.locator('section.agent-connections').evaluate(e=>({width:innerWidth,client:e.clientWidth,scroll:e.scrollWidth,overflow:[...e.querySelectorAll('*')].filter(n=>n.scrollWidth>n.clientWidth+2).map(n=>({tag:n.tagName,class:n.className,client:n.clientWidth,scroll:n.scrollWidth}))})).catch(()=>null),null,2));await page.screenshot({path:join(evidence,'failure.png'),fullPage:true,mask:[page.locator('textarea'),page.locator('input[type="password"]')]}).catch(()=>{});await writeFile(join(evidence,'failure.txt'),String(error));throw error;}finally{child?.kill();await browser.close();}

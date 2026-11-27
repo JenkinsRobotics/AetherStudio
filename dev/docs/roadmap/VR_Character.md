@@ -1,5 +1,12 @@
 # VR character pipeline (planned)
 
+> **Scope superseded — November 7, 2026.** Digital-avatar presentation,
+> tracking and VTuber workflows now belong to the separately planned Aether
+> Avatar product. Animation retains physical rig puppeteering and explicit
+> mappings to mechanism controls. The combined workspace proposal below is
+> historical; it is not an instruction to add Avatar tabs to Animation.
+> See [current scope](../../../../Aether-Animation/PRODUCT_SCOPE.md).
+
 **Status:** planning + first engine foundation, 2026-07-24. Goal: a VTube-Studio-class
 **live avatar** character — you perform, a tracker reads your face, the avatar mirrors
 you in real time — as a first-class AnimaStudio character type alongside 3D and 2D.
@@ -24,7 +31,7 @@ a peer; the follow-up UX is collapsing Rig/2D/VR into one type-driven tab.)
 A VR character is an **avatar driven by live parameters**. Crucially, the avatar
 half is *already built*: a 2D `canvas2d` (surfaces + procedural faces + drivers)
 or a 3D rig both evaluate from a `values` dict. Face tracking just *produces that
-dict*. `animacore/tracking.py` is the contract:
+dict*. `aether_animation/tracking.py` is the contract:
 
 ```
 tracker → FaceTrackingFrame(blendshapes, head pose) → .values() → {"face.jawOpen": .., ...}

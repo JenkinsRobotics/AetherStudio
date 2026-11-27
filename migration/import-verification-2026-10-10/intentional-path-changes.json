@@ -1,0 +1,51 @@
+{
+  "CAD": [
+    "AGENTS.md",
+    "MIGRATION.md",
+    "README.md",
+    "SOURCE_HISTORY.json"
+  ],
+  "Map": [
+    "AGENTS.md",
+    "MIGRATION.md",
+    "README.md",
+    "SOURCE_HISTORY.json",
+    "e2e/host.py",
+    "playwright.config.ts"
+  ],
+  "Animation": [
+    "AGENTS.md",
+    "MIGRATION.md",
+    "README.md",
+    "SOURCE_HISTORY.json"
+  ],
+  "IO": [
+    "AGENTS.md",
+    "MIGRATION.md",
+    "README.md",
+    "SOURCE_HISTORY.json"
+  ],
+  "Sketch": [
+    "AGENTS.md",
+    "MIGRATION.md",
+    "README.md",
+    "SOURCE_HISTORY.json"
+  ],
+  "Vector": [
+    "AGENTS.md",
+    "MIGRATION.md",
+    "README.md",
+    "SOURCE_HISTORY.json"
+  ],
+  "Studio": [
+    "AGENTS.md",
+    "Aether.code-workspace",
+    "LOCAL_DEVELOPMENT.md",
+    "MIGRATION.md",
+    "README.md",
+    "SOURCE_HISTORY.json",
+    "dev/rebuild/README.md",
+    "drive/AGENTS.md",
+    "projects.json"
+  ]
+}

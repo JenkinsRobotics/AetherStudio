@@ -1,0 +1,28 @@
+{
+  "app": "Animation",
+  "steps": [
+    {
+      "command": [
+        "npm",
+        "ci",
+        "--no-audit",
+        "--no-fund"
+      ],
+      "cwd": "/Users/jonathanjenkins/GITHUB/Aether-Animation/web",
+      "exit_code": 0,
+      "seconds": 4.2,
+      "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/Animation-0.log"
+    },
+    {
+      "command": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "cwd": "/Users/jonathanjenkins/GITHUB/Aether-Animation/web",
+      "exit_code": 0,
+      "seconds": 4.7,
+      "log": "/Users/jonathanjenkins/GITHUB/Temp Aether/github-import-backup-2026-10-10/verification/Animation-1.log"
+    }
+  ]
+}

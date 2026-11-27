@@ -1,0 +1,224 @@
+
+> @aether/ui@0.2.0-alpha.4 test
+> vitest run
+
+
+ RUN  v3.2.7 /Users/jonathanjenkins/GITHUB/aether-platform/core/ui
+
+stderr | src/Tree.test.tsx > keyboard: arrows navigate, left collapses to parent, enter selects
+An update to Tree inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ✓ src/Tree.test.tsx (17 tests) 138ms
+ ✓ src/TreePanel.test.tsx (9 tests) 220ms
+stderr | src/DocumentPanels.test.tsx > never presents writable history controls for read-only files
+An update to DocumentVersionPanel inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ✓ src/WorkspaceRibbon.test.tsx (16 tests) 344ms
+stderr | src/DocumentPanels.test.tsx > shows a compact milestone graph; recovery saves and version forms require an explicit action
+An update to DocumentVersionPanel inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ✓ src/DocumentPanels.test.tsx (9 tests) 776ms
+   ✓ shows a compact milestone graph; recovery saves and version forms require an explicit action  391ms
+stderr | src/ListBox.test.tsx > keyboard navigation skips disabled rows and type-ahead wraps
+An update to ListBox inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ListBoxRows inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ✓ src/ListBox.test.tsx (14 tests) 187ms
+ ✓ src/kit/shell.test.tsx (8 tests) 204ms
+ ✓ src/WorkspaceShell.test.tsx (24 tests) 1333ms
+   ✓ versioned layouts persist separately per preset and tolerate invalid storage  502ms
+ ✓ src/kit/state.test.tsx (15 tests) 6ms
+ ✓ src/FileManagerPanel.test.tsx (8 tests) 359ms
+ ✓ src/WorkspaceAgent.test.tsx (5 tests) 609ms
+   ✓ streamed replies use the shared composer, product context, and cancellation  457ms
+ ✓ src/ViewportNavigationCube.test.tsx (7 tests) 165ms
+ ✓ src/ToolIcon.test.tsx (7 tests) 371ms
+ ✓ src/ConceptWidgets.test.tsx (6 tests) 153ms
+ ✓ src/Menu.test.tsx (10 tests) 170ms
+stderr | src/DataTable.test.tsx > keyboard rows navigate and select
+An update to DataTable inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ✓ src/DataTable.test.tsx (11 tests) 99ms
+ ✓ src/StandardWorkspacePanels.test.tsx (5 tests) 218ms
+ ✓ src/WorkspaceChromePreferences.test.tsx (4 tests) 159ms
+ ✓ src/themes.test.tsx (6 tests) 8ms
+ ✓ src/Timeline.test.tsx (5 tests) 97ms
+ ✓ src/file-types.test.tsx (29 tests) 267ms
+ ✓ src/ApplicationContextMenu.test.tsx (4 tests) 145ms
+ ✓ src/CommandPalette.test.tsx (5 tests) 221ms
+ ✓ src/SettingsWindow.test.tsx (3 tests) 135ms
+ ✓ src/ShowcaseLayout.test.tsx (4 tests) 72ms
+ ✓ src/ApplicationFileTable.test.tsx (4 tests) 93ms
+ ✓ src/NewDesignDialog.test.tsx (6 tests) 113ms
+ ✓ src/document-history-view.test.tsx (3 tests) 4ms
+ ✓ src/StudioChrome.test.tsx (5 tests) 55ms
+ ✓ src/FilePreview.test.tsx (7 tests) 73ms
+stderr | src/AetherIcon.test.tsx > an icon pack overrides artwork per name and falls back for the rest
+An update to AetherIcon inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to AetherIcon inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ✓ src/AetherIcon.test.tsx (5 tests) 45ms
+ ✓ src/FileDetails.test.tsx (4 tests) 99ms
+ ✓ src/NumberField.test.tsx (5 tests) 76ms
+ ✓ src/PropertyGrid.test.tsx (5 tests) 53ms
+ ✓ src/DocumentTabs.test.tsx (4 tests) 108ms
+ ✓ src/SearchField.test.tsx (3 tests) 73ms
+ ✓ src/SelectField.test.tsx (4 tests) 66ms
+ ✓ src/document-history-graph.test.tsx (3 tests) 12ms
+ ✓ src/TabbedSidebar.test.tsx (16 tests) 370ms
+ ✓ src/DashboardDemo.test.tsx (4 tests) 594ms
+ ✓ src/StylePropertiesPanel.test.tsx (3 tests) 337ms
+ ✓ src/motion.test.tsx (3 tests) 8ms
+ ✓ src/RibbonWorkspaceShell.test.tsx (2 tests) 72ms
+ ✓ src/WorkspaceSwitcher.test.tsx (6 tests) 133ms
+ ✓ src/NativeMigration.test.tsx (6 tests) 1493ms
+   ✓ native hardware page adds, reverses, edits and removes local mappings  796ms
+   ✓ view and environment panels retain control values when closed  545ms
+ ✓ src/overlay-position.test.tsx (2 tests) 20ms
+ ✓ src/ShowcaseMigration.test.tsx (8 tests) 1240ms
+   ✓ every native template, state variant and demo-kit specimen renders exactly once, flat, under a filed section  616ms
+   ✓ demo application navigation no longer embeds a UI Dev or UI Kit workspace  464ms
+ ✓ src/viewport-theme.test.tsx (4 tests) 4ms
+ ✓ src/TreePanelSplit.test.tsx (2 tests) 81ms
+ ✓ src/viewport-cube-scene.test.tsx (2 tests) 18ms
+ ✓ src/ComingSoonHome.test.tsx (3 tests) 100ms
+ ✓ src/DialogFocus.test.tsx (3 tests) 38ms
+ ✓ src/Tabs.test.tsx (3 tests) 33ms
+ ✓ src/SplitPane.test.tsx (4 tests) 51ms
+ ✓ src/AppLauncher.test.tsx (4 tests) 80ms
+ ✓ src/KitMigration.test.tsx (11 tests) 2687ms
+   ✓ Variants opens the distinct native board and supports family/search/zoom controls  566ms
+   ✓ ribbon Loop changes the timeline state and Next Key seeks an actual key  408ms
+   ✓ Nodes playback advances and pause stops the shared performance playhead  519ms
+   ✓ parts edits undo, redo, autosave, and restore after reopening the concept  551ms
+ ✓ src/IconNames.test.tsx (1 test) 13ms
+ ✓ src/Inspector.test.tsx (2 tests) 77ms
+ ✓ src/DocumentFileManager.test.tsx (2 tests) 151ms
+ ✓ src/Breadcrumbs.test.tsx (3 tests) 74ms
+ ✓ src/GradientControls.test.tsx (2 tests) 95ms
+ ✓ src/FileField.test.tsx (3 tests) 90ms
+ ✓ src/WorkbenchWindow.test.tsx (2 tests) 127ms
+ ✓ src/Dialog.test.tsx (4 tests) 54ms
+ ✓ src/CollapsibleSidebar.test.tsx (3 tests) 43ms
+ ✓ src/Popover.test.tsx (3 tests) 65ms
+ ✓ src/NotificationCenter.test.tsx (2 tests) 88ms
+ ✓ src/WorkspaceBottomDock.test.tsx (1 test) 110ms
+ ✓ src/ParameterRow.test.tsx (2 tests) 87ms
+ ✓ src/RadioGroup.test.tsx (3 tests) 88ms
+ ✓ src/SegmentedControl.test.tsx (3 tests) 126ms
+ ✓ src/BottomPanel.test.tsx (4 tests) 74ms
+ ✓ src/Ribbon.test.tsx (2 tests) 111ms
+ ✓ src/Tooltip.test.tsx (2 tests) 60ms
+ ✓ src/Toast.test.tsx (2 tests) 67ms
+ ✓ src/ColorField.test.tsx (2 tests) 49ms
+ ✓ src/ProgressOverlay.test.tsx (2 tests) 57ms
+ ✓ src/ApplicationSidebar.test.tsx (1 test) 73ms
+ ✓ src/ApplicationChrome.test.tsx (2 tests) 84ms
+ ✓ src/showcase-tabs.test.tsx (3 tests) 4ms
+ ✓ src/kit/widgets.test.tsx (3 tests) 65ms
+ ✓ src/SignalMonitor.test.tsx (2 tests) 123ms
+ ✓ src/ViewportCubeHome.test.tsx (2 tests) 76ms
+ ✓ src/Slider.test.tsx (2 tests) 68ms
+ ✓ src/AnimationStudioDemo.test.tsx (6 tests) 6230ms
+   ✓ the launchable Aether concept keeps the native Assets workflow interactive  960ms
+   ✓ the Aether concept switches complete workspaces and exposes their real shared controls  1594ms
+   ✓ the central native showcase preserves the complete UI Dev browser and its interactions  2523ms
+   ✓ the kit toolbar scrolls and preserves its archived density and shape choices  484ms
+   ✓ the migration keeps all nine archived product workspaces individually reachable  404ms
+ ✓ src/StatusBar.test.tsx (2 tests) 31ms
+ ✓ src/NewFileDialog.test.tsx (1 test) 76ms
+ ✓ src/viewport-cube-geometry.test.tsx (1 test) 8ms
+ ✓ src/FieldRow.test.tsx (2 tests) 54ms
+ ✓ src/viewport-cube-occlusion.test.tsx (3 tests) 8ms
+ ✓ src/comment-images.test.tsx (2 tests) 4ms
+ ✓ src/PanelPlacementMenu.test.tsx (1 test) 173ms
+ ✓ src/Rail.test.tsx (1 test) 18ms
+ ✓ src/Checkbox.test.tsx (2 tests) 110ms
+ ✓ src/Button.test.tsx (2 tests) 24ms
+ ✓ src/number-expression.test.tsx (2 tests) 2ms
+ ✓ src/TextField.test.tsx (2 tests) 29ms
+ ✓ src/ViewportCanvas.test.tsx (1 test) 12ms
+ ✓ src/DocumentBar.test.tsx (1 test) 58ms
+ ✓ src/EmptyState.test.tsx (1 test) 80ms
+ ✓ src/WorkspaceSpacing.test.tsx (2 tests) 2ms
+ ✓ src/ErrorState.test.tsx (1 test) 65ms
+ ✓ src/FreeCADIcon.test.tsx (5 tests) 4230ms
+   ✓ FreeCAD Graphite has a distinct, complete paired workbench catalog  3937ms
+
+ Test Files  102 passed (102)
+      Tests  478 passed (478)
+   Start at  13:11:30
+   Duration  27.21s (transform 16.32s, setup 0ms, collect 120.74s, tests 28.10s, environment 32.51s, prepare 4.83s)
+

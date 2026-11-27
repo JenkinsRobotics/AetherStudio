@@ -114,7 +114,7 @@ cd app && swift build && swift test          # 355 XCTest + 28 Swift Testing mus
 cd "dev/Codex Bench/web/threejs" && node build.mjs \
   && cp ../../Resources/ThreeJSWeb/app.js ../../../app/App/Resources/CADWeb/ThreeJSWeb/app.js
 # engine (if backend verbs touched):
-.venv/bin/pytest animacore/tests
+.venv/bin/pytest aether_animation/tests
 # root app (kill the running instance first, or the mv silently fails):
 pkill -9 -f "Anima Studio.app/Contents/MacOS"; rm -rf "Anima Studio.app" "Anima Studio.app.staging"
 cd app && ./Scripts/build-root-app.sh
