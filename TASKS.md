@@ -163,6 +163,7 @@ From [PDM versioning](dev/docs/roadmap/PDM_Versioning.md):
 - [ ] Branch-per-editor sessions with explicit commit/merge.
 - [ ] Live co-editing via engine-mediated operations.
 - [ ] Geometric three-way merge (owning engine's job; host merge refuses today).
+- [x] Drive files share the revision/branch model (2026-11-26): history, compare, named versions, restore and branches for every file; merge is whole-content (`source`/`target`). Host release with schema 28 pending.
 - [ ] Project-package branching once the `.aether` workspace contract lands.
 - [ ] Approvals: review/release workflows with audit history (README roadmap).
 - [ ] Cross-application references, starting from one concrete Map/CAD workflow
@@ -175,6 +176,7 @@ Initial-release review 2026-10-19 (`dev/docs/reality/Drive_Release_Readiness_202
 - [x] Batch move/copy explicit outcomes, stable request IDs, retry-failed-only.
 - [x] Built-frontend browser acceptance passes; harness updated for UI172 (2026-10-19).
 - [x] Agents may move, copy and recycle Drive files (Jonathan, 2026-10-19).
+- [x] History and branches for every Drive file; uploads can replace native documents and target a branch (2026-11-26, schema 28 `aether_access.uploads.branch`; host release pending).
 - [ ] Server pagination for search/shared/trash and very large folders.
 - [ ] Split `DriveHome.tsx`; folder-upload batch recovery; 1k/10k measurements.
 

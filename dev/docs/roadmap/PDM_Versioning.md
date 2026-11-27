@@ -58,3 +58,11 @@ Already Git-like at the storage layer: content-addressed SHA-256 blobs
   status shows save state.
 - Commit: flushes pending autosave, then prompts for name + message and
   records the annotated version. Ribbon "Save Part" is relabeled Commit.
+
+## Drive files
+
+Drive files share the same revision and branch model as native documents:
+history, compare, named versions, restore and branches work for every file, and an
+upload can replace a native document or target a branch. Merge is a whole-content
+choice (`resolution: "source" | "target"`); there is no three-way merge. Inline
+Drive files report the sha256 of their raw bytes. Requires schema 28.
