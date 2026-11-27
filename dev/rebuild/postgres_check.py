@@ -201,6 +201,9 @@ def run():
             elif sys.argv[1:] == ["--drive-links-only"]:
                 targets = targets[-1:]
                 filters = ["drive_links::"]
+            elif sys.argv[1:] == ["--drive-history-only"]:
+                targets = targets[-1:]
+                filters = ["drive_history::"]
             elif sys.argv[1:] == ["--drive-grants-only"]:
                 targets = targets[-1:]
                 filters = ["drive_grants::"]
@@ -301,7 +304,7 @@ def run():
             elif sys.argv[1:] == ["--documents-only"]:
                 targets = targets[-1:]
             elif sys.argv[1:]:
-                raise SystemExit("Usage: postgres_check.py [--identity-only|--notifications-only|--company-only|--network-only|--backup-only|--services-only|--maintenance-only|--setup-only|--mail-only|--workspace-assets-only|--animation-only|--admin-directory-only|--admin-apps-only|--map-search-only|--map-media-only|--map-devices-only|--map-devices-protocol-only|--cad-settings-only|--products-only|--automation-only|--live-editors-only|--agent-access-only|--agents-only|--store-only|--change-stream-only|--branches-only|--library-branches-only|--drive-links-only|--server-ab|--capacity|--documents-only|--status-only|--frontends-only|--frontend-browser|--cad-agents-browser|--uploads-only|--downloads-only|--preferences-only|--settings-only|--history-only|--collaboration-only|--review-browser-only|--workspace-preferences-only|--library-only|--library-home-only|--drive-context-only|--drive-listing-only|--drive-items-only|--file-favorites-only|--drive-sharing-only|--drive-recycle-only|--drive-activity-only|--drive-edits-only|--drive-create-only|--drive-grants-only|--drive-copy-only|--releases-only|--versions-only|--restore-only|--workspaces-only]")
+                raise SystemExit("Usage: postgres_check.py [--identity-only|--notifications-only|--company-only|--network-only|--backup-only|--services-only|--maintenance-only|--setup-only|--mail-only|--workspace-assets-only|--animation-only|--admin-directory-only|--admin-apps-only|--map-search-only|--map-media-only|--map-devices-only|--map-devices-protocol-only|--cad-settings-only|--products-only|--automation-only|--live-editors-only|--agent-access-only|--agents-only|--store-only|--change-stream-only|--branches-only|--library-branches-only|--drive-links-only|--server-ab|--capacity|--documents-only|--status-only|--frontends-only|--frontend-browser|--cad-agents-browser|--uploads-only|--downloads-only|--preferences-only|--settings-only|--history-only|--collaboration-only|--review-browser-only|--workspace-preferences-only|--library-only|--library-home-only|--drive-context-only|--drive-listing-only|--drive-items-only|--file-favorites-only|--drive-sharing-only|--drive-recycle-only|--drive-activity-only|--drive-edits-only|--drive-create-only|--drive-grants-only|--drive-history-only|--drive-copy-only|--releases-only|--versions-only|--restore-only|--workspaces-only]")
             maximum_upload = "uploads::upload_512_mib_limit_streams_without_a_whole_file_response_buffer"
             maximum_media = "map_media::upload_512_mib_streams_over_http_and_roundtrips_hash"
             for target in targets:

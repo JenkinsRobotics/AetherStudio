@@ -246,7 +246,8 @@ impl Documents {
             }
         }
         // Drive upload descriptors require a verified upload service, not arbitrary JSON.
-        if app == "drive" {
+        // Restore copies an existing revision, so it cannot forge a descriptor.
+        if app == "drive" && !matches!(input, Request::Restore { .. }) {
             return Err(Error::Unsupported);
         }
         if let Request::Rename {

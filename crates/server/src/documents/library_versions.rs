@@ -235,9 +235,6 @@ impl Documents {
         if resource.kind != "document" || resource.app != input.app {
             return Err(Error::Denied);
         }
-        if input.app == "drive" {
-            return Err(Error::Unsupported);
-        }
         let scope = AuthorizedScope::new(self.tenant(), &actor.id)?;
         let main = self.store.metadata_in(&tx, &scope, &input.id).await?;
         if main.app != input.app {

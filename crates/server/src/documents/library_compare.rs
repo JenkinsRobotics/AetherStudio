@@ -43,9 +43,6 @@ impl Documents {
         if resource.app != *app || resource.kind != "document" {
             return Err(Error::Denied);
         }
-        if app == "drive" {
-            return Err(Error::Unsupported);
-        }
         let scope = AuthorizedScope::new(self.tenant(), &user.id)?;
         let heads = self.store.branch_snapshot_in(&tx, &scope, id).await?;
         if !heads
@@ -113,9 +110,20 @@ impl Documents {
         let b = STANDARD
             .decode(b.content_base64)
             .map_err(|_| Error::Incompatible)?;
-        let result = json!({"from":from,"to":to,"base":base,"same_content":a==b,
+        let mut result = json!({"from":from,"to":to,"base":base,"same_content":a==b,
             "from_only":path(&left),"to_only":path(&right),
-            "content_diff":content_diff(&a,&b),"features":feature_diff(&a,&b)});
+            "content_diff":Value::Null,"features":Value::Null});
+        if app == "drive" {
+            let blob = |bytes: &[u8]| -> Result<Value> {
+                let (sha256, size) = super::super::download::drive_blob(bytes)?;
+                Ok(json!({"sha256":sha256,"size":size}))
+            };
+            result["from_blob"] = blob(&a)?;
+            result["to_blob"] = blob(&b)?;
+        } else {
+            result["content_diff"] = content_diff(&a, &b);
+            result["features"] = feature_diff(&a, &b).unwrap_or(Value::Null);
+        }
         commit(tx).await?;
         Ok(result)
     }

@@ -70,6 +70,8 @@ mod drive_create;
 mod drive_edits;
 #[path = "native_documents/drive_grants.rs"]
 mod drive_grants;
+#[path = "native_documents/drive_history.rs"]
+mod drive_history;
 #[path = "native_documents/drive_items.rs"]
 mod drive_items;
 #[path = "native_documents/drive_links.rs"]

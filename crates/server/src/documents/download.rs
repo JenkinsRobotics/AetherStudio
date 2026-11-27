@@ -237,6 +237,19 @@ impl Documents {
     }
 }
 
+/// The digest and size of a Drive blob descriptor, for history and compare.
+pub(super) fn drive_blob(content: &[u8]) -> Result<(String, u64)> {
+    let v: Value = serde_json::from_slice(content).map_err(|_| Error::Incompatible)?;
+    let sha = v["aether_drive_blob"]
+        .as_str()
+        .filter(|s| valid_digest(s))
+        .ok_or(Error::Incompatible)?;
+    Ok((
+        sha.to_owned(),
+        v["size"].as_u64().ok_or(Error::Incompatible)?,
+    ))
+}
+
 // Only the verified upload/import authority can introduce blob references.
 // A digest proves content identity, never permission to claim somebody's upload.
 pub(super) fn validate_public_change(change: &DocumentChange) -> Result<()> {

@@ -29,10 +29,6 @@ impl Documents {
         if resource.app != *app || resource.kind != "document" {
             return Err(Error::Denied);
         }
-        // Drive descriptors are delivered through the authorized download API.
-        if app == "drive" {
-            return Err(Error::Unsupported);
-        }
         let scope = AuthorizedScope::new(self.tenant(), &user.id)?;
         let heads = self.store.branch_snapshot_in(&tx, &scope, id).await?;
         if !heads
@@ -52,7 +48,16 @@ impl Documents {
             {
                 return Err(Error::Incompatible);
             }
-            json!({"id":id,"name":old.document.name,"revision":old.document.revision,"data_base64":old.content_base64,"writable":false})
+            if app == "drive" {
+                // Drive bytes move only through the authorized download API.
+                let bytes = STANDARD
+                    .decode(&old.content_base64)
+                    .map_err(|_| Error::Incompatible)?;
+                let (sha256, size) = super::super::download::drive_blob(&bytes)?;
+                json!({"id":id,"name":old.document.name,"revision":old.document.revision,"writable":false,"size":size,"sha256":sha256,"download":format!("/api/drive/download?id={id}&revision={}",old.document.revision)})
+            } else {
+                json!({"id":id,"name":old.document.name,"revision":old.document.revision,"data_base64":old.content_base64,"writable":false})
+            }
         } else {
             let head = self.store.metadata_in(&tx, &scope, id).await?;
             if head.app != *app || head.document_id != *id || head.revision == 0 {
