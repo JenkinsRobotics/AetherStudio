@@ -6,28 +6,42 @@ use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
 const NAME: &str = "Aether Drive \u{2014} Alice MacBook";
 
 async fn register(f: &Fixture, name: &str) -> String {
-    response_json(f.client.post(format!("{}/oauth/register",f.url)).json(&json!({"client_name":name,"redirect_uris":[CALLBACK],"token_endpoint_auth_method":"none","grant_types":["authorization_code","refresh_token"]})).send().await.unwrap(),201).await["client_id"].as_str().unwrap().into()
+    register_with(f, name, CALLBACK).await
+}
+async fn register_with(f: &Fixture, name: &str, redirect: &str) -> String {
+    response_json(f.client.post(format!("{}/oauth/register",f.url)).json(&json!({"client_name":name,"redirect_uris":[redirect],"token_endpoint_auth_method":"none","grant_types":["authorization_code","refresh_token"]})).send().await.unwrap(),201).await["client_id"].as_str().unwrap().into()
 }
 async fn begin(f: &Fixture, client: &str, resource: &str) -> reqwest::Response {
+    begin_with(f, client, resource, CALLBACK, None).await
+}
+async fn begin_with(
+    f: &Fixture,
+    client: &str,
+    resource: &str,
+    redirect: &str,
+    scope: Option<&str>,
+) -> reqwest::Response {
     let http = reqwest::Client::builder()
         .no_proxy()
         .redirect(reqwest::redirect::Policy::none())
         .build()
         .unwrap();
+    let challenge = URL_SAFE_NO_PAD.encode(Sha256::digest(VERIFIER));
+    let mut query = vec![
+        ("client_id", client),
+        ("redirect_uri", redirect),
+        ("response_type", "code"),
+        ("resource", resource),
+        ("state", "s"),
+        ("code_challenge_method", "S256"),
+        ("code_challenge", &challenge),
+    ];
+    if let Some(scope) = scope {
+        query.push(("scope", scope));
+    }
     http.get(format!("{}/oauth/authorize", f.url))
         .header("sec-fetch-site", "cross-site")
-        .query(&[
-            ("client_id", client),
-            ("redirect_uri", CALLBACK),
-            ("response_type", "code"),
-            ("resource", resource),
-            ("state", "s"),
-            ("code_challenge_method", "S256"),
-            (
-                "code_challenge",
-                &URL_SAFE_NO_PAD.encode(Sha256::digest(VERIFIER)),
-            ),
-        ])
+        .query(&query)
         .send()
         .await
         .unwrap()
@@ -153,13 +167,33 @@ async fn drive_sync_refresh_rotates_and_refuses_replay() {
         .authenticate(second["access_token"].as_str().unwrap())
         .await
         .unwrap();
+    // The response carrying R2 was lost: R1 stays good for one more rotation
+    // within 60 s, and that rotation replaces R2.
+    let third = response_json(refresh(&f, &client, r1).await, 200).await;
+    let r3 = third["refresh_token"].as_str().unwrap();
+    assert_ne!(r3, r2);
+    assert!(
+        f.identity
+            .authenticate(second["access_token"].as_str().unwrap())
+            .await
+            .is_err()
+    );
+    // Used once: R1 is now refused, and so is the R2 it replaced.
     let replay = refresh(&f, &client, r1).await;
     assert_eq!(response_json(replay, 400).await["error"], "invalid_grant");
-    let third = response_json(refresh(&f, &client, r2).await, 200).await;
-    let r3 = third["refresh_token"].as_str().unwrap();
-    assert_eq!(refresh(&f, &other, r3).await.status(), 400);
-    // A refused attempt did not rotate: R3 still works for its own client.
-    assert_eq!(refresh(&f, &client, r3).await.status(), 200);
+    assert_eq!(refresh(&f, &client, r2).await.status(), 400);
+    let fourth = response_json(refresh(&f, &client, r3).await, 200).await;
+    let r4 = fourth["refresh_token"].as_str().unwrap();
+    // After the 60 s window the previous token is refused.
+    f.sql("UPDATE aether_identity.sync_devices SET prev_refresh_until=clock_timestamp()-interval '1 second'")
+        .await;
+    assert_eq!(
+        response_json(refresh(&f, &client, r3).await, 400).await["error"],
+        "invalid_grant"
+    );
+    assert_eq!(refresh(&f, &other, r4).await.status(), 400);
+    // A refused attempt did not rotate: R4 still works for its own client.
+    assert_eq!(refresh(&f, &client, r4).await.status(), 200);
 }
 
 #[tokio::test]
@@ -288,6 +322,79 @@ async fn drive_sync_device_cap_is_32() {
         count(&f, "SELECT count(*) FROM aether_identity.sync_devices").await,
         32
     );
+}
+
+#[tokio::test]
+#[ignore = "disposable PostgreSQL"]
+async fn expired_devices_do_not_count_toward_the_cap() {
+    let f = Fixture::new().await;
+    let client = register(&f, NAME).await;
+    grant(&f, &client).await;
+    f.sql("UPDATE aether_identity.sync_devices SET refresh_expires=clock_timestamp()-interval '1 second'")
+        .await;
+    let listed = devices(&f, "alice", false).await;
+    assert_eq!(listed.as_array().unwrap().len(), 1);
+    assert_eq!(listed[0]["active"], false, "an expired device is inactive");
+    for _ in 0..32 {
+        let request = request(&f, &client).await;
+        response_json(approve(&f, "alice", &request).await, 200).await;
+    }
+    assert_eq!(
+        count(&f, "SELECT count(*) FROM aether_identity.sync_devices").await,
+        33
+    );
+}
+
+#[tokio::test]
+#[ignore = "disposable PostgreSQL"]
+async fn drive_grants_need_a_loopback_redirect_and_take_the_drive_scope() {
+    let f = Fixture::new().await;
+    let drive = format!("{}/drive", f.url);
+    let mcp = format!("{}/mcp", f.url);
+    let evil = "https://evil.example/cb";
+    let client = register_with(&f, NAME, evil).await;
+    // An https redirect may receive an agent code, never a refreshing Drive grant.
+    assert_eq!(begin_with(&f, &client, &drive, evil, None).await.status(), 400);
+    assert_eq!(begin_with(&f, &client, &mcp, evil, None).await.status(), 303);
+    for loopback in ["http://localhost:8123/cb", "http://[::1]:8123/cb"] {
+        let client = register_with(&f, NAME, loopback).await;
+        assert_eq!(
+            begin_with(&f, &client, &drive, loopback, None).await.status(),
+            303,
+            "{loopback}"
+        );
+    }
+    let client = register(&f, NAME).await;
+    assert_eq!(
+        begin_with(&f, &client, &drive, CALLBACK, Some("drive"))
+            .await
+            .status(),
+        303
+    );
+    assert_eq!(
+        begin_with(&f, &client, &mcp, CALLBACK, Some("aether"))
+            .await
+            .status(),
+        303
+    );
+    assert_eq!(
+        begin_with(&f, &client, &mcp, CALLBACK, Some("drive"))
+            .await
+            .status(),
+        400
+    );
+    let issuer = response_json(
+        f.client
+            .get(format!("{}/.well-known/oauth-authorization-server", f.url))
+            .send()
+            .await
+            .unwrap(),
+        200,
+    )
+    .await;
+    let scopes = issuer["scopes_supported"].as_array().unwrap();
+    assert!(scopes.contains(&json!("drive")), "{scopes:?}");
+    assert!(scopes.contains(&json!("aether")), "{scopes:?}");
 }
 
 #[tokio::test]
@@ -595,7 +702,7 @@ async fn sync_requests_need_no_origin_header() {
     assert_eq!(r.status(), 415);
 }
 
-async fn devices(f: &Fixture, user: &str, all: bool) -> Value {
+pub(super) async fn devices(f: &Fixture, user: &str, all: bool) -> Value {
     let r = f
         .client
         .post(format!("{}/api/drive/sync_devices", f.url))
@@ -608,7 +715,7 @@ async fn devices(f: &Fixture, user: &str, all: bool) -> Value {
     assert_eq!(r.status(), 200);
     r.json::<Value>().await.unwrap()["devices"].clone()
 }
-async fn revoke(f: &Fixture, user: &str, id: &str) -> reqwest::Response {
+pub(super) async fn revoke(f: &Fixture, user: &str, id: &str) -> reqwest::Response {
     f.client
         .post(format!("{}/api/drive/sync_device_revoke", f.url))
         .header("origin", &f.url)

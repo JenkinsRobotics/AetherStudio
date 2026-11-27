@@ -83,6 +83,15 @@ pub fn valid_redirect(raw: &str) -> bool {
             .query_pairs()
             .any(|(k, _)| matches!(k.as_ref(), "code" | "state" | "error"))
 }
+/// A `/drive` grant carries a refresh token, so its code may only return to this
+/// computer: plain http on a loopback host, never a remote https endpoint.
+fn loopback_redirect(raw: &str) -> bool {
+    valid_redirect(raw)
+        && Url::parse(raw).is_ok_and(|url| {
+            url.scheme() == "http"
+                && matches!(url.host_str(), Some("127.0.0.1" | "[::1]" | "localhost"))
+        })
+}
 pub(crate) fn valid_id(id: &str) -> bool {
     id.len() == 64 && id.bytes().all(|b| b.is_ascii_hexdigit())
 }
@@ -168,8 +177,10 @@ impl Identity {
         mcp: &str,
         drive: &str,
     ) -> Result<String> {
+        let sync = request.resource == drive;
         if !valid_id(&request.client_id)
-            || request.resource != mcp && request.resource != drive
+            || request.resource != mcp && !sync
+            || sync && !loopback_redirect(&request.redirect_uri)
             || request.response_type != "code"
             || request.code_challenge_method != "S256"
             || request.code_challenge.len() != 43
@@ -182,7 +193,7 @@ impl Identity {
             || request
                 .scope
                 .as_deref()
-                .is_some_and(|s| !s.is_empty() && s != "aether")
+                .is_some_and(|s| !s.is_empty() && s != if sync { "drive" } else { "aether" })
         {
             return Err(Error::InvalidInput);
         }
@@ -352,6 +363,11 @@ mod tests {
         ] {
             assert!(!valid_redirect(s), "{s}");
         }
+        assert!(loopback_redirect("http://127.0.0.1:4321/cb"));
+        assert!(loopback_redirect("http://[::1]:8123/"));
+        assert!(loopback_redirect("http://localhost:8123/cb"));
+        assert!(!loopback_redirect("https://client.example/callback"));
+        assert!(!loopback_redirect("https://127.0.0.1/cb"));
         assert_eq!(
             callback("https://client.test/cb?existing=1", "a&b", Some("123")).unwrap(),
             "https://client.test/cb?existing=1&code=123&state=a%26b"

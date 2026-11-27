@@ -32,7 +32,7 @@ pub(super) async fn metadata(State(host): State<NativeHost>) -> Json<Value> {
 pub(super) async fn issuer(State(host): State<NativeHost>) -> Json<Value> {
     let origin = &host.origin;
     Json(
-        json!({"issuer":origin,"authorization_endpoint":format!("{origin}/oauth/authorize"),"token_endpoint":format!("{origin}/oauth/token"),"registration_endpoint":format!("{origin}/oauth/register"),"response_types_supported":["code"],"grant_types_supported":["authorization_code","refresh_token"],"token_endpoint_auth_methods_supported":["none"],"code_challenge_methods_supported":["S256"],"scopes_supported":["aether"]}),
+        json!({"issuer":origin,"authorization_endpoint":format!("{origin}/oauth/authorize"),"token_endpoint":format!("{origin}/oauth/token"),"registration_endpoint":format!("{origin}/oauth/register"),"response_types_supported":["code"],"grant_types_supported":["authorization_code","refresh_token"],"token_endpoint_auth_methods_supported":["none"],"code_challenge_methods_supported":["S256"],"scopes_supported":["aether","drive"]}),
     )
 }
 fn anonymous(headers: &HeaderMap) -> Result<()> {

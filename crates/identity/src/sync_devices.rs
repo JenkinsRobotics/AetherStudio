@@ -7,6 +7,8 @@ pub(crate) const ACCESS_PREFIX: &str = "aether_sync_";
 const REFRESH_PREFIX: &str = "aether_sync_refresh_";
 const ACCESS_SECONDS: i64 = 3600;
 const MAX_DEVICES: i64 = 32;
+/// How long the rotated-out refresh token still works once, for a lost response.
+const GRACE_SECONDS: f64 = 60.0;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct SyncDevice {
@@ -64,7 +66,8 @@ impl Identity {
         .map_err(pg)?;
         // Approvals that were never exchanged expire with their code.
         tx.execute("DELETE FROM aether_identity.sync_devices WHERE tenant=$1 AND user_id=$2 AND refresh_hash IS NULL AND created<clock_timestamp()-interval '1 hour'", &[&self.tenant,&user.id]).await.map_err(pg)?;
-        let active: i64 = tx.query_one("SELECT count(*) FROM aether_identity.sync_devices WHERE tenant=$1 AND user_id=$2 AND NOT revoked", &[&self.tenant,&user.id]).await.map_err(pg)?.get(0);
+        // Expired devices cannot refresh and do not count; unexchanged approvals do.
+        let active: i64 = tx.query_one("SELECT count(*) FROM aether_identity.sync_devices WHERE tenant=$1 AND user_id=$2 AND NOT revoked AND (refresh_expires IS NULL OR refresh_expires>clock_timestamp())", &[&self.tenant,&user.id]).await.map_err(pg)?.get(0);
         if active >= MAX_DEVICES {
             return Err(Error::Throttled);
         }
@@ -93,7 +96,7 @@ impl Identity {
         self.lock(&tx).await?;
         let row = tx.query_opt("SELECT r.device_id FROM aether_identity.oauth_requests r JOIN aether_identity.sync_devices d ON d.tenant=r.tenant AND d.id=r.device_id JOIN aether_identity.users u ON u.tenant=d.tenant AND u.id=d.user_id WHERE r.tenant=$1 AND r.code_hash=$2 AND r.client_id=$3 AND r.redirect_uri=$4 AND r.resource=$5 AND r.challenge=$6 AND r.code_expires>clock_timestamp() AND NOT d.revoked AND u.active AND NOT u.must_change", &[&self.tenant,&sha256(input.code.as_bytes()),&input.client_id,&input.redirect_uri,&drive,&challenge]).await.map_err(pg)?.ok_or(Error::Unauthorized)?;
         let device: String = row.get(0);
-        let tokens = self.rotate(&tx, &device).await?;
+        let tokens = self.rotate(&tx, &device, false).await?;
         tx.execute(
             "DELETE FROM aether_identity.oauth_requests WHERE tenant=$1 AND device_id=$2",
             &[&self.tenant, &device],
@@ -105,6 +108,8 @@ impl Identity {
     }
 
     /// Refresh-token grant. Each use rotates both tokens; every failure is the same.
+    /// The token just rotated out works once more within 60 s, so a lost response
+    /// does not strand the device; that use clears it and replaces its successor.
     pub(crate) async fn refresh_sync(&self, input: &Exchange) -> Result<Tokens> {
         let token = &input.refresh_token;
         if !super::oauth::valid_id(&input.client_id)
@@ -121,13 +126,15 @@ impl Identity {
             .await
             .map_err(pg)?;
         self.lock(&tx).await?;
-        let row = tx.query_opt("SELECT d.id FROM aether_identity.sync_devices d JOIN aether_identity.users u ON u.tenant=d.tenant AND u.id=d.user_id WHERE d.tenant=$1 AND d.client_id=$2 AND d.refresh_hash=$3 AND d.refresh_expires>clock_timestamp() AND NOT d.revoked AND u.active AND NOT u.must_change", &[&self.tenant,&input.client_id,&sha256(token.as_bytes())]).await.map_err(pg)?.ok_or(Error::Unauthorized)?;
-        let tokens = self.rotate(&tx, row.get(0)).await?;
+        let row = tx.query_opt("SELECT d.id,d.refresh_hash=$3 FROM aether_identity.sync_devices d JOIN aether_identity.users u ON u.tenant=d.tenant AND u.id=d.user_id WHERE d.tenant=$1 AND d.client_id=$2 AND (d.refresh_hash=$3 OR d.prev_refresh_hash=$3 AND d.prev_refresh_until>clock_timestamp()) AND d.refresh_expires>clock_timestamp() AND NOT d.revoked AND u.active AND NOT u.must_change", &[&self.tenant,&input.client_id,&sha256(token.as_bytes())]).await.map_err(pg)?.ok_or(Error::Unauthorized)?;
+        let tokens = self.rotate(&tx, row.get(0), row.get(1)).await?;
         commit(tx).await?;
         Ok(tokens)
     }
 
-    async fn rotate(&self, tx: &Transaction<'_>, device: &str) -> Result<Tokens> {
+    /// `keep` holds the outgoing refresh token for the grace window; otherwise
+    /// no previous token survives.
+    async fn rotate(&self, tx: &Transaction<'_>, device: &str, keep: bool) -> Result<Tokens> {
         let access = Secret(Zeroizing::new(format!(
             "{ACCESS_PREFIX}{}",
             random_hex::<32>()?
@@ -136,7 +143,7 @@ impl Identity {
             "{REFRESH_PREFIX}{}",
             random_hex::<32>()?
         )));
-        tx.execute("UPDATE aether_identity.sync_devices SET access_hash=$3,access_expires=clock_timestamp()+$4*interval '1 second',refresh_hash=$5,refresh_expires=clock_timestamp()+interval '180 days',last_seen=clock_timestamp() WHERE tenant=$1 AND id=$2", &[&self.tenant,&device,&sha256(access.expose().as_bytes()),&(ACCESS_SECONDS as f64),&sha256(refresh.expose().as_bytes())]).await.map_err(pg)?;
+        tx.execute("UPDATE aether_identity.sync_devices SET access_hash=$3,access_expires=clock_timestamp()+$4*interval '1 second',prev_refresh_hash=CASE WHEN $6 THEN refresh_hash END,prev_refresh_until=CASE WHEN $6 THEN clock_timestamp()+$7*interval '1 second' END,refresh_hash=$5,refresh_expires=clock_timestamp()+interval '180 days',last_seen=clock_timestamp() WHERE tenant=$1 AND id=$2", &[&self.tenant,&device,&sha256(access.expose().as_bytes()),&(ACCESS_SECONDS as f64),&sha256(refresh.expose().as_bytes()),&keep,&GRACE_SECONDS]).await.map_err(pg)?;
         Ok(Tokens {
             access,
             refresh: Some(refresh),
@@ -162,7 +169,7 @@ impl Identity {
         let iso =
             |c: &str| format!("to_char(d.{c} AT TIME ZONE 'UTC','YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"')");
         let sql = format!(
-            "SELECT d.id,d.user_id,u.username,d.name,{},{},NOT d.revoked FROM aether_identity.sync_devices d JOIN aether_identity.users u ON u.tenant=d.tenant AND u.id=d.user_id WHERE d.tenant=$1 AND ($3 OR d.user_id=$2) AND d.refresh_hash IS NOT NULL ORDER BY d.created DESC,d.id LIMIT 1000",
+            "SELECT d.id,d.user_id,u.username,d.name,{},{},NOT d.revoked AND d.refresh_expires>clock_timestamp() FROM aether_identity.sync_devices d JOIN aether_identity.users u ON u.tenant=d.tenant AND u.id=d.user_id WHERE d.tenant=$1 AND ($3 OR d.user_id=$2) AND d.refresh_hash IS NOT NULL ORDER BY d.created DESC,d.id LIMIT 1000",
             iso("created"),
             iso("last_seen")
         );

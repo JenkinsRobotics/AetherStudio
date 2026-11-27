@@ -39,6 +39,7 @@ export function AgentConsent({ request, username }: { request: string; username:
     <header><h1 id="agent-consent-title">Connect to Aether</h1><p>Signed in as <strong>{username}</strong></p></header>
     {consent?.kind === 'drive_sync' ? <>
       <p><strong>{consent.request.client_name}</strong> wants to keep a synced copy of your Aether Drive on this computer. It can read, change and add any file you can, with your permissions.</p>
+      <p className="hint">The client supplied its name. Check the destination before connecting.</p>
       <label>Return to<code className="agent-consent__destination">{consent.request.redirect_uri}</code></label>
       <form onSubmit={event => { event.preventDefault(); void finish(true); }}>
         <div className="agent-consent__actions"><Button type="button" disabled={busy} onClick={() => void finish(false)}>Cancel</Button><Button primary type="submit" disabled={busy}>{busy ? 'Connecting…' : 'Allow sync'}</Button></div>
