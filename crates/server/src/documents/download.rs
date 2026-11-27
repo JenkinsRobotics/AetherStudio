@@ -4,6 +4,7 @@ use crate::attachments::{Attachments, valid_digest};
 use axum::body::{Body, Bytes};
 use base64::{Engine, engine::general_purpose::STANDARD};
 use serde_json::Value;
+use sha2::Digest;
 
 pub struct Download {
     pub name: String,
@@ -237,9 +238,18 @@ impl Documents {
     }
 }
 
-/// The digest and size of a Drive blob descriptor, for history and compare.
+/// The digest and size of a Drive revision: the descriptor's, or the raw
+/// bytes' for inline content. A malformed descriptor stays incompatible.
 pub(super) fn drive_blob(content: &[u8]) -> Result<(String, u64)> {
-    let v: Value = serde_json::from_slice(content).map_err(|_| Error::Incompatible)?;
+    let Some(v) = serde_json::from_slice::<Value>(content)
+        .ok()
+        .filter(|v| v.get("aether_drive_blob").is_some())
+    else {
+        return Ok((
+            format!("{:x}", sha2::Sha256::digest(content)),
+            content.len() as u64,
+        ));
+    };
     let sha = v["aether_drive_blob"]
         .as_str()
         .filter(|s| valid_digest(s))
