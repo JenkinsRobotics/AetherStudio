@@ -70,6 +70,8 @@ pub(super) async fn drive(
             | "favorite"
             | "workspace_open"
             | "workspace_favorite"
+            | "sync_devices"
+            | "sync_device_revoke"
     ) {
         return Err(Error::Unsupported.into());
     }
@@ -95,6 +97,27 @@ pub(super) async fn drive(
     ) {
         let input = serde_json::from_value(value).map_err(|_| Error::Invalid)?;
         return Ok(Json(documents.upload(&session, &action, &input).await?));
+    }
+    if action == "sync_devices" {
+        #[derive(Deserialize)]
+        #[serde(deny_unknown_fields)]
+        struct Input {
+            #[serde(default)]
+            all: bool,
+        }
+        let input: Input = serde_json::from_value(value).map_err(|_| Error::Invalid)?;
+        return Ok(Json(documents.sync_devices(&session, input.all).await?));
+    }
+    if action == "sync_device_revoke" {
+        #[derive(Deserialize)]
+        #[serde(deny_unknown_fields)]
+        struct Input {
+            id: String,
+        }
+        let input: Input = serde_json::from_value(value).map_err(|_| Error::Invalid)?;
+        return Ok(Json(
+            documents.sync_device_revoke(&session, &input.id).await?,
+        ));
     }
     if action == "administration" {
         let _: ContextRequest = serde_json::from_value(value).map_err(|_| Error::Invalid)?;

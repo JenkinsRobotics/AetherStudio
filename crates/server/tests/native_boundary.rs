@@ -76,6 +76,26 @@ async fn origin_host_authorization_and_fetch_metadata_refuse_before_database_acc
     )
     .await;
     assert_eq!(result.0, StatusCode::UNAUTHORIZED);
+    // A malformed sync bearer on a sync route, and any sync bearer elsewhere.
+    let good = format!("Bearer aether_sync_{}", "a".repeat(64));
+    for (path, auth) in [
+        ("/api/drive/list", "Bearer aether_sync_short".to_string()),
+        (
+            "/api/drive/list",
+            format!("Bearer aether_sync_refresh_{}", "a".repeat(64)),
+        ),
+        ("/api/admin/user", good.clone()),
+    ] {
+        let result = send(
+            post()
+                .uri(path)
+                .header("authorization", auth)
+                .body(Body::from("{}"))
+                .unwrap(),
+        )
+        .await;
+        assert_eq!(result.0, StatusCode::UNAUTHORIZED, "{path}");
+    }
 }
 #[tokio::test]
 async fn input_errors_are_json_bounded_and_never_echo_secrets() {

@@ -384,3 +384,325 @@ async fn drive_sync_request_is_approved_once() {
         1
     );
 }
+
+fn bearer(
+    f: &Fixture,
+    method: reqwest::Method,
+    path: &str,
+    token: &str,
+) -> reqwest::RequestBuilder {
+    f.client
+        .request(method, format!("{}{path}", f.url))
+        .header("authorization", format!("Bearer {token}"))
+}
+async fn sync_post(f: &Fixture, token: &str, path: &str, body: Value) -> reqwest::Response {
+    bearer(f, reqwest::Method::POST, path, token)
+        .json(&body)
+        .send()
+        .await
+        .unwrap()
+}
+async fn sync_token(f: &Fixture, name: &str) -> (String, Value) {
+    let client = register(f, name).await;
+    let tokens = grant(f, &client).await;
+    (client, tokens)
+}
+fn access(tokens: &Value) -> String {
+    tokens["access_token"].as_str().unwrap().into()
+}
+
+#[tokio::test]
+#[ignore = "disposable PostgreSQL runner"]
+async fn sync_token_reaches_drive_library_and_documents_as_the_user() {
+    let f = Fixture::new().await;
+    f.docs
+        .mutate(&token("alice"), &create("mine"))
+        .await
+        .unwrap();
+    f.docs.mutate(&token("bob"), &create("bobs")).await.unwrap();
+    let (_, tokens) = sync_token(&f, NAME).await;
+    let t = access(&tokens);
+    let list = sync_post(&f, &t, "/api/drive/list", json!({})).await;
+    assert_eq!(list.status(), 200);
+    let list: Value = list.json().await.unwrap();
+    let ids: Vec<&str> = list["files"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|v| v["id"].as_str().unwrap())
+        .collect();
+    assert_eq!(ids, ["mine"]);
+    let begin = sync_post(
+        &f,
+        &t,
+        "/api/drive/upload_begin",
+        json!({"operation_id":"sync-up","name":"note.bin","size":5}),
+    )
+    .await;
+    assert_eq!(begin.status(), 200);
+    let upload = begin.json::<Value>().await.unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let chunk = sync_post(
+        &f,
+        &t,
+        "/api/drive/upload_chunk",
+        json!({"upload":upload,"offset":0,"data_base64":base64::engine::general_purpose::STANDARD.encode(b"hello")}),
+    )
+    .await;
+    assert_eq!(chunk.status(), 200);
+    let finish = sync_post(&f, &t, "/api/drive/upload_finish", json!({"upload":upload})).await;
+    assert_eq!(finish.status(), 200);
+    let file = finish.json::<Value>().await.unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let download = bearer(
+        &f,
+        reqwest::Method::GET,
+        &format!("/api/drive/download?id={file}"),
+        &t,
+    )
+    .send()
+    .await
+    .unwrap();
+    assert_eq!(download.status(), 200);
+    assert_eq!(download.bytes().await.unwrap(), &b"hello"[..]);
+    assert_eq!(
+        sync_post(
+            &f,
+            &t,
+            "/api/library/history",
+            json!({"app":"map","id":"mine"})
+        )
+        .await
+        .status(),
+        200
+    );
+    assert_eq!(
+        sync_post(&f, &t, "/api/v1/documents/list", json!({"limit":10}))
+            .await
+            .status(),
+        200
+    );
+    // Only the user's own permissions apply.
+    let theirs = json!({"app":"map","id":"bobs"});
+    assert_eq!(
+        sync_post(&f, &t, "/api/library/history", theirs.clone())
+            .await
+            .status(),
+        404
+    );
+    assert_eq!(f.library("alice", "history", theirs).await.status(), 404);
+}
+
+#[tokio::test]
+#[ignore = "disposable PostgreSQL runner"]
+async fn sync_token_is_refused_off_the_drive_routes() {
+    use reqwest::Method;
+    let f = Fixture::new().await;
+    let (_, tokens) = sync_token(&f, NAME).await;
+    let t = access(&tokens);
+    for (method, path) in [
+        (Method::GET, "/api/v1/identity/session"),
+        (Method::POST, "/api/automation/connections/list"),
+        (Method::POST, "/api/admin/service"),
+        (Method::POST, "/api/login"),
+        (Method::GET, "/api/library/changes?app=drive&id=x"),
+        (Method::POST, "/mcp"),
+        (Method::GET, "/api/drive/list"),
+    ] {
+        let r = bearer(&f, method.clone(), path, &t)
+            .header("content-type", "application/json")
+            .body("{}")
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(r.status(), 401, "{method} {path}");
+    }
+    // Cookie and bearer together, a lapsed token, a refresh token as bearer.
+    let both = bearer(&f, reqwest::Method::POST, "/api/drive/list", &t)
+        .header("cookie", format!("{COOKIE}={}", token("alice")))
+        .json(&json!({}))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(both.status(), 401);
+    let refresh_token = tokens["refresh_token"].as_str().unwrap();
+    assert_eq!(
+        sync_post(&f, refresh_token, "/api/drive/list", json!({}))
+            .await
+            .status(),
+        401
+    );
+    assert_eq!(
+        sync_post(&f, &t, "/api/drive/list", json!({}))
+            .await
+            .status(),
+        200
+    );
+    f.sql("UPDATE aether_identity.sync_devices SET access_expires=clock_timestamp()-interval '1 second'")
+        .await;
+    assert_eq!(
+        sync_post(&f, &t, "/api/drive/list", json!({}))
+            .await
+            .status(),
+        401
+    );
+}
+
+#[tokio::test]
+#[ignore = "disposable PostgreSQL runner"]
+async fn sync_requests_need_no_origin_header() {
+    let f = Fixture::new().await;
+    let (_, tokens) = sync_token(&f, NAME).await;
+    let t = access(&tokens);
+    let r = sync_post(&f, &t, "/api/drive/list", json!({})).await;
+    assert_eq!(r.status(), 200);
+    let r = bearer(&f, reqwest::Method::POST, "/api/drive/list", &t)
+        .header("sec-fetch-site", "none")
+        .json(&json!({}))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(r.status(), 200);
+    // A cookie session without Origin is still refused, and sync keeps JSON-only bodies.
+    let r = f
+        .client
+        .post(format!("{}/api/drive/list", f.url))
+        .header("cookie", format!("{COOKIE}={}", token("alice")))
+        .json(&json!({}))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(r.status(), 403);
+    let r = bearer(&f, reqwest::Method::POST, "/api/drive/list", &t)
+        .header("content-type", "text/plain")
+        .body("{}")
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(r.status(), 415);
+}
+
+async fn devices(f: &Fixture, user: &str, all: bool) -> Value {
+    let r = f
+        .client
+        .post(format!("{}/api/drive/sync_devices", f.url))
+        .header("origin", &f.url)
+        .header("cookie", format!("{COOKIE}={}", token(user)))
+        .json(&json!({"all":all}))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(r.status(), 200);
+    r.json::<Value>().await.unwrap()["devices"].clone()
+}
+async fn revoke(f: &Fixture, user: &str, id: &str) -> reqwest::Response {
+    f.client
+        .post(format!("{}/api/drive/sync_device_revoke", f.url))
+        .header("origin", &f.url)
+        .header("cookie", format!("{COOKIE}={}", token(user)))
+        .json(&json!({"id":id}))
+        .send()
+        .await
+        .unwrap()
+}
+
+#[tokio::test]
+#[ignore = "disposable PostgreSQL runner"]
+async fn devices_are_listed_and_revocable_by_owner_and_admin() {
+    let f = Fixture::new().await;
+    let (c1, t1) = sync_token(&f, "Laptop").await;
+    let (_, t2) = sync_token(&f, "Desktop").await;
+    // An approval that was never exchanged is not a device.
+    let pending = request(&f, &register(&f, "Pending").await).await;
+    response_json(approve(&f, "alice", &pending).await, 200).await;
+    let mine = devices(&f, "alice", false).await;
+    assert_eq!(mine.as_array().unwrap().len(), 2);
+    let iso = |v: &Value| {
+        let s = v.as_str().unwrap();
+        s.len() == 20 && s.ends_with('Z') && s.as_bytes()[10] == b'T'
+    };
+    assert!(iso(&mine[0]["created"]) && iso(&mine[0]["last_seen"]));
+    assert_eq!(mine[0]["active"], true);
+    assert_eq!(mine[0]["username"], "alice");
+    assert_eq!(devices(&f, "bob", false).await, json!([]));
+    let laptop = mine
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|d| d["name"] == "Laptop")
+        .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let desktop = mine
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|d| d["name"] == "Desktop")
+        .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    // Not yours and unknown are the same refusal (Identity Forbidden -> 403).
+    assert_eq!(revoke(&f, "bob", &laptop).await.status(), 403);
+    assert_eq!(revoke(&f, "alice", "sync-missing").await.status(), 403);
+    assert_eq!(
+        revoke(&f, "alice", &laptop)
+            .await
+            .json::<Value>()
+            .await
+            .unwrap(),
+        json!({"ok":true})
+    );
+    assert_eq!(
+        sync_post(&f, &access(&t1), "/api/drive/list", json!({}))
+            .await
+            .status(),
+        401
+    );
+    assert_eq!(
+        refresh(&f, &c1, t1["refresh_token"].as_str().unwrap())
+            .await
+            .status(),
+        400
+    );
+    // Revoked devices stay listed, inactive.
+    let after = devices(&f, "alice", false).await;
+    assert_eq!(after.as_array().unwrap().len(), 2);
+    let laptop_row = after
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|d| d["id"] == laptop.as_str())
+        .unwrap();
+    assert_eq!(laptop_row["active"], false);
+    // Admin sees everyone's devices and can revoke; bob cannot ask for all.
+    let all = devices(&f, "admin", true).await;
+    assert!(
+        all.as_array()
+            .unwrap()
+            .iter()
+            .any(|d| d["id"] == desktop.as_str())
+    );
+    let bob_all = f
+        .client
+        .post(format!("{}/api/drive/sync_devices", f.url))
+        .header("origin", &f.url)
+        .header("cookie", format!("{COOKIE}={}", token("bob")))
+        .json(&json!({"all":true}))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(bob_all.status(), 403);
+    assert_eq!(revoke(&f, "admin", &desktop).await.status(), 200);
+    assert_eq!(
+        sync_post(&f, &access(&t2), "/api/drive/list", json!({}))
+            .await
+            .status(),
+        401
+    );
+}

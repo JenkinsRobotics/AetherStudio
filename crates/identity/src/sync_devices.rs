@@ -158,7 +158,18 @@ impl Identity {
         if all && user.role != Role::Admin {
             return Err(Error::Forbidden);
         }
-        let rows = tx.query("SELECT d.id,d.user_id,u.username,d.name,d.created::text,d.last_seen::text,NOT d.revoked FROM aether_identity.sync_devices d JOIN aether_identity.users u ON u.tenant=d.tenant AND u.id=d.user_id WHERE d.tenant=$1 AND ($3 OR d.user_id=$2) AND NOT d.revoked ORDER BY d.created DESC,d.id LIMIT 1000", &[&self.tenant,&user.id,&all]).await.map_err(pg)?;
+        // Approvals never exchanged have no refresh token and are not devices yet.
+        let iso =
+            |c: &str| format!("to_char(d.{c} AT TIME ZONE 'UTC','YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"')");
+        let sql = format!(
+            "SELECT d.id,d.user_id,u.username,d.name,{},{},NOT d.revoked FROM aether_identity.sync_devices d JOIN aether_identity.users u ON u.tenant=d.tenant AND u.id=d.user_id WHERE d.tenant=$1 AND ($3 OR d.user_id=$2) AND d.refresh_hash IS NOT NULL ORDER BY d.created DESC,d.id LIMIT 1000",
+            iso("created"),
+            iso("last_seen")
+        );
+        let rows = tx
+            .query(&sql, &[&self.tenant, &user.id, &all])
+            .await
+            .map_err(pg)?;
         Ok(rows
             .iter()
             .map(|r| SyncDevice {

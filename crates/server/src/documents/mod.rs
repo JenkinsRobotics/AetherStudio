@@ -28,6 +28,7 @@ pub mod drive_membership;
 pub mod drive_provisioning;
 mod drive_recycle;
 mod drive_sharing;
+mod drive_sync_devices;
 pub mod file_favorites;
 pub mod garbage;
 pub mod library;

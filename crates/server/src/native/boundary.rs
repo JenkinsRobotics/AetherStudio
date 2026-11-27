@@ -110,6 +110,41 @@ pub(super) fn agent_token(headers: &HeaderMap) -> Result<Zeroizing<String>> {
     }
     Ok(Zeroizing::new(value.to_owned()))
 }
+const SYNC_PREFIX: &str = "aether_sync_";
+/// A single `Authorization: Bearer aether_sync_<64 hex>` and no cookie.
+/// `None` when the request carries no sync credential at all.
+pub(super) fn sync_token(headers: &HeaderMap) -> Result<Option<Zeroizing<String>>> {
+    let Some(raw) = headers.get("authorization") else {
+        return Ok(None);
+    };
+    // Other bearers (agents, MCP, devices) are validated by their own routes.
+    if !raw
+        .as_bytes()
+        .starts_with(format!("Bearer {SYNC_PREFIX}").as_bytes())
+    {
+        return Ok(None);
+    }
+    if headers.contains_key("cookie") {
+        return Err(Error::Unauthorized.into());
+    }
+    let value = unique(headers, "authorization")
+        .and_then(|s| s.strip_prefix("Bearer "))
+        .ok_or(Error::Unauthorized)?;
+    let suffix = value.strip_prefix(SYNC_PREFIX).ok_or(Error::Unauthorized)?;
+    if suffix.len() != 64 || !suffix.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return Err(Error::Unauthorized.into());
+    }
+    Ok(Some(Zeroizing::new(value.to_owned())))
+}
+/// Drive, library and document routes a desktop sync device may call.
+fn sync_route(method: &Method, path: &str) -> bool {
+    (method == Method::POST
+        && ["/api/drive/", "/api/library/", "/api/v1/documents/"]
+            .iter()
+            .any(|prefix| path.starts_with(prefix)))
+        || (method == Method::GET
+            && matches!(path, "/api/drive/download" | "/api/drive/changes/stream"))
+}
 pub(super) fn device_token(
     headers: &HeaderMap,
     required: bool,
@@ -140,6 +175,9 @@ pub(super) fn token(headers: &HeaderMap) -> Result<Zeroizing<String>> {
     optional_token(headers)?.ok_or_else(|| Error::Unauthorized.into())
 }
 pub(super) fn optional_token(headers: &HeaderMap) -> Result<Option<Zeroizing<String>>> {
+    if let Some(sync) = sync_token(headers)? {
+        return Ok(Some(sync));
+    }
     if !headers.contains_key("cookie") {
         return Ok(None);
     }
@@ -249,12 +287,22 @@ fn check(host: &NativeHost, request: &Request) -> Result<()> {
     if device_request {
         device_token(headers, request.uri().path() != "/api/map/devices/announce")?;
     }
+    let sync_request =
+        sync_route(request.method(), request.uri().path()) && headers.contains_key("authorization");
+    if sync_request {
+        // A sync bearer is the only credential allowed here; others fall to the
+        // rejection below.
+        if sync_token(headers)?.is_none() {
+            return Err(Error::Unauthorized.into());
+        }
+    }
     let delegated = mcp
+        || sync_request
         || oauth_machine
         || service_rpc
         || device_request
         || (agent_command && headers.contains_key("authorization"));
-    if headers.contains_key("authorization") && !device_request && !mcp {
+    if headers.contains_key("authorization") && !device_request && !mcp && !sync_request {
         if !agent_command && !service_rpc {
             return Err(Error::Unauthorized.into());
         }
