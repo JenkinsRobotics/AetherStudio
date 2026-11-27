@@ -136,14 +136,40 @@ pub(super) fn sync_token(headers: &HeaderMap) -> Result<Option<Zeroizing<String>
     }
     Ok(Some(Zeroizing::new(value.to_owned())))
 }
-/// Drive, library and document routes a desktop sync device may call.
+/// The exact routes a desktop sync device may call: file browsing, upload,
+/// download, history and branches. Sharing, administration and device
+/// management stay cookie-session only.
 fn sync_route(method: &Method, path: &str) -> bool {
-    (method == Method::POST
-        && ["/api/drive/", "/api/library/", "/api/v1/documents/"]
-            .iter()
-            .any(|prefix| path.starts_with(prefix)))
-        || (method == Method::GET
-            && matches!(path, "/api/drive/download" | "/api/drive/changes/stream"))
+    if method == Method::GET {
+        return matches!(path, "/api/drive/download" | "/api/drive/changes/stream");
+    }
+    method == Method::POST
+        && matches!(
+            path,
+            "/api/drive/context"
+                | "/api/drive/list"
+                | "/api/drive/details"
+                | "/api/drive/read"
+                | "/api/drive/open"
+                | "/api/drive/create"
+                | "/api/drive/rename"
+                | "/api/drive/move"
+                | "/api/drive/trash"
+                | "/api/drive/restore"
+                | "/api/drive/upload_begin"
+                | "/api/drive/upload_status"
+                | "/api/drive/upload_chunk"
+                | "/api/drive/upload_finish"
+                | "/api/drive/upload_cancel"
+                | "/api/drive/changes"
+                | "/api/library/read"
+                | "/api/library/history"
+                | "/api/library/compare"
+                | "/api/library/read_revision"
+                | "/api/library/branch_create"
+                | "/api/v1/documents/read"
+                | "/api/v1/documents/history"
+        )
 }
 pub(super) fn device_token(
     headers: &HeaderMap,

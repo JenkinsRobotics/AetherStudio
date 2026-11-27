@@ -481,7 +481,7 @@ async fn sync_token_reaches_drive_library_and_documents_as_the_user() {
         200
     );
     assert_eq!(
-        sync_post(&f, &t, "/api/v1/documents/list", json!({"limit":10}))
+        sync_post(&f, &t, "/api/v1/documents/read", json!({"id":"mine"}))
             .await
             .status(),
         200
@@ -512,6 +512,15 @@ async fn sync_token_is_refused_off_the_drive_routes() {
         (Method::GET, "/api/library/changes?app=drive&id=x"),
         (Method::POST, "/mcp"),
         (Method::GET, "/api/drive/list"),
+        (Method::POST, "/api/drive/grant"),
+        (Method::POST, "/api/drive/link_create"),
+        (Method::POST, "/api/drive/administration"),
+        (Method::POST, "/api/drive/sync_devices"),
+        (Method::POST, "/api/drive/sync_device_revoke"),
+        (Method::POST, "/api/library/save"),
+        (Method::POST, "/api/v1/documents/mutate"),
+        (Method::POST, "/api/v1/documents/grant"),
+        (Method::POST, "/api/v1/documents/list"),
     ] {
         let r = bearer(&f, method.clone(), path, &t)
             .header("content-type", "application/json")
