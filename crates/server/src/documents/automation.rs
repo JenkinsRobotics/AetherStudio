@@ -109,6 +109,7 @@ impl Documents {
         session: &str,
         request: &str,
         resource: &str,
+        drive: &str,
         action: &str,
         input: Option<&AgentConnectionInput>,
     ) -> Result<Value> {
@@ -122,13 +123,19 @@ impl Documents {
         let user = self.begin(&tx, session, false).await?;
         let consent = self
             .identity
-            .oauth_consent_in(&tx, session, request, resource)
+            .oauth_consent_in(&tx, session, request, &[resource, drive])
             .await?;
+        let sync = consent.resource == drive;
         let apps = self.allowed_apps(&tx, &user, APPS).await?;
         let result = match action {
-            "read" => json!({"request":consent,"apps":apps}),
+            "read" => {
+                json!({"request":consent,"apps":apps,"kind":if sync {"drive_sync"} else {"agent"}})
+            }
             "deny" => {
-                json!({"redirect":self.identity.complete_oauth_in(&tx, session, request, resource, None).await?})
+                json!({"redirect":self.identity.complete_oauth_in(&tx, session, request, &consent.resource, None).await?})
+            }
+            "approve" if sync => {
+                json!({"redirect":self.identity.approve_sync_in(&tx, session, request, drive).await?})
             }
             "approve" => {
                 let input = input.ok_or(Error::Invalid)?;

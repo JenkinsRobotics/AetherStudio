@@ -197,7 +197,7 @@ async fn preferences_schema_upgrade_preserves_v1_and_refuses_unknown_or_corrupt_
         "{:x}",
         Sha256::digest(include_str!("../../../identity/src/schema.sql"))
     );
-    f.sql(&format!("DROP TABLE IF EXISTS aether_access.live_editor_calls; DROP TABLE aether_identity.oauth_grants, aether_identity.oauth_requests, aether_identity.oauth_clients, aether_identity.agent_connections; DROP TABLE aether_identity.preferences; UPDATE aether_identity.schema_state SET version=1,checksum='{checksum}'")).await;
+    f.sql(&format!("DROP TABLE IF EXISTS aether_access.live_editor_calls; DROP TABLE aether_identity.sync_devices; DROP TABLE aether_identity.oauth_grants, aether_identity.oauth_requests, aether_identity.oauth_clients, aether_identity.agent_connections; DROP TABLE aether_identity.preferences; UPDATE aether_identity.schema_state SET version=1,checksum='{checksum}'")).await;
     assert!(matches!(
         f.identity.check_schema().await,
         Err(IdentityError::Incompatible)
@@ -227,7 +227,7 @@ async fn preferences_schema_upgrade_preserves_v1_and_refuses_unknown_or_corrupt_
         Err(IdentityError::Incompatible)
     ));
     // Failed upgrade rolls back the marker and leaves credentials/sessions intact.
-    f.sql(&format!("DROP TABLE IF EXISTS aether_access.live_editor_calls; DROP TABLE aether_identity.oauth_grants, aether_identity.oauth_requests, aether_identity.oauth_clients, aether_identity.agent_connections; DROP TABLE aether_identity.preferences; UPDATE aether_identity.schema_state SET version=1,checksum='{checksum}'; CREATE VIEW aether_identity.preferences AS SELECT 1 AS conflict")).await;
+    f.sql(&format!("DROP TABLE IF EXISTS aether_access.live_editor_calls; DROP TABLE aether_identity.sync_devices; DROP TABLE aether_identity.oauth_grants, aether_identity.oauth_requests, aether_identity.oauth_clients, aether_identity.agent_connections; DROP TABLE aether_identity.preferences; UPDATE aether_identity.schema_state SET version=1,checksum='{checksum}'; CREATE VIEW aether_identity.preferences AS SELECT 1 AS conflict")).await;
     assert!(f.identity.migrate().await.is_err());
     let version: i32 = f
         .pool

@@ -1,0 +1,368 @@
+//! Desktop sync device grant: OAuth `/drive` resource, refreshing tokens, revocation.
+use super::mcp_access::{CALLBACK, VERIFIER, consent, exchange, response_json};
+use super::*;
+use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
+
+const NAME: &str = "Aether Drive \u{2014} Alice MacBook";
+
+async fn register(f: &Fixture, name: &str) -> String {
+    response_json(f.client.post(format!("{}/oauth/register",f.url)).json(&json!({"client_name":name,"redirect_uris":[CALLBACK],"token_endpoint_auth_method":"none","grant_types":["authorization_code","refresh_token"]})).send().await.unwrap(),201).await["client_id"].as_str().unwrap().into()
+}
+async fn begin(f: &Fixture, client: &str, resource: &str) -> reqwest::Response {
+    let http = reqwest::Client::builder()
+        .no_proxy()
+        .redirect(reqwest::redirect::Policy::none())
+        .build()
+        .unwrap();
+    http.get(format!("{}/oauth/authorize", f.url))
+        .header("sec-fetch-site", "cross-site")
+        .query(&[
+            ("client_id", client),
+            ("redirect_uri", CALLBACK),
+            ("response_type", "code"),
+            ("resource", resource),
+            ("state", "s"),
+            ("code_challenge_method", "S256"),
+            (
+                "code_challenge",
+                &URL_SAFE_NO_PAD.encode(Sha256::digest(VERIFIER)),
+            ),
+        ])
+        .send()
+        .await
+        .unwrap()
+}
+async fn request(f: &Fixture, client: &str) -> String {
+    let response = begin(f, client, &format!("{}/drive", f.url)).await;
+    assert_eq!(response.status(), 303);
+    let url = reqwest::Url::parse(response.headers()["location"].to_str().unwrap()).unwrap();
+    url.query_pairs()
+        .find(|(k, _)| k == "agent-connect")
+        .unwrap()
+        .1
+        .into()
+}
+async fn approve(f: &Fixture, user: &str, request: &str) -> reqwest::Response {
+    consent(f, user, "approve", request, None).await
+}
+fn code(approved: &Value) -> String {
+    reqwest::Url::parse(approved["redirect"].as_str().unwrap())
+        .unwrap()
+        .query_pairs()
+        .find(|(k, _)| k == "code")
+        .unwrap()
+        .1
+        .into()
+}
+async fn grant(f: &Fixture, client: &str) -> Value {
+    let request = request(f, client).await;
+    let approved = response_json(approve(f, "alice", &request).await, 200).await;
+    let body = json!({"grant_type":"authorization_code","client_id":client,"redirect_uri":CALLBACK,"resource":format!("{}/drive",f.url),"code":code(&approved),"code_verifier":VERIFIER});
+    response_json(exchange(f, body).await, 200).await
+}
+async fn refresh(f: &Fixture, client: &str, token: &str) -> reqwest::Response {
+    exchange(
+        f,
+        json!({"grant_type":"refresh_token","client_id":client,"refresh_token":token}),
+    )
+    .await
+}
+fn hex_after(value: &Value, key: &str, prefix: &str) -> bool {
+    let s = value[key].as_str().unwrap();
+    s.strip_prefix(prefix).is_some_and(|h| {
+        h.len() == 64
+            && h.bytes()
+                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+    })
+}
+async fn count(f: &Fixture, sql: &str) -> i64 {
+    f.pool
+        .get()
+        .await
+        .unwrap()
+        .query_one(sql, &[])
+        .await
+        .unwrap()
+        .get(0)
+}
+
+#[tokio::test]
+#[ignore = "disposable PostgreSQL"]
+async fn drive_sync_grant_issues_refreshing_device_tokens() {
+    let f = Fixture::new().await;
+    let client = register(&f, NAME).await;
+    let request = request(&f, &client).await;
+    let read = response_json(consent(&f, "alice", "read", &request, None).await, 200).await;
+    assert_eq!(read["kind"], "drive_sync");
+    let approved = response_json(approve(&f, "alice", &request).await, 200).await;
+    let body = json!({"grant_type":"authorization_code","client_id":client,"redirect_uri":CALLBACK,"resource":format!("{}/drive",f.url),"code":code(&approved),"code_verifier":VERIFIER});
+    let tokens = response_json(exchange(&f, body.clone()).await, 200).await;
+    assert_eq!(tokens["token_type"], "Bearer");
+    assert_eq!(tokens["expires_in"], 3600);
+    assert_eq!(tokens["scope"], "drive");
+    assert!(hex_after(&tokens, "access_token", "aether_sync_"));
+    assert!(hex_after(&tokens, "refresh_token", "aether_sync_refresh_"));
+    // The code is single use.
+    assert_eq!(exchange(&f, body).await.status(), 400);
+    let c = f.pool.get().await.unwrap();
+    let row = c
+        .query_one("SELECT name,id FROM aether_identity.sync_devices", &[])
+        .await
+        .unwrap();
+    assert_eq!(row.get::<_, String>(0), NAME);
+    assert!(row.get::<_, String>(1).starts_with("sync-"));
+    assert_eq!(
+        count(&f, "SELECT count(*) FROM aether_identity.agent_connections").await,
+        0
+    );
+    // The access token authenticates as alice; the refresh token never does.
+    let user = f
+        .identity
+        .authenticate(tokens["access_token"].as_str().unwrap())
+        .await
+        .unwrap();
+    assert_eq!(user.username, "alice");
+    assert!(
+        f.identity
+            .authenticate(tokens["refresh_token"].as_str().unwrap())
+            .await
+            .is_err()
+    );
+}
+
+#[tokio::test]
+#[ignore = "disposable PostgreSQL"]
+async fn drive_sync_refresh_rotates_and_refuses_replay() {
+    let f = Fixture::new().await;
+    let client = register(&f, NAME).await;
+    let other = register(&f, "Other client").await;
+    let first = grant(&f, &client).await;
+    let r1 = first["refresh_token"].as_str().unwrap();
+    let second = response_json(refresh(&f, &client, r1).await, 200).await;
+    let r2 = second["refresh_token"].as_str().unwrap();
+    assert_ne!(r1, r2);
+    assert!(hex_after(&second, "access_token", "aether_sync_"));
+    // The rotated-out access token stops working, the new one works.
+    assert!(
+        f.identity
+            .authenticate(first["access_token"].as_str().unwrap())
+            .await
+            .is_err()
+    );
+    f.identity
+        .authenticate(second["access_token"].as_str().unwrap())
+        .await
+        .unwrap();
+    let replay = refresh(&f, &client, r1).await;
+    assert_eq!(response_json(replay, 400).await["error"], "invalid_grant");
+    let third = response_json(refresh(&f, &client, r2).await, 200).await;
+    let r3 = third["refresh_token"].as_str().unwrap();
+    assert_eq!(refresh(&f, &other, r3).await.status(), 400);
+    // A refused attempt did not rotate: R3 still works for its own client.
+    assert_eq!(refresh(&f, &client, r3).await.status(), 200);
+}
+
+#[tokio::test]
+#[ignore = "disposable PostgreSQL"]
+async fn drive_sync_revoked_or_inactive_devices_cannot_refresh() {
+    let f = Fixture::new().await;
+    let first = register(&f, "First").await;
+    let tokens = grant(&f, &first).await;
+    f.sql("UPDATE aether_identity.sync_devices SET revoked=true")
+        .await;
+    assert_eq!(
+        refresh(&f, &first, tokens["refresh_token"].as_str().unwrap())
+            .await
+            .status(),
+        400
+    );
+    assert!(
+        f.identity
+            .authenticate(tokens["access_token"].as_str().unwrap())
+            .await
+            .is_err()
+    );
+    let second = register(&f, "Second").await;
+    let tokens = grant(&f, &second).await;
+    f.sql("UPDATE aether_identity.users SET active=false WHERE id='alice'")
+        .await;
+    assert_eq!(
+        refresh(&f, &second, tokens["refresh_token"].as_str().unwrap())
+            .await
+            .status(),
+        400
+    );
+    assert!(
+        f.identity
+            .authenticate(tokens["access_token"].as_str().unwrap())
+            .await
+            .is_err()
+    );
+}
+
+#[tokio::test]
+#[ignore = "disposable PostgreSQL"]
+async fn drive_sync_devices_list_and_revoke_by_owner_or_admin() {
+    let f = Fixture::new().await;
+    let client = register(&f, NAME).await;
+    let tokens = grant(&f, &client).await;
+    let alice = f
+        .identity
+        .sync_devices(&token("alice"), false)
+        .await
+        .unwrap();
+    assert_eq!(alice.len(), 1);
+    assert_eq!(alice[0].name, NAME);
+    assert!(alice[0].active);
+    assert!(
+        f.identity
+            .sync_devices(&token("alice"), true)
+            .await
+            .is_err()
+    );
+    assert!(
+        f.identity
+            .sync_devices(&token("bob"), false)
+            .await
+            .unwrap()
+            .is_empty()
+    );
+    let id = alice[0].id.clone();
+    assert_eq!(
+        f.identity
+            .sync_devices(&token("admin"), true)
+            .await
+            .unwrap()
+            .len(),
+        1
+    );
+    assert!(
+        f.identity
+            .revoke_sync_device(&token("bob"), &id)
+            .await
+            .is_err()
+    );
+    f.identity
+        .revoke_sync_device(&token("alice"), &id)
+        .await
+        .unwrap();
+    assert!(
+        f.identity
+            .authenticate(tokens["access_token"].as_str().unwrap())
+            .await
+            .is_err()
+    );
+    assert_eq!(
+        refresh(&f, &client, tokens["refresh_token"].as_str().unwrap())
+            .await
+            .status(),
+        400
+    );
+    assert_eq!(
+        count(
+            &f,
+            "SELECT count(*) FROM aether_identity.audit WHERE action='sync_device_revoked'"
+        )
+        .await,
+        1
+    );
+}
+
+#[tokio::test]
+#[ignore = "disposable PostgreSQL"]
+async fn drive_sync_device_cap_is_32() {
+    let f = Fixture::new().await;
+    let client = register(&f, NAME).await;
+    for _ in 0..32 {
+        let request = request(&f, &client).await;
+        response_json(approve(&f, "alice", &request).await, 200).await;
+    }
+    let request = request(&f, &client).await;
+    let refused = approve(&f, "alice", &request).await;
+    assert!(
+        (400..500).contains(&refused.status().as_u16()),
+        "{}",
+        refused.status()
+    );
+    assert_eq!(
+        count(&f, "SELECT count(*) FROM aether_identity.sync_devices").await,
+        32
+    );
+}
+
+#[tokio::test]
+#[ignore = "disposable PostgreSQL"]
+async fn mcp_resource_still_issues_agent_grants() {
+    use super::mcp_access as mcp;
+    let f = Fixture::new().await;
+    let client = mcp::register(&f).await;
+    let request = mcp::begin(&f, &client).await;
+    let read = response_json(consent(&f, "alice", "read", &request, None).await, 200).await;
+    assert_eq!(read["kind"], "agent");
+    let code = mcp::approve(&f, &request, false).await;
+    let tokens = response_json(
+        exchange(&f, mcp::exchange_body(&f, &client, &code)).await,
+        200,
+    )
+    .await;
+    assert!(tokens.get("refresh_token").is_none());
+    assert_eq!(tokens["scope"], "aether");
+    assert!(
+        tokens["access_token"]
+            .as_str()
+            .unwrap()
+            .starts_with("aether_mcp_")
+    );
+    assert_eq!(
+        count(&f, "SELECT count(*) FROM aether_identity.sync_devices").await,
+        0
+    );
+    assert_eq!(
+        count(&f, "SELECT count(*) FROM aether_identity.agent_connections").await,
+        1
+    );
+}
+
+#[tokio::test]
+#[ignore = "disposable PostgreSQL"]
+async fn identity_upgrade_from_schema5_adds_sync_devices() {
+    let f = Fixture::new().await;
+    let client = register(&f, NAME).await;
+    grant(&f, &client).await;
+    f.sql("DROP TABLE aether_identity.sync_devices; ALTER TABLE aether_identity.oauth_requests DROP COLUMN device_id").await;
+    let previous = format!(
+        "{}{}{}{}{}",
+        include_str!("../../../identity/src/schema.sql"),
+        include_str!("../../../identity/src/schema2.sql"),
+        include_str!("../../../identity/src/schema3.sql"),
+        include_str!("../../../identity/src/schema4.sql"),
+        include_str!("../../../identity/src/schema5.sql")
+    );
+    f.pool
+        .get()
+        .await
+        .unwrap()
+        .execute(
+            "UPDATE aether_identity.schema_state SET version=5,checksum=$1",
+            &[&format!("{:x}", Sha256::digest(previous))],
+        )
+        .await
+        .unwrap();
+    assert!(f.identity.check_schema().await.is_err());
+    f.identity.migrate().await.unwrap();
+    f.identity.migrate().await.unwrap();
+    f.identity.check_schema().await.unwrap();
+    assert_eq!(
+        count(
+            &f,
+            "SELECT version::bigint FROM aether_identity.schema_state"
+        )
+        .await,
+        6
+    );
+    assert_eq!(
+        count(&f, "SELECT count(*) FROM aether_identity.sync_devices").await,
+        0
+    );
+    f.identity.authenticate(&token("alice")).await.unwrap();
+}

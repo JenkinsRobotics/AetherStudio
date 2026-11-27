@@ -355,7 +355,7 @@ async fn native_automation_revocation_expiry_and_password_reset() {
 async fn native_automation_schema2_upgrade_preserves_documents_and_accounts() {
     let f = Fixture::new().await;
     let file = created(&f, "agent-upgrade").await;
-    f.sql("DROP TABLE aether_access.live_editor_calls; DROP TABLE aether_identity.oauth_grants, aether_identity.oauth_requests, aether_identity.oauth_clients, aether_identity.agent_connections").await;
+    f.sql("DROP TABLE aether_access.live_editor_calls; DROP TABLE aether_identity.sync_devices; DROP TABLE aether_identity.oauth_grants, aether_identity.oauth_requests, aether_identity.oauth_clients, aether_identity.agent_connections").await;
     let checksum = format!(
         "{:x}",
         Sha256::digest(

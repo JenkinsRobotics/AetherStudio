@@ -98,7 +98,7 @@ async fn service_schema3_upgrade_retains_existing_agent_authority() {
         )
         .await
         .unwrap();
-    f.sql("DROP TABLE aether_identity.oauth_grants, aether_identity.oauth_requests, aether_identity.oauth_clients; ALTER TABLE aether_identity.agent_connections DROP COLUMN kind CASCADE")
+    f.sql("DROP TABLE aether_identity.sync_devices; DROP TABLE aether_identity.oauth_grants, aether_identity.oauth_requests, aether_identity.oauth_clients; ALTER TABLE aether_identity.agent_connections DROP COLUMN kind CASCADE")
         .await;
     let checksum = format!(
         "{:x}",

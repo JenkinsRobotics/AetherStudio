@@ -1,18 +1,18 @@
 use super::*;
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
-const CALLBACK: &str = "http://127.0.0.1:54321/callback";
-const VERIFIER: &str = "aether-fixture-verifier-012345678901234567890123456789";
+pub(super) const CALLBACK: &str = "http://127.0.0.1:54321/callback";
+pub(super) const VERIFIER: &str = "aether-fixture-verifier-012345678901234567890123456789";
 
-async fn response_json(response: reqwest::Response, expected: u16) -> Value {
+pub(super) async fn response_json(response: reqwest::Response, expected: u16) -> Value {
     let status = response.status();
     let value: Value = response.json().await.unwrap();
     assert_eq!(status, expected, "{value}");
     value
 }
-async fn register(f: &Fixture) -> String {
+pub(super) async fn register(f: &Fixture) -> String {
     response_json(f.client.post(format!("{}/oauth/register",f.url)).json(&json!({"client_name":"Fixture assistant","redirect_uris":[CALLBACK],"token_endpoint_auth_method":"none","grant_types":["authorization_code"]})).send().await.unwrap(),201).await["client_id"].as_str().unwrap().into()
 }
-fn authorization(f: &Fixture, client: &str) -> Vec<(String, String)> {
+pub(super) fn authorization(f: &Fixture, client: &str) -> Vec<(String, String)> {
     [
         ("client_id", client.to_string()),
         ("redirect_uri", CALLBACK.into()),
@@ -29,7 +29,7 @@ fn authorization(f: &Fixture, client: &str) -> Vec<(String, String)> {
     .map(|(k, v)| (k.into(), v))
     .collect()
 }
-async fn begin(f: &Fixture, client: &str) -> String {
+pub(super) async fn begin(f: &Fixture, client: &str) -> String {
     let http = reqwest::Client::builder()
         .no_proxy()
         .redirect(reqwest::redirect::Policy::none())
@@ -50,7 +50,7 @@ async fn begin(f: &Fixture, client: &str) -> String {
         .1
         .into()
 }
-async fn consent(
+pub(super) async fn consent(
     f: &Fixture,
     user: &str,
     action: &str,
@@ -66,7 +66,7 @@ async fn consent(
         .await
         .unwrap()
 }
-async fn approve(f: &Fixture, request: &str, write: bool) -> String {
+pub(super) async fn approve(f: &Fixture, request: &str, write: bool) -> String {
     let value=response_json(consent(f,"alice","approve",request,Some(json!({"label":"ignored","apps":["map"],"can_write":write,"can_edit_content":write,"lifetime_hours":1}))).await,200).await;
     let url = reqwest::Url::parse(value["redirect"].as_str().unwrap()).unwrap();
     assert_eq!(
@@ -79,10 +79,10 @@ async fn approve(f: &Fixture, request: &str, write: bool) -> String {
         .1
         .into()
 }
-fn exchange_body(f: &Fixture, client: &str, code: &str) -> Value {
+pub(super) fn exchange_body(f: &Fixture, client: &str, code: &str) -> Value {
     json!({"grant_type":"authorization_code","client_id":client,"redirect_uri":CALLBACK,"resource":format!("{}/mcp",f.url),"code":code,"code_verifier":VERIFIER})
 }
-async fn exchange(f: &Fixture, body: Value) -> reqwest::Response {
+pub(super) async fn exchange(f: &Fixture, body: Value) -> reqwest::Response {
     f.client
         .post(format!("{}/oauth/token", f.url))
         .form(&body)
@@ -396,7 +396,7 @@ async fn identity_upgrade_preserves_existing_users_sessions_and_agent_grants() {
         )
         .await
         .unwrap();
-    f.sql("DROP TABLE aether_identity.oauth_grants, aether_identity.oauth_requests, aether_identity.oauth_clients").await;
+    f.sql("DROP TABLE aether_identity.sync_devices; DROP TABLE aether_identity.oauth_grants, aether_identity.oauth_requests, aether_identity.oauth_clients").await;
     let previous = format!(
         "{}{}{}{}",
         include_str!("../../../identity/src/schema.sql"),

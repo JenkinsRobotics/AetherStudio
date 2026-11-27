@@ -1,5 +1,6 @@
 //! Public OAuth clients: authorization code + S256, exact redirects and audience.
-//! No provider passwords, client secrets, refresh tokens or network URL fetching.
+//! No provider passwords, client secrets or network URL fetching. Refresh tokens
+//! exist only for desktop sync devices (see `sync_devices`).
 use super::*;
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
 use sha2::{Digest, Sha256};
@@ -19,7 +20,7 @@ pub struct Client {
     pub client_name: String,
     pub redirect_uris: Vec<String>,
     pub token_endpoint_auth_method: &'static str,
-    pub grant_types: [&'static str; 1],
+    pub grant_types: Vec<&'static str>,
     pub response_types: [&'static str; 1],
 }
 #[derive(Deserialize)]
@@ -40,10 +41,23 @@ pub struct Authorization {
 pub struct Exchange {
     pub grant_type: String,
     pub client_id: String,
+    #[serde(default)]
     pub redirect_uri: String,
+    #[serde(default)]
     pub code: String,
+    #[serde(default)]
     pub code_verifier: String,
+    #[serde(default)]
     pub resource: String,
+    #[serde(default)]
+    pub refresh_token: String,
+}
+/// A token response. Only sync devices get a refresh token.
+pub struct Tokens {
+    pub access: Secret,
+    pub refresh: Option<Secret>,
+    pub expires_in: i64,
+    pub scope: &'static str,
 }
 #[derive(Serialize)]
 pub struct Consent {
@@ -69,10 +83,13 @@ pub fn valid_redirect(raw: &str) -> bool {
             .query_pairs()
             .any(|(k, _)| matches!(k.as_ref(), "code" | "state" | "error"))
 }
-fn valid_id(id: &str) -> bool {
+pub(crate) fn valid_id(id: &str) -> bool {
     id.len() == 64 && id.bytes().all(|b| b.is_ascii_hexdigit())
 }
-fn callback(redirect: &str, state: &str, code: Option<&str>) -> Result<String> {
+pub(crate) fn challenge(verifier: &str) -> String {
+    URL_SAFE_NO_PAD.encode(Sha256::digest(verifier.as_bytes()))
+}
+pub(crate) fn callback(redirect: &str, state: &str, code: Option<&str>) -> Result<String> {
     let mut url = Url::parse(redirect).map_err(|_| Error::InvalidInput)?;
     {
         let mut query = url.query_pairs_mut();
@@ -99,10 +116,9 @@ impl Identity {
                 .token_endpoint_auth_method
                 .as_deref()
                 .is_some_and(|s| s != "none")
-            || input
-                .grant_types
-                .as_ref()
-                .is_some_and(|v| v != &["authorization_code"])
+            || input.grant_types.as_ref().is_some_and(|v| {
+                v != &["authorization_code"] && v != &["authorization_code", "refresh_token"]
+            })
             || input
                 .response_types
                 .as_ref()
@@ -110,6 +126,7 @@ impl Identity {
         {
             return Err(Error::InvalidInput);
         }
+        let refreshing = input.grant_types.as_ref().is_some_and(|v| v.len() == 2);
         let mut c = self.client().await?;
         let tx = c
             .build_transaction()
@@ -137,13 +154,22 @@ impl Identity {
             client_name: name.into(),
             redirect_uris: input.redirect_uris,
             token_endpoint_auth_method: "none",
-            grant_types: ["authorization_code"],
+            grant_types: if refreshing {
+                vec!["authorization_code", "refresh_token"]
+            } else {
+                vec!["authorization_code"]
+            },
             response_types: ["code"],
         })
     }
-    pub async fn begin_oauth(&self, request: &Authorization, resource: &str) -> Result<String> {
+    pub async fn begin_oauth(
+        &self,
+        request: &Authorization,
+        mcp: &str,
+        drive: &str,
+    ) -> Result<String> {
         if !valid_id(&request.client_id)
-            || request.resource != resource
+            || request.resource != mcp && request.resource != drive
             || request.response_type != "code"
             || request.code_challenge_method != "S256"
             || request.code_challenge.len() != 43
@@ -189,13 +215,13 @@ impl Identity {
         tx: &Transaction<'_>,
         session: &str,
         id: &str,
-        resource: &str,
+        resources: &[&str],
     ) -> Result<Consent> {
         if !valid_id(id) {
             return Err(Error::InvalidInput);
         }
         let user = self.authorize_transaction(tx, session).await?;
-        let row = tx.query_opt("UPDATE aether_identity.oauth_requests r SET owner_id=$3 FROM aether_identity.oauth_clients c WHERE r.tenant=$1 AND r.id_hash=$2 AND r.resource=$4 AND r.expires>clock_timestamp() AND r.grant_id IS NULL AND (r.owner_id IS NULL OR r.owner_id=$3) AND c.tenant=r.tenant AND c.id=r.client_id RETURNING c.name,r.redirect_uri,r.resource", &[&self.tenant,&sha256(id.as_bytes()),&user.id,&resource]).await.map_err(pg)?.ok_or(Error::Forbidden)?;
+        let row = tx.query_opt("UPDATE aether_identity.oauth_requests r SET owner_id=$3 FROM aether_identity.oauth_clients c WHERE r.tenant=$1 AND r.id_hash=$2 AND r.resource=ANY($4) AND r.expires>clock_timestamp() AND r.grant_id IS NULL AND (r.owner_id IS NULL OR r.owner_id=$3) AND c.tenant=r.tenant AND c.id=r.client_id RETURNING c.name,r.redirect_uri,r.resource", &[&self.tenant,&sha256(id.as_bytes()),&user.id,&resources]).await.map_err(pg)?.ok_or(Error::Forbidden)?;
         Ok(Consent {
             client_name: row.get(0),
             redirect_uri: row.get(1),
@@ -210,7 +236,7 @@ impl Identity {
         resource: &str,
         grant_id: Option<&str>,
     ) -> Result<String> {
-        let consent = self.oauth_consent_in(tx, session, id, resource).await?;
+        let consent = self.oauth_consent_in(tx, session, id, &[resource]).await?;
         let hash = sha256(id.as_bytes());
         let row = tx.query_one("SELECT state,client_id FROM aether_identity.oauth_requests WHERE tenant=$1 AND id_hash=$2", &[&self.tenant,&hash]).await.map_err(pg)?;
         let state: String = row.get(0);
@@ -229,9 +255,17 @@ impl Identity {
             callback(&consent.redirect_uri, &state, None)
         }
     }
-    pub async fn exchange_oauth(&self, input: &Exchange, resource: &str) -> Result<(Secret, i64)> {
+    pub async fn exchange_oauth(
+        &self,
+        input: &Exchange,
+        resource: &str,
+        drive: &str,
+    ) -> Result<Tokens> {
+        if input.grant_type == "refresh_token" {
+            return self.refresh_sync(input).await;
+        }
         if input.grant_type != "authorization_code"
-            || input.resource != resource
+            || input.resource != resource && input.resource != drive
             || !valid_id(&input.code)
             || !valid_id(&input.client_id)
             || !(43..=128).contains(&input.code_verifier.len())
@@ -242,7 +276,10 @@ impl Identity {
         {
             return Err(Error::Unauthorized);
         }
-        let challenge = URL_SAFE_NO_PAD.encode(Sha256::digest(input.code_verifier.as_bytes()));
+        if input.resource == drive {
+            return self.exchange_sync(input, drive).await;
+        }
+        let challenge = challenge(&input.code_verifier);
         let mut c = self.client().await?;
         let tx = c
             .build_transaction()
@@ -270,7 +307,12 @@ impl Identity {
         .await
         .map_err(pg)?;
         commit(tx).await?;
-        Ok((token, row.get(1)))
+        Ok(Tokens {
+            access: token,
+            refresh: None,
+            expires_in: row.get(1),
+            scope: "aether",
+        })
     }
     pub async fn authorize_mcp(&self, token: &str, resource: &str) -> Result<()> {
         let mut c = self.client().await?;

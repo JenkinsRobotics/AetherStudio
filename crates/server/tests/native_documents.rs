@@ -86,6 +86,8 @@ mod drive_provisioning;
 mod drive_recycle;
 #[path = "native_documents/drive_sharing.rs"]
 mod drive_sharing;
+#[path = "native_documents/drive_sync_access.rs"]
+mod drive_sync_access;
 #[path = "native_documents/file_favorites.rs"]
 mod file_favorites;
 #[path = "native_documents/frontends.rs"]

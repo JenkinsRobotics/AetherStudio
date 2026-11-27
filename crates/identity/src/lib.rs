@@ -12,7 +12,9 @@ mod recovery;
 pub use recovery::RecoveryDelivery;
 mod sessions;
 mod status;
+mod sync_devices;
 pub use status::SessionStatus;
+pub use sync_devices::SyncDevice;
 
 use deadpool_postgres::Pool;
 use password::{random_hex, sha256};
@@ -28,8 +30,9 @@ const SCHEMA2: &str = include_str!("schema2.sql");
 const SCHEMA3: &str = include_str!("schema3.sql");
 const SCHEMA4: &str = include_str!("schema4.sql");
 const SCHEMA5: &str = include_str!("schema5.sql");
+const SCHEMA6: &str = include_str!("schema6.sql");
 fn schema_checksum() -> String {
-    sha256(format!("{SCHEMA}{SCHEMA2}{SCHEMA3}{SCHEMA4}{SCHEMA5}").as_bytes())
+    sha256(format!("{SCHEMA}{SCHEMA2}{SCHEMA3}{SCHEMA4}{SCHEMA5}{SCHEMA6}").as_bytes())
 }
 const USER_COLUMNS: &str =
     "u.id,u.username,u.role,u.active,u.must_change,u.full_name,u.email,u.email_verified";
@@ -247,7 +250,7 @@ impl Identity {
                 .await
                 .map_err(pg)?;
             if rows.len() != 1
-                || !matches!(rows[0].get::<_, i32>(0), 1..=5)
+                || !matches!(rows[0].get::<_, i32>(0), 1..=6)
                 || rows[0].get::<_, String>(1)
                     != if rows[0].get::<_, i32>(0) == 1 {
                         checksum.clone()
@@ -257,6 +260,8 @@ impl Identity {
                         sha256(format!("{SCHEMA}{SCHEMA2}{SCHEMA3}").as_bytes())
                     } else if rows[0].get::<_, i32>(0) == 4 {
                         sha256(format!("{SCHEMA}{SCHEMA2}{SCHEMA3}{SCHEMA4}").as_bytes())
+                    } else if rows[0].get::<_, i32>(0) == 5 {
+                        sha256(format!("{SCHEMA}{SCHEMA2}{SCHEMA3}{SCHEMA4}{SCHEMA5}").as_bytes())
                     } else {
                         schema_checksum()
                     }
@@ -310,6 +315,17 @@ impl Identity {
             tx.batch_execute(SCHEMA5).await.map_err(pg)?;
             tx.execute(
                 "UPDATE aether_identity.schema_state SET version=5,checksum=$1",
+                &[&sha256(
+                    format!("{SCHEMA}{SCHEMA2}{SCHEMA3}{SCHEMA4}{SCHEMA5}").as_bytes(),
+                )],
+            )
+            .await
+            .map_err(pg)?;
+        }
+        if version <= 5 {
+            tx.batch_execute(SCHEMA6).await.map_err(pg)?;
+            tx.execute(
+                "UPDATE aether_identity.schema_state SET version=6,checksum=$1",
                 &[&schema_checksum()],
             )
             .await
@@ -339,7 +355,7 @@ impl Identity {
             .await
             .map_err(pg)?;
         if rows.len() != 1
-            || rows[0].get::<_, i32>(0) != 5
+            || rows[0].get::<_, i32>(0) != 6
             || rows[0].get::<_, String>(1) != schema_checksum()
         {
             return Err(Error::Incompatible);
@@ -396,6 +412,12 @@ impl Identity {
     async fn revoke(&self, tx: &Transaction<'_>, target: &str) -> Result<()> {
         tx.execute("UPDATE aether_identity.agent_connections SET revoked=true WHERE tenant=$1 AND user_id=$2", &[&self.tenant,&target]).await.map_err(pg)?;
         tx.execute(
+            "UPDATE aether_identity.sync_devices SET revoked=true WHERE tenant=$1 AND user_id=$2",
+            &[&self.tenant, &target],
+        )
+        .await
+        .map_err(pg)?;
+        tx.execute(
             "DELETE FROM aether_identity.sessions WHERE tenant=$1 AND user_id=$2",
             &[&self.tenant, &target],
         )
@@ -417,6 +439,13 @@ impl Identity {
     async fn user<C: GenericClient + Sync>(&self, c: &C, token: &str) -> Result<User> {
         if token.is_empty() || token.len() > 256 {
             return Err(Error::Unauthorized);
+        }
+        if token.starts_with(sync_devices::ACCESS_PREFIX) {
+            return self
+                .sync_device_in(c, token)
+                .await?
+                .map(|(user, _)| user)
+                .ok_or(Error::Unauthorized);
         }
         let sql = format!(
             "SELECT {USER_COLUMNS} FROM aether_identity.users u JOIN aether_identity.sessions s ON s.tenant=u.tenant AND s.user_id=u.id WHERE u.tenant=$1 AND s.token_hash=$2 AND s.expires>clock_timestamp() AND u.active"
