@@ -120,6 +120,8 @@ impl Documents {
             };
             result["from_blob"] = blob(&a)?;
             result["to_blob"] = blob(&b)?;
+            // Drive identity is the file digest, not the stored bytes.
+            result["same_content"] = json!(result["from_blob"] == result["to_blob"]);
         } else {
             result["content_diff"] = content_diff(&a, &b);
             result["features"] = feature_diff(&a, &b).unwrap_or(Value::Null);

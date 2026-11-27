@@ -163,7 +163,7 @@ From [PDM versioning](dev/docs/roadmap/PDM_Versioning.md):
 - [ ] Branch-per-editor sessions with explicit commit/merge.
 - [ ] Live co-editing via engine-mediated operations.
 - [ ] Geometric three-way merge (owning engine's job; host merge refuses today).
-- [ ] Drive files share the revision/branch model: history, compare, named versions, restore and branches for every file, merge whole-content (`source`/`target`). Landed on branch `claude/drive-every-file-history`, not released; qualification is red: `postgres_check --documents-only` gave 400 passed, 17 failed, all 17 also fail on base 15948bd in the same environment (not caused by this branch), and every Drive suite passes. Host release with schema 28 pending; evidence in `.superpowers/sdd/2026-11-26-drive-every-file-history/task-5-report.md`.
+- [ ] Drive files share the revision/branch model: see the §4 Drive entry "History and branches for every Drive file".
 - [ ] Project-package branching once the `.aether` workspace contract lands.
 - [ ] Approvals: review/release workflows with audit history (README roadmap).
 - [ ] Cross-application references, starting from one concrete Map/CAD workflow
@@ -176,7 +176,7 @@ Initial-release review 2026-10-19 (`dev/docs/reality/Drive_Release_Readiness_202
 - [x] Batch move/copy explicit outcomes, stable request IDs, retry-failed-only.
 - [x] Built-frontend browser acceptance passes; harness updated for UI172 (2026-10-19).
 - [x] Agents may move, copy and recycle Drive files (Jonathan, 2026-10-19).
-- [ ] History and branches for every Drive file; uploads can replace native documents and target a branch (schema 28 `aether_access.uploads.branch`). Landed on branch `claude/drive-every-file-history`, not released; `postgres_check --documents-only` is red (400 passed, 17 failed, the same 17 fail on base 15948bd, none caused by this branch), Drive-history, uploads and branches suites pass. Host release with schema 28 pending; see task-5-report.md.
+- [ ] History and branches for every Drive file (history, compare, named versions, restore, whole-content merge; uploads can replace native documents and target a branch, schema 28 `aether_access.uploads.branch`). Server work done, not released. `postgres_check --documents-only` is red: branch 400 passed / 17 failed; base 15948bd in the same environment 383 passed / 24 failed; no failure appears only on this branch. The Drive history, uploads and branches suites pass. Still pending: a full harness run in a complete environment (FreeCAD, sibling repos, built frontends) and a host release with schema 28.
 - [ ] Server pagination for search/shared/trash and very large folders.
 - [ ] Split `DriveHome.tsx`; folder-upload batch recovery; 1k/10k measurements.
 

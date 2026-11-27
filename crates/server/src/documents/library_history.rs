@@ -166,7 +166,21 @@ impl Documents {
                 None => "Main",
                 Some(id) => labels.get(id).ok_or(Error::Incompatible)?.as_str(),
             };
-            let mut row = json!({"revision":r.revision,"name":r.name,"saved":saved,"event":r.event,"note":note,"blob_hash":r.content_sha256,"branch":branch,"parent_revision":parent,"merge_parent_revision":r.merge_parent_revision,"author":author});
+            // Drive identity is the file digest, not the stored descriptor hash.
+            let (blob_hash, size) = if app == "drive" {
+                let old = self.store.read_in(tx, scope, id, Some(r.revision)).await?;
+                let bytes = STANDARD
+                    .decode(&old.content_base64)
+                    .map_err(|_| Error::Incompatible)?;
+                let (sha, size) = super::super::download::drive_blob(&bytes)?;
+                (sha, Some(size))
+            } else {
+                (r.content_sha256.clone(), None)
+            };
+            let mut row = json!({"revision":r.revision,"name":r.name,"saved":saved,"event":r.event,"note":note,"blob_hash":blob_hash,"branch":branch,"parent_revision":parent,"merge_parent_revision":r.merge_parent_revision,"author":author});
+            if let Some(size) = size {
+                row["size"] = json!(size);
+            }
             if let Some(id) = &r.branch_id {
                 row["branch_id"] = json!(id);
             }

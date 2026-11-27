@@ -212,11 +212,11 @@ async fn library_save_and_read_stay_refused_for_drive_files() {
             json!({"app":"drive","id":id,"operation_id":"forge","expected_revision":1,"data_base64":forged}),
         )
         .await;
-    assert!(!save.status().is_success(), "{}", save.status());
+    assert_eq!(save.status(), 501);
     let read = f
         .library("alice", "read", json!({"app":"drive","id":id}))
         .await;
-    assert!(!read.status().is_success(), "{}", read.status());
+    assert_eq!(read.status(), 501);
 }
 
 #[tokio::test]
@@ -403,8 +403,12 @@ async fn drive_file_branches_upload_merge_and_conflict() {
     .await;
     // Main moving while a branch upload is open does not stale the branch upload.
     upload(&f, "main-edit", b"main-edit", Some((id, main as u32))).await;
-    let main = lib(&f, "alice", "history", json!({"app":"drive","id":id})).await["branches"][0]
-        ["head_revision"]
+    let main = lib(&f, "alice", "history", json!({"app":"drive","id":id})).await["branches"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|b| b["name"] == "Main")
+        .unwrap()["head_revision"]
         .as_u64()
         .unwrap();
     assert_eq!(finish(&f, &c_edit).await.status(), 200);
@@ -470,7 +474,7 @@ async fn stale_branch_upload_conflicts_without_a_revision() {
         json!({"app":"drive","id":id,"operation_id":"delete-b","branch":b,"expected_revision":2,"expected_main_revision":1,"force":true}),
     )
     .await;
-    assert!(!finish(&f, &late).await.status().is_success());
+    assert_eq!(finish(&f, &late).await.status(), 404);
     assert_eq!(revision_count(&f, "drive", id).await, 2);
     assert_eq!(current(&f, id).await, b"base");
 }
@@ -550,7 +554,69 @@ async fn branch_save_cannot_forge_a_drive_descriptor() {
             json!({"app":"drive","id":id,"operation_id":"forge","branch":b,"expected_revision":1,"data_base64":forged}),
         )
         .await;
-    assert!(!save.status().is_success(), "{}", save.status());
+    assert_eq!(save.status(), 501);
     assert_eq!(branch_head(&f, "drive", id, &b).await, 1);
     assert_eq!(revision_count(&f, "drive", id).await, 1);
+}
+
+#[tokio::test]
+#[ignore = "disposable PostgreSQL runner"]
+async fn uploaded_revisions_list_the_file_digest_not_the_descriptor_hash() {
+    let f = Fixture::new().await;
+    let id = upload(&f, "one", b"one", None).await["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    upload(&f, "two", b"two!", Some((&id, 1))).await;
+    let history = lib(&f, "alice", "history", json!({"app":"drive","id":id})).await;
+    for (revision, bytes) in [(1u64, &b"one"[..]), (2, &b"two!"[..])] {
+        let row = history["revisions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|r| r["revision"] == revision)
+            .unwrap();
+        assert_eq!(row["blob_hash"], sha(bytes));
+        let read = lib(
+            &f,
+            "alice",
+            "read_revision",
+            json!({"app":"drive","id":id,"revision":revision}),
+        )
+        .await;
+        assert_eq!(row["blob_hash"], read["sha256"]);
+    }
+}
+
+#[tokio::test]
+#[ignore = "disposable PostgreSQL runner"]
+async fn compare_is_the_same_content_when_the_file_bytes_match() {
+    let f = Fixture::new().await;
+    f.docs
+        .mutate(&token("alice"), &mutation(json!({"operation_id":"enroll","document_id":"existing","change":{"kind":"create","app":"map","name":"Existing","content_base64":"e30="}})))
+        .await
+        .unwrap();
+    let id = drive(
+        &f,
+        "create",
+        json!({"operation_id":"text","kind":"file","app":"drive","name":"Text.txt","data_base64":STANDARD.encode(b"Same")}),
+    )
+    .await["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    // Inline revision 1 and uploaded revision 2 hold the same file bytes.
+    upload(&f, "same", b"Same", Some((&id, 1))).await;
+    upload(&f, "same-again", b"Same", Some((&id, 2))).await;
+    for (from, to) in [(1, 2), (2, 3)] {
+        let compare = lib(
+            &f,
+            "alice",
+            "compare",
+            json!({"app":"drive","id":id,"from":from,"to":to}),
+        )
+        .await;
+        assert_eq!(compare["from_blob"], compare["to_blob"]);
+        assert_eq!(compare["same_content"], true, "{from}->{to}");
+    }
 }
