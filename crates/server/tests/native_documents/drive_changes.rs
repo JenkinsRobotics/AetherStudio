@@ -1,0 +1,323 @@
+//! Drive change log: per-tenant commit-ordered seq, subtree logging, access resets.
+use super::*;
+use base64::{Engine, engine::general_purpose::STANDARD};
+
+async fn seq(f: &Fixture, id: &str) -> i64 {
+    f.pool
+        .get()
+        .await
+        .unwrap()
+        .query_opt(
+            "SELECT seq FROM aether_access.drive_changes WHERE tenant='company' AND resource=$1",
+            &[&id],
+        )
+        .await
+        .unwrap()
+        .map_or(0, |r| r.get(0))
+}
+async fn reset(f: &Fixture, user: &str) -> i64 {
+    f.pool.get().await.unwrap().query_opt("SELECT seq FROM aether_access.drive_access_resets WHERE tenant='company' AND user_id=$1",&[&user]).await.unwrap().map_or(0, |r| r.get(0))
+}
+async fn last(f: &Fixture) -> i64 {
+    f.pool
+        .get()
+        .await
+        .unwrap()
+        .query_opt(
+            "SELECT last FROM aether_access.drive_change_cursors WHERE tenant='company'",
+            &[],
+        )
+        .await
+        .unwrap()
+        .map_or(0, |r| r.get(0))
+}
+async fn drive(f: &Fixture, action: &str, input: Value) -> Value {
+    let r = f
+        .client
+        .post(format!("{}/api/drive/{action}", f.url))
+        .header("origin", &f.url)
+        .header("cookie", format!("{COOKIE}={}", token("alice")))
+        .json(&input)
+        .send()
+        .await
+        .unwrap();
+    let status = r.status();
+    let body: Value = r.json().await.unwrap();
+    assert_eq!(status, 200, "{body}");
+    body
+}
+async fn library(f: &Fixture, action: &str, input: Value) -> Value {
+    let r = f.library("alice", action, input).await;
+    let status = r.status();
+    let body: Value = r.json().await.unwrap();
+    assert_eq!(status, 200, "{body}");
+    body
+}
+fn place(parent: Option<&str>) -> Location {
+    Location {
+        parent: parent.map(str::to_owned),
+        ..Location::default()
+    }
+}
+async fn folder(f: &Fixture, id: &str, parent: Option<&str>) {
+    f.docs
+        .create_named_folder(&token("alice"), id, &place(parent), id)
+        .await
+        .unwrap();
+}
+async fn file(f: &Fixture, id: &str, parent: Option<&str>) {
+    let mut input = create(id);
+    input.location = Some(place(parent));
+    f.docs.mutate(&token("alice"), &input).await.unwrap();
+}
+async fn snap(f: &Fixture) -> [i64; 3] {
+    [seq(f, "a").await, seq(f, "b").await, seq(f, "f").await]
+}
+async fn change(f: &Fixture, id: &str, revision: u32, op: &str, change: Value) {
+    let value =
+        json!({"operation_id":op,"id":id,"expected_structure_revision":revision,"change":change});
+    let r = f.post("alice", "resource-change", value).await;
+    let status = r.status();
+    assert_eq!(status, 200, "{}", r.text().await.unwrap());
+}
+
+#[tokio::test]
+#[ignore = "disposable PostgreSQL runner"]
+async fn saves_uploads_and_renames_log_the_document() {
+    let f = Fixture::new().await;
+    let mut last_seen = last(&f).await;
+    let begun = drive(
+        &f,
+        "upload_begin",
+        json!({"operation_id":"up","name":"up.bin","size":3}),
+    )
+    .await;
+    let upload = begun["id"].as_str().unwrap();
+    drive(
+        &f,
+        "upload_chunk",
+        json!({"upload":upload,"offset":0,"data_base64":STANDARD.encode(b"abc")}),
+    )
+    .await;
+    let done = drive(&f, "upload_finish", json!({"upload":upload})).await;
+    let uploaded = done["id"].as_str().unwrap();
+    let after_upload = seq(&f, uploaded).await;
+    assert!(after_upload > last_seen);
+    last_seen = after_upload;
+    f.docs
+        .mutate(&token("alice"), &create("saved"))
+        .await
+        .unwrap();
+    let created = seq(&f, "saved").await;
+    assert!(created > last_seen);
+    let saved = library(&f, "save", json!({"app":"map","id":"saved","operation_id":"s1","expected_revision":1,"branch":"Main","data_base64":"eyJuIjoyfQ=="})).await;
+    assert_eq!(saved["revision"], 2);
+    let after_save = seq(&f, "saved").await;
+    assert!(after_save > created);
+    let renamed = drive(&f, "rename", json!({"id":"saved","kind":"file","name":"Renamed","expected_revision":2,"operation_id":"rn"})).await;
+    assert!(renamed.is_object());
+    let after_rename = seq(&f, "saved").await;
+    assert!(after_rename > after_save);
+    // A branch save leaves Main's head alone, so Drive sees no change.
+    let forked = library(&f, "branch_create", json!({"app":"map","id":"saved","operation_id":"fork","expected_revision":3,"from_revision":3,"name":"Experiment"})).await;
+    let branch = forked["branch_id"].as_str().unwrap();
+    let before = (seq(&f, "saved").await, last(&f).await);
+    library(&f, "save", json!({"app":"map","id":"saved","operation_id":"bs","branch":branch,"expected_revision":3,"data_base64":"eyJhIjoxfQ=="})).await;
+    assert_eq!((seq(&f, "saved").await, last(&f).await), before);
+}
+
+#[tokio::test]
+#[ignore = "disposable PostgreSQL runner"]
+async fn folder_trash_restore_and_move_log_the_subtree() {
+    let f = Fixture::new().await;
+    folder(&f, "a", None).await;
+    folder(&f, "b", Some("a")).await;
+    file(&f, "f", Some("b")).await;
+    folder(&f, "dest", None).await;
+    let base = snap(&f).await;
+    change(&f, "a", 1, "trash-a", json!({"kind":"trash"})).await;
+    let trashed = snap(&f).await;
+    assert!(
+        trashed.iter().zip(base).all(|(n, o)| *n > o),
+        "{trashed:?} {base:?}"
+    );
+    change(&f, "a", 2, "restore-a", json!({"kind":"restore"})).await;
+    let restored = snap(&f).await;
+    assert!(
+        restored.iter().zip(trashed).all(|(n, o)| *n > o),
+        "{restored:?} {trashed:?}"
+    );
+    let a_before = seq(&f, "a").await;
+    change(
+        &f,
+        "b",
+        1,
+        "move-b",
+        json!({"kind":"move","destination":place(Some("dest"))}),
+    )
+    .await;
+    let moved = snap(&f).await;
+    assert_eq!(moved[0], a_before, "the old parent is not logged");
+    assert!(moved[1] > restored[1] && moved[2] > restored[2]);
+    assert!(
+        seq(&f, "dest").await < moved[1],
+        "the destination is not logged"
+    );
+}
+
+#[tokio::test]
+#[ignore = "disposable PostgreSQL runner"]
+async fn sharing_and_membership_changes_reset_the_affected_user() {
+    let f = Fixture::new().await;
+    file(&f, "shared", None).await;
+    assert_eq!(reset(&f, "bob").await, 0);
+    f.docs
+        .grant(&token("alice"), "shared", "bob", Some(Role::Viewer))
+        .await
+        .unwrap();
+    let granted = reset(&f, "bob").await;
+    assert!(granted > 0);
+    assert_eq!(reset(&f, "eve").await, 0);
+    f.docs
+        .grant(&token("alice"), "shared", "bob", None)
+        .await
+        .unwrap();
+    assert!(reset(&f, "bob").await > granted);
+    assert_eq!(f.post("admin","directory",json!({"action":"create_organization","id":"design","name":"Design","default_workspace_id":"design-ws"})).await.status(),200);
+    f.docs
+        .set_organization_member(&token("admin"), "design", "eve", Some("member"))
+        .await
+        .unwrap();
+    let star = reset(&f, "*").await;
+    assert!(star > 0, "creating an organization resets everyone");
+    assert_eq!(f.post("admin","directory",json!({"action":"workspace_member","organization":"design","workspace":"design-ws","user":"eve","role":"viewer"})).await.status(),200);
+    assert!(reset(&f, "eve").await > 0);
+    assert_eq!(
+        reset(&f, "*").await,
+        star,
+        "a membership change resets only that user"
+    );
+    let before = last(&f).await;
+    f.sql("UPDATE aether_access.workspaces SET name='Renamed' WHERE id='design-ws'")
+        .await;
+    let renamed = reset(&f, "*").await;
+    assert!(renamed > before);
+    let link = drive(&f, "link_create", json!({"id":"shared","role":"viewer","days":7,"token":"A".repeat(43),"operation_id":"issue"})).await;
+    let issued = reset(&f, "*").await;
+    assert!(issued > renamed);
+    drive(
+        &f,
+        "link_revoke",
+        json!({"id":"shared","link":link["id"],"operation_id":"revoke"}),
+    )
+    .await;
+    assert!(reset(&f, "*").await > issued);
+}
+
+#[tokio::test]
+#[ignore = "disposable PostgreSQL runner"]
+async fn seq_is_per_tenant_and_strictly_increasing() {
+    let f = Fixture::new().await;
+    let start = last(&f).await;
+    let mut seqs = Vec::new();
+    for n in 0..10 {
+        let id = format!("doc{n}");
+        f.docs.mutate(&token("alice"), &create(&id)).await.unwrap();
+        seqs.push(seq(&f, &id).await);
+        let folder_id = format!("fold{n}");
+        folder(&f, &folder_id, None).await;
+        seqs.push(seq(&f, &folder_id).await);
+    }
+    assert_eq!(seqs.len(), 20);
+    assert!(seqs.windows(2).all(|w| w[0] < w[1]), "{seqs:?}");
+    assert!(seqs[0] > start);
+    assert_eq!(last(&f).await, *seqs.iter().max().unwrap());
+    let rows: i64 = f
+        .pool
+        .get()
+        .await
+        .unwrap()
+        .query_one(
+            "SELECT count(DISTINCT seq) FROM aether_access.drive_changes WHERE tenant='company'",
+            &[],
+        )
+        .await
+        .unwrap()
+        .get(0);
+    assert_eq!(
+        rows,
+        i64::try_from(
+            f.pool
+                .get()
+                .await
+                .unwrap()
+                .query_one("SELECT count(*) FROM aether_access.drive_changes", &[])
+                .await
+                .unwrap()
+                .get::<_, i64>(0)
+        )
+        .unwrap()
+    );
+}
+
+#[tokio::test]
+#[ignore = "disposable PostgreSQL runner"]
+async fn documents_upgrade_from_28_adds_drive_change_log() {
+    let f = Fixture::new().await;
+    f.docs
+        .mutate(&token("alice"), &create("before"))
+        .await
+        .unwrap();
+    let source = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/documents");
+    let mut files: Vec<_> = std::fs::read_dir(&source)
+        .unwrap()
+        .map(|v| v.unwrap().path())
+        .filter(|p| {
+            let name = p.file_name().unwrap().to_str().unwrap();
+            name.get(..3)
+                .and_then(|v| v.parse::<u32>().ok())
+                .is_some_and(|v| v <= 28)
+                && name.ends_with(".sql")
+        })
+        .collect();
+    files.sort();
+    files.insert(0, source.join("schema.sql"));
+    let mut hash = Sha256::new();
+    for file in files {
+        hash.update(std::fs::read(file).unwrap());
+    }
+    f.sql(DROP_DRIVE_CHANGES).await;
+    f.sql(&format!(
+        "UPDATE aether_access.schema_state SET version=28,checksum='{:x}'",
+        hash.finalize()
+    ))
+    .await;
+    assert!(f.docs.check_schema().await.is_err());
+    f.docs.migrate().await.unwrap();
+    f.docs.check_schema().await.unwrap();
+    let version: i32 = f
+        .pool
+        .get()
+        .await
+        .unwrap()
+        .query_one("SELECT version FROM aether_access.schema_state", &[])
+        .await
+        .unwrap()
+        .get(0);
+    assert_eq!(version, 29);
+    f.docs
+        .mutate(&token("alice"), &create("after"))
+        .await
+        .unwrap();
+    assert!(seq(&f, "after").await > 0);
+    assert_eq!(
+        seq(&f, "before").await,
+        0,
+        "history before the upgrade is not backfilled"
+    );
+    f.docs
+        .grant(&token("alice"), "after", "bob", Some(Role::Viewer))
+        .await
+        .unwrap();
+    assert!(reset(&f, "bob").await > 0);
+}

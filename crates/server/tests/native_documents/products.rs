@@ -644,7 +644,7 @@ async fn additive_schema17_upgrade_preserves_existing_show_and_rejects_changed_c
         );
     }
     let checksum = format!("{:x}", hash.finalize());
-    f.sql("ALTER TABLE aether_access.uploads DROP COLUMN branch; DROP TABLE aether_access.map_device_commands; ALTER TABLE aether_access.organizations DROP COLUMN storage_quota_bytes; DROP TABLE aether_access.agent_limits; DROP TABLE aether_access.live_editor_calls,aether_access.live_editors,aether_access.workspace_files, aether_access.team_labels, aether_access.map_media_refs, aether_access.map_media, aether_access.map_cast, aether_access.map_devices, aether_access.map_device_limits, aether_access.automation_receipts").await;
+    f.sql(&format!("{DROP_DRIVE_CHANGES}ALTER TABLE aether_access.uploads DROP COLUMN branch; DROP TABLE aether_access.map_device_commands; ALTER TABLE aether_access.organizations DROP COLUMN storage_quota_bytes; DROP TABLE aether_access.agent_limits; DROP TABLE aether_access.live_editor_calls,aether_access.live_editors,aether_access.workspace_files, aether_access.team_labels, aether_access.map_media_refs, aether_access.map_media, aether_access.map_cast, aether_access.map_devices, aether_access.map_device_limits, aether_access.automation_receipts")).await;
     f.pool
         .get()
         .await

@@ -60,6 +60,8 @@ mod directory;
 mod download;
 #[path = "native_documents/drive_activity.rs"]
 mod drive_activity;
+#[path = "native_documents/drive_changes.rs"]
+mod drive_changes;
 #[path = "native_documents/drive_context.rs"]
 mod drive_context;
 #[path = "native_documents/drive_copy.rs"]
@@ -148,6 +150,8 @@ mod uploads;
 mod workspace_assets;
 #[path = "native_documents/workspace_preferences.rs"]
 mod workspace_preferences;
+// Test-only rewind of the schema 29 objects (triggers go with their functions).
+const DROP_DRIVE_CHANGES: &str = "DROP FUNCTION aether_access.drive_trg_document, aether_access.drive_trg_resource, aether_access.drive_trg_subtree, aether_access.drive_trg_user, aether_access.drive_trg_all_new, aether_access.drive_trg_all_old CASCADE; DROP FUNCTION aether_access.drive_log, aether_access.drive_reset, aether_access.drive_next_seq; DROP TABLE aether_access.drive_sync_items, aether_access.drive_access_resets, aether_access.drive_changes, aether_access.drive_change_cursors;";
 struct Fixture {
     pool: Pool,
     pg_config: Config,
@@ -290,7 +294,7 @@ impl Fixture {
     // Test-only rollback of the additive schema17/16 shapes; all fixtures here have
     // Main-only checkpoints. Production downgrades are not supported.
     async fn access_before_branch_metadata(&self) {
-        self.sql("ALTER TABLE aether_access.uploads DROP COLUMN branch; DROP TABLE aether_access.map_device_commands; DROP TABLE aether_access.agent_limits,aether_access.live_editor_calls,aether_access.live_editors,aether_access.workspace_files, aether_access.team_labels, aether_access.map_media_refs, aether_access.map_media, aether_access.map_cast, aether_access.map_devices, aether_access.map_device_limits, aether_access.automation_receipts; ALTER TABLE aether_access.organizations DROP COLUMN storage_quota_bytes")
+        self.sql(&format!("{DROP_DRIVE_CHANGES}ALTER TABLE aether_access.uploads DROP COLUMN branch; DROP TABLE aether_access.map_device_commands; DROP TABLE aether_access.agent_limits,aether_access.live_editor_calls,aether_access.live_editors,aether_access.workspace_files, aether_access.team_labels, aether_access.map_media_refs, aether_access.map_media, aether_access.map_cast, aether_access.map_devices, aether_access.map_device_limits, aether_access.automation_receipts; ALTER TABLE aether_access.organizations DROP COLUMN storage_quota_bytes"))
             .await;
         self.sql("ALTER TABLE aether_access.named_versions DROP CONSTRAINT named_versions_branch_identity; ALTER TABLE aether_access.named_versions DROP CONSTRAINT named_versions_branch_check; ALTER TABLE aether_access.named_versions DROP COLUMN branch_id; ALTER TABLE aether_access.named_versions ADD CONSTRAINT named_versions_branch_check CHECK(branch='Main')").await;
     }
