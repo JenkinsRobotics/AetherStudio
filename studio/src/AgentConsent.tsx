@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Button, Checkbox, SelectField } from '@aether/ui';
 import './AgentConnections.css';
 
-type Consent = { request: { client_name: string; redirect_uri: string; resource: string }; apps: string[] };
+type Consent = { kind?: 'drive_sync' | 'agent'; request: { client_name: string; redirect_uri: string; resource: string }; apps: string[] };
 const names: Record<string, string> = { cad: 'CAD', map: 'Map', animation: 'Animation', sketch: 'Sketch', io: 'IO', drive: 'Drive' };
 async function call<T>(action: string, request: string, access?: object): Promise<T> {
   const response = await fetch(`/api/automation/authorization/${action}`, {
@@ -27,7 +27,7 @@ export function AgentConsent({ request, username }: { request: string; username:
   async function finish(approve: boolean) {
     setBusy(true); setError('');
     try {
-      const result = await call<{ redirect: string }>(approve ? 'approve' : 'deny', request, approve ? {
+      const result = await call<{ redirect: string }>(approve ? 'approve' : 'deny', request, approve && consent!.kind !== 'drive_sync' ? {
         label: consent!.request.client_name, apps, can_write: level !== 'read', can_edit_content: level === 'content', lifetime_hours: Number(hours),
       } : undefined);
       const url = new URL(result.redirect);
@@ -37,7 +37,13 @@ export function AgentConsent({ request, username }: { request: string; username:
   }
   return <main className="agent-consent aether-home-theme"><section className="agent-connections" aria-labelledby="agent-consent-title">
     <header><h1 id="agent-consent-title">Connect to Aether</h1><p>Signed in as <strong>{username}</strong></p></header>
-    {consent ? <>
+    {consent?.kind === 'drive_sync' ? <>
+      <p><strong>{consent.request.client_name}</strong> wants to keep a synced copy of your Aether Drive on this computer. It can read, change and add any file you can, with your permissions.</p>
+      <label>Return to<code className="agent-consent__destination">{consent.request.redirect_uri}</code></label>
+      <form onSubmit={event => { event.preventDefault(); void finish(true); }}>
+        <div className="agent-consent__actions"><Button type="button" disabled={busy} onClick={() => void finish(false)}>Cancel</Button><Button primary type="submit" disabled={busy}>{busy ? 'Connecting…' : 'Allow sync'}</Button></div>
+      </form>
+    </> : consent ? <>
       <p><strong>{consent.request.client_name}</strong> is requesting access to your Aether applications.</p>
       <p className="hint">The client supplied its name. Check the destination before connecting.</p>
       <label>Return to<code className="agent-consent__destination">{consent.request.redirect_uri}</code></label>

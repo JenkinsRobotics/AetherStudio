@@ -80,12 +80,22 @@ try {
   await page.getByRole('button',{name:'Cancel',exact:true}).click();
   await page.waitForURL(redirect+'?**');
   assert.equal(received.searchParams.get('error'),'access_denied');
+  // Aether Drive sync consent: no app picker, permission or lifetime; Allow sync returns a code.
+  const syncRegistration=await json(await post('/oauth/register',{client_name:'Drive sync test',redirect_uris:[redirect],token_endpoint_auth_method:'none'}));
+  const syncParameters=new URLSearchParams(parameters);
+  syncParameters.set('client_id',syncRegistration.client_id);syncParameters.set('resource',origin+'/drive');
+  await page.goto(origin+'/oauth/authorize?'+syncParameters);
+  await page.getByText('wants to keep a synced copy of your Aether Drive on this computer.',{exact:false}).waitFor({timeout:45000});
+  assert.equal(await page.getByRole('checkbox').count(),0);
+  await page.getByRole('button',{name:'Allow sync',exact:true}).click();
+  await page.waitForURL(redirect+'?**');
+  assert.ok(received.searchParams.get('code'));
   await page.goto(origin+'/?section=plugins');
   await page.getByRole('heading',{name:'Agent access',exact:true}).waitFor();
   assert.equal(await page.getByRole('textbox',{name:'MCP server URL',exact:true}).inputValue(),origin+'/mcp');
   if(evidence)await page.locator('section.agent-connections').screenshot({path:join(evidence,'agent-connections.png')});
   assert.deepEqual(errors,[]);
-  const report={liveEditors,signIn:true,consent:true,explicitApps:true,pkceExchange:true,httpMCP:true,cadProgram:true,nativeVolumeMm3:volume,savedFeatures:4,revocation:true,cancel:true,realProviderInference:false};
+  const report={liveEditors,signIn:true,consent:true,explicitApps:true,pkceExchange:true,httpMCP:true,cadProgram:true,nativeVolumeMm3:volume,savedFeatures:4,revocation:true,cancel:true,driveSyncConsent:true,realProviderInference:false};
   if(evidence)await writeFile(join(evidence,'agent-access-browser-report.json'),JSON.stringify(report,null,2));
   console.log(JSON.stringify(report));
 }catch(error){

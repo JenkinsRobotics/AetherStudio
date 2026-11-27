@@ -1,5 +1,6 @@
 import { ApplicationReleases } from "./ApplicationReleases";
 import { AgentConsent } from "./AgentConsent";
+import { SyncDevices } from "./SyncDevices";
 import { APP_UPDATES } from "./app-updates";
 import { PluginLibrary } from "./PluginWindow";
 import { DriveAdministration } from "./DriveAdministration";
@@ -1185,6 +1186,7 @@ function Studio() {
                 </div>
               )}
               {!user.must_change && <Section title="Connected AI accounts" description="Your provider sign-ins are private to this Aether account and available across your apps."><Button onClick={() => navigate("plugins")}>Manage agent accounts</Button></Section>}
+              {!user.must_change && <Section title="Aether Drive sync devices" description="Computers that keep a synced copy of your Drive. Revoke a device to stop it syncing."><SyncDevices admin={user.role === "admin"} /></Section>}
               {!user.must_change && <Section title="Personal details" description="Your full name appears in the workspace. Use your email address or username to sign in."><form className="form" key={user.email + user.full_name} onSubmit={async e => {e.preventDefault();await run("/api/profile",Object.fromEntries(new FormData(e.currentTarget)),"Account details updated.");}}><Field label="Full name"><TextField name="full_name" defaultValue={user.full_name} autoComplete="name" required maxLength={120} /></Field><Field label="Email address"><TextField name="email" type="email" defaultValue={user.email} autoComplete="email" required maxLength={254} /></Field><Field label="Current password to save details"><TextField name="current_password" type="password" autoComplete="current-password" required /></Field><Button type="submit" primary disabled={busy}>Save personal details</Button></form><p className="hint" style={{marginTop:12}}>{status.email_recovery_available ? "Email recovery is available. A recovery link verifies access to your mailbox when used." : "Email recovery becomes available after an administrator configures Email delivery."}</p></Section>}
               {!user.must_change && <Section title="Profile picture" description="Shown beside your name across the suite. PNG or JPEG up to 256 KB.">
                 <div className="account-picture-row">
