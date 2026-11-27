@@ -221,7 +221,7 @@ impl Identity {
             return Err(Error::InvalidInput);
         }
         let user = self.authorize_transaction(tx, session).await?;
-        let row = tx.query_opt("UPDATE aether_identity.oauth_requests r SET owner_id=$3 FROM aether_identity.oauth_clients c WHERE r.tenant=$1 AND r.id_hash=$2 AND r.resource=ANY($4) AND r.expires>clock_timestamp() AND r.grant_id IS NULL AND (r.owner_id IS NULL OR r.owner_id=$3) AND c.tenant=r.tenant AND c.id=r.client_id RETURNING c.name,r.redirect_uri,r.resource", &[&self.tenant,&sha256(id.as_bytes()),&user.id,&resources]).await.map_err(pg)?.ok_or(Error::Forbidden)?;
+        let row = tx.query_opt("UPDATE aether_identity.oauth_requests r SET owner_id=$3 FROM aether_identity.oauth_clients c WHERE r.tenant=$1 AND r.id_hash=$2 AND r.resource=ANY($4) AND r.expires>clock_timestamp() AND r.grant_id IS NULL AND r.device_id IS NULL AND (r.owner_id IS NULL OR r.owner_id=$3) AND c.tenant=r.tenant AND c.id=r.client_id RETURNING c.name,r.redirect_uri,r.resource", &[&self.tenant,&sha256(id.as_bytes()),&user.id,&resources]).await.map_err(pg)?.ok_or(Error::Forbidden)?;
         Ok(Consent {
             client_name: row.get(0),
             redirect_uri: row.get(1),

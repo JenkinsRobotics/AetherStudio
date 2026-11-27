@@ -366,3 +366,21 @@ async fn identity_upgrade_from_schema5_adds_sync_devices() {
     );
     f.identity.authenticate(&token("alice")).await.unwrap();
 }
+
+#[tokio::test]
+#[ignore = "disposable PostgreSQL"]
+async fn drive_sync_request_is_approved_once() {
+    let f = Fixture::new().await;
+    let client = register(&f, NAME).await;
+    let request = request(&f, &client).await;
+    response_json(approve(&f, "alice", &request).await, 200).await;
+    assert_eq!(approve(&f, "alice", &request).await.status(), 403);
+    assert_eq!(
+        consent(&f, "alice", "deny", &request, None).await.status(),
+        403
+    );
+    assert_eq!(
+        count(&f, "SELECT count(*) FROM aether_identity.sync_devices").await,
+        1
+    );
+}
