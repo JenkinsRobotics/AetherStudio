@@ -632,3 +632,66 @@ async fn upload_dump_restore_recovers_finished_and_interrupted_files_independent
         1024 * 1024
     );
 }
+
+async fn begin_named(f: &Fixture, op: &str, name: &str, size: usize) -> reqwest::Response {
+    call(
+        f,
+        "alice",
+        "upload_begin",
+        json!({"operation_id":op,"name":name,"size":size}),
+    )
+    .await
+}
+#[tokio::test]
+#[ignore = "disposable PostgreSQL runner"]
+async fn large_native_upload_stays_native() {
+    let f = Fixture::new().await;
+    f.docs
+        .configure_app(&token("admin"), "cad", true, false)
+        .await
+        .unwrap();
+    // 7 MiB: over the old 6 MiB reclassification to Drive.
+    let mut bytes = vec![b'a'; 7 * 1024 * 1024];
+    bytes[0] = b'"';
+    *bytes.last_mut().unwrap() = b'"';
+    let r = begin_named(&f, "big-cad", "Big.aethercad", bytes.len()).await;
+    assert_eq!(r.status(), 200);
+    let id = r.json::<Value>().await.unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let mut offset = 0;
+    for part in bytes.chunks(1024 * 1024) {
+        chunk(&f, &id, offset, part).await;
+        offset += part.len();
+    }
+    let entry = ok(&f, "alice", "upload_finish", json!({"upload":id})).await;
+    assert_eq!(entry["app"], "cad");
+    let read = f
+        .docs
+        .read(&token("alice"), entry["id"].as_str().unwrap(), None)
+        .await
+        .unwrap();
+    assert_eq!(STANDARD.decode(read.content_base64).unwrap(), bytes);
+}
+#[tokio::test]
+#[ignore = "disposable PostgreSQL runner"]
+async fn native_upload_over_the_content_cap_is_refused() {
+    let f = Fixture::new().await;
+    f.docs
+        .configure_app(&token("admin"), "cad", true, false)
+        .await
+        .unwrap();
+    let size = aether_store::MAX_CONTENT_BYTES + 1;
+    assert_eq!(
+        begin_named(&f, "big-native", "big.aethercad", size)
+            .await
+            .status(),
+        413
+    );
+    // Drive files are not capped by the native limit (they go to 512 MiB).
+    assert_ne!(
+        begin_named(&f, "big-drive", "big.bin", size).await.status(),
+        413
+    );
+}

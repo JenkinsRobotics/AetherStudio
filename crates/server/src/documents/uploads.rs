@@ -55,10 +55,7 @@ pub(super) fn chunks(value: Value, size: usize) -> Result<Vec<Chunk>> {
     }
     Ok(chunks)
 }
-fn native_app(name: &str, size: u64) -> &'static str {
-    if size > super::library::MAX_FILE_BYTES as u64 {
-        return "drive";
-    }
+fn native_app(name: &str) -> &'static str {
     match name
         .rsplit('.')
         .next()
@@ -145,8 +142,12 @@ impl Documents {
             self.destination(&tx, &user, &location).await?;
             self.drive_name_available(&tx, &id, &name, &location, &user.id)
                 .await?;
-            native_app(&name, input.size)
+            native_app(&name)
         };
+        // ponytail: whole native document is buffered at finish; stream into the store if the cap rises.
+        if app != "drive" && input.size > aether_store::MAX_CONTENT_BYTES as u64 {
+            return Err(Error::TooLarge);
+        }
         self.app(&tx, &user, app).await?;
         tx.execute("UPDATE aether_access.uploads SET state='expired',chunks='[]' WHERE tenant=$1 AND owner=$2 AND state='active' AND created<clock_timestamp()-interval '24 hours'",&[&self.tenant(),&user.id]).await.map_err(db)?;
         let count:i64=tx.query_one("SELECT count(*) FROM aether_access.uploads WHERE tenant=$1 AND owner=$2 AND state='active'",&[&self.tenant(),&user.id]).await.map_err(db)?.get(0);
