@@ -66,3 +66,46 @@ history, compare, named versions, restore and branches work for every file, and 
 upload can replace a native document or target a branch. Merge is a whole-content
 choice (`resolution: "source" | "target"`); there is no three-way merge. Inline
 Drive files report the sha256 of their raw bytes. Requires schema 28.
+
+## Sync API (Drive devices)
+
+A desktop sync client reaches Drive with a per-device grant, not a browser session.
+Requires identity schema 6 and documents schemas 28-29.
+
+- **Grant.** OAuth authorization code + PKCE with `resource={origin}/drive`. The
+  client registers one OAuth client per sign-in with its loopback port
+  (`grant_types: ["authorization_code","refresh_token"]`; redirects match exactly).
+  Access token `aether_sync_` + 64 hex, valid 3600 s. Refresh token
+  `aether_sync_refresh_` + 64 hex, valid 180 days; it rotates on every use and a
+  replayed old token is refused. At most 32 devices per user. The owner or an
+  admin can revoke a device; revoking a user's sessions or resetting their
+  password also revokes their devices.
+- **Routes the device token may call** (nothing else; cookie + bearer is 401):
+  `POST /api/drive/{context,list,details,read,open,create,rename,move,trash,restore,upload_begin,upload_status,upload_chunk,upload_finish,upload_cancel,changes}`,
+  `POST /api/library/{read,history,compare,read_revision,branch_create}`,
+  `POST /api/v1/documents/{read,history}`, `GET /api/drive/download`,
+  `GET /api/drive/changes/stream`. Sharing, links, administration and device
+  management are cookie-only.
+- **Change log.** Per-tenant, gap-free `seq` written by triggers (documents
+  schema 29). It records main-head moves, resource changes (the whole subtree on
+  a folder move, trash or restore), per-user access resets on sharing or
+  membership changes, and `*` resets on links, teams, apps, workspaces and
+  organizations.
+- **`POST /api/drive/changes`** (device token only). Request `{cursor, limit}`,
+  limit 1..=500. Response `{reset, items, removed:[{id, reason}], unavailable:[id], cursor, has_more}`.
+  `reason` is `"trashed"` or `"gone"`. `unavailable` lists visible items the
+  server cannot describe (deterministic content faults); any other error fails
+  the call. Cursors are `c.<seq>` (incremental) and `r.<S>.<n>` (resync, S the
+  seq the resync started at, n the page number). The resync scan position is
+  held on the server per device, so the cursor carries no id. A resync page may
+  be retried once (n == page-1). A null cursor starts a resync; a `reset`
+  response means start over.
+- **Change stream.** `GET /api/drive/changes/stream` sends `event: changed` on
+  connect and on every drive signal, and a `: ok` heartbeat every 25 s. It ends
+  with `event: unavailable {"reconnect":true}` on revoke, token expiry (hourly:
+  refresh, then reconnect) or a database error. It shares the 512-stream cap.
+- **Client contract.** After each completed resync, treat held ids that were not
+  delivered as gone. Run a full resync at least daily: a lost response on a final
+  or incremental page forgets that page's removals. For an upload to a branch,
+  `upload_begin` returns 409 for a missing branch but `upload_finish` returns
+  404: treat a finish-404 as "branch gone", not "file gone".
