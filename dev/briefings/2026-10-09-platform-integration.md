@@ -11964,3 +11964,13 @@ Examples) and the panel only a section's own pages (company workspaces, settings
 rail section whose grouped, searchable categories open as NexusUI settings pages in the main area (no modal); theme
 and light/dark left the rail for Settings › Appearance & icons. A user icon sits at the foot online (Studio account)
 and offline (local profile). UI alpha.302, CAD session home.8; previous CAD kept for comparison in a scratch worktree.
+
+## One CAD line — Jonathan, 2026-12-01
+
+Online (8780, `cad alpha-0.1.133` from `alpha-0.1` `29dc518`) and the standalone desktop app (built from
+`alpha-0.2`) differed because the two branches had diverged since 2026-11-08. Jonathan chose `alpha-0.1` as the
+single line: `alpha-0.2` (including the 2026-11-26 checkpoint, 897 files) was merged into it as CAD `1dc8b82`, and
+`alpha-0.2` fast-forwarded to the same commit. Resolution kept alpha-0.1's standard-shell editor and the
+checkpoint's engine/features and src/ui layout; details in the merge commit. CAD AGENTS.md now names `alpha-0.1`.
+2,265 CAD tests pass; aether-engine `hole-rebuild.test.ts` fails 2 tests as it already did on alpha-0.2. The
+standalone app runs this commit; 8780 still serves alpha-0.1.133 until a CAD release is approved.
