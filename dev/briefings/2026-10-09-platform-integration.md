@@ -11951,3 +11951,10 @@ Not done: Aether Lab (on another session's `neural-series` branch) needs the sam
 old default dark manifest for runtime theme switching until it is re-released. The gallery's "Navigation bars"
 snapshots (and `tools/verify-sidebar-gallery.mjs`) still show the captioned sidebars the installed homes use.
 No release, promotion or push.
+
+Correction (same day, Jonathan's review against Jaeger Agent): CAD's rail rendered 42px wide in Model Studio
+greys. Causes: the frame reused the tool rail's `.aui-rail` class (now `aui-railshell-*`), and Studio-designed
+apps run the `model-studio` theme, which kept its own dark palette. `model-studio` now inherits the default's
+NexusUI greys; the old palette is `model-studio-classic`. Measured against the NexusUI demo the rail, header,
+panel and page now match. `StudioWindowChrome.swift` gains NexusUI's compact 38pt title bar (Swift launchers stay
+Swift; CAD's standalone app was already Electron). UI alpha.301 for CAD.
