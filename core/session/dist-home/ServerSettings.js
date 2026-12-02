@@ -61,7 +61,7 @@ function FindServer({ app }) {
   };
   return /* @__PURE__ */ jsxs(Fragment, { children: [
     /* @__PURE__ */ jsxs(SettingsPageSection, { title: "Connection", children: [
-      /* @__PURE__ */ jsx(SettingsPageRow, { label: "Status", hint: searching ? "Looking for an Aether Studio server\u2026" : found ? `Aether Studio answered at ${found}.` : "No Aether Studio server answered. Enter its address below.", children: searching ? "Searching" : found ? "Server found" : "Not connected" }),
+      /* @__PURE__ */ jsx(SettingsPageRow, { label: "Status", hint: searching ? "Looking for an Aether Studio server\u2026" : found ? `Aether Studio answered at ${found}.` : "No Aether Studio server answered. Enter its address below. On a Mac, the app needs Local Network access: System Settings \u203A Privacy & Security \u203A Local Network.", children: searching ? "Searching" : found ? "Server found" : "Not connected" }),
       found ? /* @__PURE__ */ jsx(SettingsPageRow, { label: "Connect and sign in", hint: "Opens this app on the server, where you sign in. Your account, Drive, sync, sharing and version history are the server's.", children: /* @__PURE__ */ jsx(Button, { primary: true, onClick: () => connect(found), children: "Connect" }) }) : null,
       /* @__PURE__ */ jsx(SettingsPageRow, { label: "Server address", hint: "The address your administrator gave you, for example https://aetherstudio.local:8780.", children: /* @__PURE__ */ jsx(TextField, { "aria-label": "Studio server address", placeholder: "https://aetherstudio.local:8780", value: address, onChange: (event) => {
         setAddress(event.target.value);

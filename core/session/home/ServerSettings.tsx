@@ -48,7 +48,7 @@ function FindServer({ app }: { app: string }) {
   };
   return <>
     <SettingsPageSection title="Connection">
-      <SettingsPageRow label="Status" hint={searching ? "Looking for an Aether Studio server…" : found ? `Aether Studio answered at ${found}.` : "No Aether Studio server answered. Enter its address below."}>
+      <SettingsPageRow label="Status" hint={searching ? "Looking for an Aether Studio server…" : found ? `Aether Studio answered at ${found}.` : "No Aether Studio server answered. Enter its address below. On a Mac, the app needs Local Network access: System Settings › Privacy & Security › Local Network."}>
         {searching ? "Searching" : found ? "Server found" : "Not connected"}
       </SettingsPageRow>
       {found ? <SettingsPageRow label="Connect and sign in" hint="Opens this app on the server, where you sign in. Your account, Drive, sync, sharing and version history are the server's.">
