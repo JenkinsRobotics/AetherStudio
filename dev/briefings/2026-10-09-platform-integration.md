@@ -11974,3 +11974,16 @@ single line: `alpha-0.2` (including the 2026-11-26 checkpoint, 897 files) was me
 checkpoint's engine/features and src/ui layout; details in the merge commit. CAD AGENTS.md now names `alpha-0.1`.
 2,265 CAD tests pass; aether-engine `hole-rebuild.test.ts` fails 2 tests as it already did on alpha-0.2. The
 standalone app runs this commit; 8780 still serves alpha-0.1.133 until a CAD release is approved.
+
+## CAD alpha-0.1.135 — one CAD on the web and the desktop, 2026-12-01
+
+Activated CAD `alpha-0.1.135` (SHA-256 `0ee5bb4d77e75bb29f3526415ecbb654e818fc7843bb4fb8c535fcd2bc95c0b9`) from
+`alpha-0.1` `5b6b976`, replacing `alpha-0.1.133`; every other app was carried over unchanged (verified from status
+before and after). Jonathan approved the release. Content: the alpha-0.2 merge (2026-11-26 checkpoint), the rail
+home, one settings catalog, Files and server settings, Settings > Navigation, no example pop-up. The desktop app
+opens this same page when a server answers (Bonjour names resolved by the Mac's resolver).
+
+Gates: frontend 2,265 pass; build; Home browser check passes (updated for the rail); headless kernel and sketch
+regions pass; native service 359 pass after the mate-contract test was pointed at moved sources. Known, already
+failing on alpha-0.2 alone before the merge: aether-engine `hole-rebuild.test.ts` (2) and 10 engine test-file type
+errors. Not run: the modeling, feature-control, thumbnail and authoring browser gates.
