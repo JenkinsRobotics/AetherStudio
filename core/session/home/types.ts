@@ -22,5 +22,7 @@ export interface AppHomeDefinition {
   updates?:ApplicationUpdate[]; welcome?:ReactNode;
   design?: {kinds:ComponentProps<typeof NewDesignDialog>['kinds']; units:NonNullable<ComponentProps<typeof NewDesignDialog>['units']>['options']};
   preview?:{accept:RegExp; render:(text:string)=>Promise<string|null>};
+  /** The app's own settings pages, shown with the library's and the shared ones wherever Settings opens. */
+  settings?: () => readonly import('./settings-catalog').AppSettingsPage[];
   create:(kind:string,name:string,context:HomeCreationContext)=>Promise<HomeEntry>;
 }

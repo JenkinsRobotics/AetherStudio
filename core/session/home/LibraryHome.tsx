@@ -2,8 +2,7 @@ import {FOLDER_REQUIRED} from '../local-documents';
 import "@aether/session/library/studio.css";
 import "./library-embedded.css";
 import { FileObjectPreview } from "./FileObjectPreview";
-import { librarySettingsPages } from "./LibrarySettings";
-import { ServerSettings } from "./ServerSettings";
+import { useAppSettingsPages } from "./settings-catalog";
 import { readLibraryPreferences, writeLibraryPreferences, type LibraryPreferences } from "./library-preferences";
 
 
@@ -19,7 +18,7 @@ import { NewDesignDialog } from "@aether/ui/new-design";
 
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ApplicationListHeading, ApplicationListControls, Breadcrumbs, WorkspaceIcon, FileIcon, fileTypeFor, ApplicationFileTable, ApplicationHomeFrame, RailShell, SettingsOverview, SettingsPage, SHARED_SETTINGS_PAGES, AetherIcon, Button, IconButton, Menu, TextField , type AetherIconName, type AppMarkName, type LaunchableApp, type RailShellProps } from "@aether/ui";
+import { ApplicationListHeading, ApplicationListControls, Breadcrumbs, WorkspaceIcon, FileIcon, fileTypeFor, ApplicationFileTable, ApplicationHomeFrame, RailShell, SettingsOverview, SettingsPage, AetherIcon, Button, IconButton, Menu, TextField , type AetherIconName, type AppMarkName, type LaunchableApp, type RailShellProps } from "@aether/ui";
 import { createHomeStorage, type HomeStorage } from "./storage";
 import type { AppHomeDefinition } from "./types";
 import { type DriveContext } from "@aether/session/library/drive-api";
@@ -351,13 +350,9 @@ export function ApplicationHome({ definition: cfg, storage: suppliedStorage }: {
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
   const newDocument = (kind: string) => setCreatingKind(kind);
-  const settingsPages = [
-    ...librarySettingsPages({ design: cfg.design, hosted: storage.hosted, name: cfg.brand, workspace, preferences, onChange: updatePreferences }),
-    ...SHARED_SETTINGS_PAGES.map(page => ({ id: page.id, label: page.label, icon: page.icon as AetherIconName, group: page.group!, hint: page.hint, body: page.render(app) })),
-    { id: "server", label: "Aether Studio server", icon: "cloud" as AetherIconName, group: "Connections",
-      hint: storage.hosted ? "This server, your account and signing out." : "Find a Studio server, connect and sign in for your account, Drive, sync and sharing.",
-      body: <ServerSettings app={app} hosted={storage.hosted} /> },
-  ];
+  // One settings catalog for the app (session home/settings-catalog): the same pages the editor's settings show.
+  const settingsPages = useAppSettingsPages({ app, brand: cfg.brand, design: cfg.design, hosted: storage.hosted, workspace,
+    appPages: cfg.settings?.() ?? [], preferences, onPreferences: updatePreferences });
   return (
     <div style={{display:"contents"}} onContextMenu={event=>{
       const target=event.target as Element;

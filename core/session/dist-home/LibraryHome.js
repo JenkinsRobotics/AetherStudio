@@ -3,8 +3,7 @@ import { FOLDER_REQUIRED } from "../local-documents";
 import "@aether/session/library/studio.css";
 import "./library-embedded.css";
 import { FileObjectPreview } from "./FileObjectPreview.js";
-import { librarySettingsPages } from "./LibrarySettings.js";
-import { ServerSettings } from "./ServerSettings.js";
+import { useAppSettingsPages } from "./settings-catalog.js";
 import { readLibraryPreferences, writeLibraryPreferences } from "./library-preferences.js";
 import { Inspector } from "@aether/ui";
 import { FileDetails } from "@aether/ui/file-details";
@@ -16,7 +15,7 @@ import { DocumentHistory } from "./DocumentHistory.js";
 import { NewFileDialog } from "@aether/ui";
 import { NewDesignDialog } from "@aether/ui/new-design";
 import { useEffect, useRef, useState } from "react";
-import { ApplicationListHeading, ApplicationListControls, Breadcrumbs, WorkspaceIcon, FileIcon, fileTypeFor, ApplicationFileTable, ApplicationHomeFrame, RailShell, SettingsOverview, SettingsPage, SHARED_SETTINGS_PAGES, AetherIcon, Button, IconButton, Menu, TextField } from "@aether/ui";
+import { ApplicationListHeading, ApplicationListControls, Breadcrumbs, WorkspaceIcon, FileIcon, fileTypeFor, ApplicationFileTable, ApplicationHomeFrame, RailShell, SettingsOverview, SettingsPage, AetherIcon, Button, IconButton, Menu, TextField } from "@aether/ui";
 import { createHomeStorage } from "./storage.js";
 import { useLibraryListing } from "./use-library-listing.js";
 import { ApplicationWelcome } from "@aether/ui";
@@ -312,18 +311,16 @@ function ApplicationHome({ definition: cfg, storage: suppliedStorage }) {
     setTimeout(() => URL.revokeObjectURL(url), 1e3);
   });
   const newDocument = (kind) => setCreatingKind(kind);
-  const settingsPages = [
-    ...librarySettingsPages({ design: cfg.design, hosted: storage.hosted, name: cfg.brand, workspace, preferences, onChange: updatePreferences }),
-    ...SHARED_SETTINGS_PAGES.map((page) => ({ id: page.id, label: page.label, icon: page.icon, group: page.group, hint: page.hint, body: page.render(app) })),
-    {
-      id: "server",
-      label: "Aether Studio server",
-      icon: "cloud",
-      group: "Connections",
-      hint: storage.hosted ? "This server, your account and signing out." : "Find a Studio server, connect and sign in for your account, Drive, sync and sharing.",
-      body: /* @__PURE__ */ jsx(ServerSettings, { app, hosted: storage.hosted })
-    }
-  ];
+  const settingsPages = useAppSettingsPages({
+    app,
+    brand: cfg.brand,
+    design: cfg.design,
+    hosted: storage.hosted,
+    workspace,
+    appPages: cfg.settings?.() ?? [],
+    preferences,
+    onPreferences: updatePreferences
+  });
   return /* @__PURE__ */ jsx("div", { style: { display: "contents" }, onContextMenu: (event) => {
     const target = event.target;
     if (target.closest('input,textarea,[contenteditable="true"],[role="dialog"],[role="menu"]')) return;

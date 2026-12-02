@@ -23,7 +23,7 @@ for app in APPS:
         with tarfile.open(app/original) as tar:tar.extractall(tmp,filter='data')
         target=tmp/'package'; meta=json.loads((target/'package.json').read_text())
         version=meta['version']+f'.home.{revision}';meta['version']=version
-        for key,path in {'./home':'home/index.ts','./home/artwork':'home/AppUpdateArtwork.tsx','./home/types':'home/types.ts','./home/runtime':'home/runtime.ts','./home/storage':'home/storage.ts','./local-documents':'local-documents.ts'}.items():meta['exports'][key]={'types':'./'+path,'default':'./dist-home/'+path.removeprefix('home/').replace('.tsx','.js').replace('.ts','.js')} if path.startswith('home/') else './'+path
+        for key,path in {'./home':'home/index.ts','./home/artwork':'home/AppUpdateArtwork.tsx','./home/types':'home/types.ts','./home/runtime':'home/runtime.ts','./home/storage':'home/storage.ts','./home/settings-catalog':'home/settings-catalog.tsx','./local-documents':'local-documents.ts'}.items():meta['exports'][key]={'types':'./'+path,'default':'./dist-home/'+path.removeprefix('home/').replace('.tsx','.js').replace('.ts','.js')} if path.startswith('home/') else './'+path
         meta.setdefault('peerDependencies',{})['@aether/files']='0.1.0-alpha.2'
         meta['files']+=['home','dist-home','local-documents.ts']
         (target/'package.json').write_text(json.dumps(meta,indent=2)+'\n')
