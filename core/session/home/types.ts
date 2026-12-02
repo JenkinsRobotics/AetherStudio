@@ -18,7 +18,9 @@ export interface AppHomeDefinition {
   types: readonly {id:string; label:string; icon:AetherIconName; test:RegExp}[];
   menu: readonly (readonly [string,string,AetherIconName])[];
   start: readonly {kind:string; title:string; tagline:string; icon:AetherIconName; action?:'new-doc'|'dialog'|'import'|'navigate'; tooltip?:string; href?:string; requiresStudio?:boolean}[];
-  navigation?: readonly {id:string; label:string; icon:AetherIconName; href:string; requiresStudio?:boolean}[];
+  /** The app's own destinations on the rail. One with a `page` opens inside the home, under the same rail (opened
+   *  directly with ?<id> in the address); without one, `href` is followed. */
+  navigation?: readonly {id:string; label:string; icon:AetherIconName; href:string; page?:ReactNode; requiresStudio?:boolean}[];
   updates?:ApplicationUpdate[]; welcome?:ReactNode;
   design?: {kinds:ComponentProps<typeof NewDesignDialog>['kinds']; units:NonNullable<ComponentProps<typeof NewDesignDialog>['units']>['options']};
   preview?:{accept:RegExp; render:(text:string)=>Promise<string|null>};

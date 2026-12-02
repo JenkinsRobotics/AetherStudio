@@ -140,6 +140,9 @@ export function ApplicationHome({ definition: cfg, storage: suppliedStorage }: {
   const [preferences, setPreferences] = useState(() => readLibraryPreferences(app));
   // The open settings page (the rail's Settings section); null shows the library.
   const [settingsPage, setSettingsPage] = useState<string | null>(() => new URLSearchParams(location.search).get("settings"));
+  // An app destination that is a page of the home (CAD's Examples): the rail stays as it is (Jonathan, 2026-12-01).
+  const [productPage, setProductPage] = useState<string | null>(() => cfg.navigation?.find(item => item.page && new URLSearchParams(location.search).has(item.id))?.id ?? null);
+  const openProductPage = productPage && !settingsPage ? cfg.navigation?.find(item => item.id === productPage) : undefined;
   const updatePreferences = (value: LibraryPreferences) => {
     try { writeLibraryPreferences(app, value); setPreferences(value); setDesignUnits(value.lengthUnit); }
     catch { setError("Your browser could not save these preferences."); }
@@ -268,7 +271,7 @@ export function ApplicationHome({ definition: cfg, storage: suppliedStorage }: {
     }
   };
   const navigate = (next: View) => {
-    setSettingsPage(null);
+    setSettingsPage(null); setProductPage(null);
     setView(next);
     if (next !== "organization") setOrganizationID(null);
     setFolders([]);
@@ -419,7 +422,7 @@ export function ApplicationHome({ definition: cfg, storage: suppliedStorage }: {
           <Button onClick={() => { close(); setSettingsPage("server"); }}>Connect to Studio</Button>
           <Button onClick={() => { close(); setSettingsPage("all"); }}>Settings</Button>
         </> },
-        current: settingsPage ? `settings:${settingsPage}` : view === "organization" ? `organization:${activeOrganization?.id}` : view === "workspace" ? workspaceID ?? undefined : view,
+        current: settingsPage ? `settings:${settingsPage}` : openProductPage ? openProductPage.id : view === "organization" ? `organization:${activeOrganization?.id}` : view === "workspace" ? workspaceID ?? undefined : view,
         // The rail holds destinations; the panel lists only a section's own pages (a company's workspaces, the
         // settings categories), as NexusUI's rail frame does (Jonathan, 2026-12-01).
         sections: [
@@ -435,7 +438,7 @@ export function ApplicationHome({ definition: cfg, storage: suppliedStorage }: {
             items: [{ id: "workspaces", label: "Workspaces", icon: "collection-folder" as AetherIconName, hidden: true }] }]),
           ...(cfg.navigation ?? []).filter(item => !item.requiresStudio || storage.hosted).map((item, index) => ({
             id: `product:${item.id}`, title: item.label, icon: item.icon, divider: index === 0,
-            items: [{ id: item.id, label: item.label, icon: item.icon, hidden: true, onSelect: () => location.assign(item.href) }],
+            items: [{ id: item.id, label: item.label, icon: item.icon, hidden: true, onSelect: () => item.page ? (setSettingsPage(null), setProductPage(item.id)) : location.assign(item.href) }],
           })),
           ...(directory?.organizations ?? []).map((organization, index) => ({
             id: organization.id, title: organization.name, icon: <WorkspaceIcon name={organization.name}/>, divider: index === 0,
@@ -451,9 +454,10 @@ export function ApplicationHome({ definition: cfg, storage: suppliedStorage }: {
       {settingsPage && (() => { const page = settingsPages.find(item => item.id === settingsPage);
         return <main className="library-main library-settings">{page ? <SettingsPage title={page.label} hint={page.hint}>{page.body}</SettingsPage>
           : <SettingsOverview hint={`${cfg.brand}, Aether Studio and your connection.`} pages={settingsPages} onOpen={setSettingsPage} />}</main>; })()}
+      {openProductPage && <main className="library-main library-product-page">{openProductPage.page}</main>}
       <main
         className="library-main"
-        hidden={!!settingsPage}
+        hidden={!!settingsPage || !!openProductPage}
         onContextMenu={(e) => {
           e.preventDefault(); e.stopPropagation();
           setMenu({ x: e.clientX, y: e.clientY });

@@ -13,7 +13,10 @@ const roots=new Map<string,GrantedDirectory>();
 const fingerprints=new Map<string,string>();
 export class LocalDocumentError extends SaveError {}
 export const FOLDER_REQUIRED='Choose your local Documents folder to browse and save files.';
-export const supportsLocalFolders=()=>typeof window!=='undefined'&&'showDirectoryPicker' in window;
+/** The macOS app's WebKit window has no folder picker; its native bridge hands out the same handles (Aether CAD desktop/mac). */
+type NativeFolders={choose(app:string):Promise<GrantedDirectory|null>;root(app:string):Promise<GrantedDirectory|null>};
+const nativeFolders=()=>typeof window==='undefined'?undefined:(window as unknown as {aetherNativeFolders?:NativeFolders}).aetherNativeFolders;
+export const supportsLocalFolders=()=>typeof window!=='undefined'&&('showDirectoryPicker' in window||!!nativeFolders());
 async function savedRoot(app:string,value?:GrantedDirectory):Promise<GrantedDirectory|undefined> {
   return new Promise((resolve,reject)=>{
     const request=indexedDB.open('aether-local-folders-v1',1);
@@ -32,12 +35,19 @@ async function savedRoot(app:string,value?:GrantedDirectory):Promise<GrantedDire
 export async function chooseLocalFolder(app:string):Promise<string> {
   if(isStudioHosted())throw Error('Local folder access is unavailable in a Studio-hosted application.');
   if(!supportsLocalFolders())throw Error('Direct folder access is unavailable in this browser. Use a browser with file-system access or the standalone desktop application.');
+  const native=nativeFolders();
+  if(native) {
+    const root=await native.choose(app);
+    if(!root)throw new DOMException('No folder was chosen.','AbortError');
+    roots.set(app,root);return root.name;
+  }
   const picker=(window as unknown as {showDirectoryPicker:(options:object)=>Promise<GrantedDirectory>}).showDirectoryPicker;
   const root=await picker({id:`aether-${app}`,mode:'readwrite',startIn:'documents'});
   await savedRoot(app,root);roots.set(app,root);return root.name;
 }
 async function rootFor(app:string):Promise<GrantedDirectory> {
-  const root=roots.get(app)??await savedRoot(app);
+  const native=nativeFolders();
+  const root=roots.get(app)??(native?await native.root(app)??undefined:await savedRoot(app));
   if(!root || (root.queryPermission && await root.queryPermission({mode:'readwrite'})!=='granted'))throw new LocalDocumentError(FOLDER_REQUIRED,403);
   roots.set(app,root);return root;
 }
