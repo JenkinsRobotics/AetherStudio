@@ -147,6 +147,8 @@ function ApplicationHome({ definition: cfg, storage: suppliedStorage }) {
   }, [storage.hosted, cfg.appIcon]);
   const [preferences, setPreferences] = useState(() => readLibraryPreferences(app));
   const [settingsPage, setSettingsPage] = useState(() => new URLSearchParams(location.search).get("settings"));
+  const [productPage, setProductPage] = useState(() => cfg.navigation?.find((item) => item.page && new URLSearchParams(location.search).has(item.id))?.id ?? null);
+  const openProductPage = productPage && !settingsPage ? cfg.navigation?.find((item) => item.id === productPage) : void 0;
   const updatePreferences = (value) => {
     try {
       writeLibraryPreferences(app, value);
@@ -254,6 +256,7 @@ function ApplicationHome({ definition: cfg, storage: suppliedStorage }) {
   };
   const navigate = (next) => {
     setSettingsPage(null);
+    setProductPage(null);
     setView(next);
     if (next !== "organization") setOrganizationID(null);
     setFolders([]);
@@ -455,7 +458,7 @@ function ApplicationHome({ definition: cfg, storage: suppliedStorage }) {
           setSettingsPage("all");
         }, children: "Settings" })
       ] }) },
-      current: settingsPage ? `settings:${settingsPage}` : view === "organization" ? `organization:${activeOrganization?.id}` : view === "workspace" ? workspaceID ?? void 0 : view,
+      current: settingsPage ? `settings:${settingsPage}` : openProductPage ? openProductPage.id : view === "organization" ? `organization:${activeOrganization?.id}` : view === "workspace" ? workspaceID ?? void 0 : view,
       // The rail holds destinations; the panel lists only a section's own pages (a company's workspaces, the
       // settings categories), as NexusUI's rail frame does (Jonathan, 2026-12-01).
       sections: [
@@ -481,7 +484,7 @@ function ApplicationHome({ definition: cfg, storage: suppliedStorage }) {
           title: item.label,
           icon: item.icon,
           divider: index === 0,
-          items: [{ id: item.id, label: item.label, icon: item.icon, hidden: true, onSelect: () => location.assign(item.href) }]
+          items: [{ id: item.id, label: item.label, icon: item.icon, hidden: true, onSelect: () => item.page ? (setSettingsPage(null), setProductPage(item.id)) : location.assign(item.href) }]
         })),
         ...(directory?.organizations ?? []).map((organization, index) => ({
           id: organization.id,
@@ -518,11 +521,12 @@ function ApplicationHome({ definition: cfg, storage: suppliedStorage }) {
         const page = settingsPages.find((item) => item.id === settingsPage);
         return /* @__PURE__ */ jsx("main", { className: "library-main library-settings", children: page ? /* @__PURE__ */ jsx(SettingsPage, { title: page.label, hint: page.hint, children: page.body }) : /* @__PURE__ */ jsx(SettingsOverview, { hint: `${cfg.brand}, Aether Studio and your connection.`, pages: settingsPages, onOpen: setSettingsPage }) });
       })(),
+      openProductPage && /* @__PURE__ */ jsx("main", { className: "library-main library-product-page", children: openProductPage.page }),
       /* @__PURE__ */ jsxs(
         "main",
         {
           className: "library-main",
-          hidden: !!settingsPage,
+          hidden: !!settingsPage || !!openProductPage,
           onContextMenu: (e) => {
             e.preventDefault();
             e.stopPropagation();
