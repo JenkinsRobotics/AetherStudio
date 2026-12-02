@@ -11958,3 +11958,9 @@ apps run the `model-studio` theme, which kept its own dark palette. `model-studi
 NexusUI greys; the old palette is `model-studio-classic`. Measured against the NexusUI demo the rail, header,
 panel and page now match. `StudioWindowChrome.swift` gains NexusUI's compact 38pt title bar (Swift launchers stay
 Swift; CAD's standalone app was already Electron). UI alpha.301 for CAD.
+
+Second correction (Jonathan, same day): the rail holds destinations (Home, My files, Shared, Recycle bin,
+Examples) and the panel only a section's own pages (company workspaces, settings categories). Settings is a bottom
+rail section whose grouped, searchable categories open as NexusUI settings pages in the main area (no modal); theme
+and light/dark left the rail for Settings › Appearance & icons. A user icon sits at the foot online (Studio account)
+and offline (local profile). UI alpha.302, CAD session home.8; previous CAD kept for comparison in a scratch worktree.

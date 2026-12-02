@@ -2,7 +2,7 @@ import {FOLDER_REQUIRED} from '../local-documents';
 import "@aether/session/library/studio.css";
 import "./library-embedded.css";
 import { FileObjectPreview } from "./FileObjectPreview";
-import { LibrarySettings } from "./LibrarySettings";
+import { librarySettingsPages } from "./LibrarySettings";
 import { readLibraryPreferences, writeLibraryPreferences, type LibraryPreferences } from "./library-preferences";
 
 
@@ -18,7 +18,7 @@ import { NewDesignDialog } from "@aether/ui/new-design";
 
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ApplicationListHeading, ApplicationListControls, Breadcrumbs, WorkspaceIcon, FileIcon, fileTypeFor, ApplicationFileTable, ApplicationHomeFrame, RailShell, AetherIcon, Button, IconButton, Menu, TextField , type AetherIconName, type AppMarkName, type LaunchableApp, type RailShellProps } from "@aether/ui";
+import { ApplicationListHeading, ApplicationListControls, Breadcrumbs, WorkspaceIcon, FileIcon, fileTypeFor, ApplicationFileTable, ApplicationHomeFrame, RailShell, SettingsPage, SHARED_SETTINGS_PAGES, AetherIcon, Button, IconButton, Menu, TextField , type AetherIconName, type AppMarkName, type LaunchableApp, type RailShellProps } from "@aether/ui";
 import { createHomeStorage, type HomeStorage } from "./storage";
 import type { AppHomeDefinition } from "./types";
 import { type DriveContext } from "@aether/session/library/drive-api";
@@ -118,7 +118,8 @@ export function ApplicationHome({ definition: cfg, storage: suppliedStorage }: {
   },[storage.hosted,cfg.appIcon]);
 
   const [preferences, setPreferences] = useState(() => readLibraryPreferences(app));
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  // The open settings page (the rail's Settings section); null shows the library.
+  const [settingsPage, setSettingsPage] = useState<string | null>(() => new URLSearchParams(location.search).get("settings"));
   const updatePreferences = (value: LibraryPreferences) => {
     try { writeLibraryPreferences(app, value); setPreferences(value); setDesignUnits(value.lengthUnit); }
     catch { setError("Your browser could not save these preferences."); }
@@ -249,6 +250,7 @@ export function ApplicationHome({ definition: cfg, storage: suppliedStorage }: {
     }
   };
   const navigate = (next: View) => {
+    setSettingsPage(null);
     setView(next);
     if (next !== "organization") setOrganizationID(null);
     setFolders([]);
@@ -350,6 +352,10 @@ export function ApplicationHome({ definition: cfg, storage: suppliedStorage }: {
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
   const newDocument = (kind: string) => setCreatingKind(kind);
+  const settingsPages = [
+    ...librarySettingsPages({ design: cfg.design, hosted: storage.hosted, name: cfg.brand, workspace, preferences, onChange: updatePreferences }),
+    ...SHARED_SETTINGS_PAGES.map(page => ({ id: page.id, label: page.label, icon: page.icon as AetherIconName, group: page.group!, hint: page.hint, body: page.render(app) })),
+  ];
   return (
     <div style={{display:"contents"}} onContextMenu={event=>{
       const target=event.target as Element;
@@ -359,7 +365,6 @@ export function ApplicationHome({ definition: cfg, storage: suppliedStorage }: {
       event.preventDefault();event.stopPropagation();setMenu({x:event.clientX,y:event.clientY});
     }}>
     <ApplicationHomeFrame design={embedded ? "standard" : "studio"} className={`studio library-root${embedded ? " library-embedded" : ""}`} layout="sidebar">
-      {<LibrarySettings design={cfg.design} hosted={storage.hosted} open={settingsOpen} name={cfg.brand} workspace={workspace} preferences={preferences} onChange={updatePreferences} onClose={() => setSettingsOpen(false)} />}
       {choosingDesign && (
         <NewDesignDialog
           kinds={DESIGN_KINDS}
@@ -387,16 +392,25 @@ export function ApplicationHome({ definition: cfg, storage: suppliedStorage }: {
           e.target.value = "";
         }}
       />
-      <HomeRail rail={embedded ? undefined : { id: `${app}-library`, brand: { name: cfg.brand, app: app as AppMarkName },
-        settings: { onSelect: () => setSettingsOpen(true) }, apps, currentApp: app,
+      <HomeRail rail={embedded ? undefined : { id: `${app}-library`, brand: { name: cfg.brand, app: app as AppMarkName }, apps, currentApp: app,
         header: { newItems: createMenuItems(cfg.menu), onNewSelect: id => startCreate(id as CreateChoice), newLabel: "Create or upload", newDisabled: busy || view === "organization" },
-        current: view === "organization" ? `organization:${activeOrganization?.id}` : view === "workspace" ? workspaceID ?? undefined : view,
+        // Shown until the host mounts the Studio account in its place (offline it stays: the person is local).
+        profile: { name: "Local", detail: "Not signed in", connection: "local", content: close => <>
+          <div className="aui-railshell-pop-head"><b>On this computer</b>Files stay in the folder you choose. Sharing, revisions and your account need Aether Studio.</div>
+          <Button onClick={() => { close(); setSettingsPage("general"); }}>Settings</Button>
+        </> },
+        current: settingsPage ? `settings:${settingsPage}` : view === "organization" ? `organization:${activeOrganization?.id}` : view === "workspace" ? workspaceID ?? undefined : view,
+        // The rail holds destinations; the panel lists only a section's own pages (a company's workspaces, the
+        // settings categories), as NexusUI's rail frame does (Jonathan, 2026-12-01).
         sections: [
-          { id: "library", title: "Library", icon: "home" as AetherIconName, items: ((storage.hosted ? ["home", "personal", "shared", "trash"] : ["home", "personal"]) as View[]).map((id) => ({
-            id, label: titles[id], onSelect: () => navigate(id),
-            icon: (id === "home" ? "home" : id === "shared" ? "link" : id === "trash" ? "delete" : "folder") as AetherIconName,
-          })) },
-          ...(cfg.navigation?.filter(item => !item.requiresStudio || storage.hosted).length ? [{id:"product",title:cfg.brand,items:cfg.navigation!.filter(item => !item.requiresStudio || storage.hosted).map(item => ({id:item.id,label:item.label,icon:item.icon,onSelect:()=>location.assign(item.href)}))}] : []),
+          ...((storage.hosted ? ["home", "personal", "shared", "trash"] : ["home", "personal"]) as View[]).map(id => ({
+            id: `view:${id}`, title: titles[id], icon: (id === "home" ? "home" : id === "shared" ? "link" : id === "trash" ? "delete" : "folder") as AetherIconName,
+            items: [{ id, label: titles[id], icon: "home" as AetherIconName, hidden: true, onSelect: () => navigate(id) }],
+          })),
+          ...(cfg.navigation ?? []).filter(item => !item.requiresStudio || storage.hosted).map((item, index) => ({
+            id: `product:${item.id}`, title: item.label, icon: item.icon, divider: index === 0,
+            items: [{ id: item.id, label: item.label, icon: item.icon, hidden: true, onSelect: () => location.assign(item.href) }],
+          })),
           ...(directory?.organizations ?? []).map((organization, index) => ({
             id: organization.id, title: organization.name, icon: <WorkspaceIcon name={organization.name}/>, divider: index === 0,
             items: [{id: `organization:${organization.id}`, label: "Workspaces", icon: "folder" as AetherIconName, onSelect: () => { setOrganizationID(organization.id); navigate("organization"); }}, ...(directory?.workspaces ?? []).filter(item => item.organization === organization.id).sort((a, b) => Number(!!b.is_default) - Number(!!a.is_default) || a.name.localeCompare(b.name)).map(item => ({
@@ -404,9 +418,14 @@ export function ApplicationHome({ definition: cfg, storage: suppliedStorage }: {
               onSelect: () => { setWorkspaceID(item.id); navigate("workspace"); }, icon: <WorkspaceIcon name={item.name}/>,
             }))],
           })),
+          { id: "settings", title: "Settings", icon: "settings" as AetherIconName, bottom: true, searchable: true,
+            items: settingsPages.map(page => ({ id: `settings:${page.id}`, label: page.label, icon: page.icon, group: page.group, searchText: page.hint, onSelect: () => setSettingsPage(page.id) })) },
         ] }}>
+      {settingsPage && (() => { const page = settingsPages.find(item => item.id === settingsPage)!;
+        return <main className="library-main library-settings"><SettingsPage title={page.label} hint={page.hint}>{page.body}</SettingsPage></main>; })()}
       <main
         className="library-main"
+        hidden={!!settingsPage}
         onContextMenu={(e) => {
           e.preventDefault(); e.stopPropagation();
           setMenu({ x: e.clientX, y: e.clientY });
