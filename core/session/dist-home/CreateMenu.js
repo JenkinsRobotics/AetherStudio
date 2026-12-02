@@ -1,8 +1,8 @@
 import { jsx, jsxs } from "react/jsx-runtime";
 import { FileIcon, MenuButton, SidebarLabel } from "@aether/ui";
-function CreateMenu({ onChoose, disabled, items = [] }) {
+function createMenuItems(items = []) {
   const kinds = items.filter(([id]) => id !== "folder" && id !== "import");
-  const menu = [
+  return [
     { id: "folder", label: "Folder", icon: /* @__PURE__ */ jsx(FileIcon, { icon: "file-folder", size: 18 }) },
     { id: "import", label: "Files upload", icon: /* @__PURE__ */ jsx(FileIcon, { icon: "import", size: 18 }), separatorBefore: true },
     ...kinds.map(([id, label, icon], index) => ({
@@ -12,6 +12,9 @@ function CreateMenu({ onChoose, disabled, items = [] }) {
       separatorBefore: index === 0
     }))
   ];
+}
+function CreateMenu({ onChoose, disabled, items = [] }) {
+  const menu = createMenuItems(items);
   return /* @__PURE__ */ jsxs(
     MenuButton,
     {
@@ -30,5 +33,6 @@ function CreateMenu({ onChoose, disabled, items = [] }) {
   );
 }
 export {
-  CreateMenu
+  CreateMenu,
+  createMenuItems
 };

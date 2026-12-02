@@ -1,4 +1,4 @@
-import { jsx, jsxs } from "react/jsx-runtime";
+import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import { FOLDER_REQUIRED } from "../local-documents";
 import "@aether/session/library/studio.css";
 import "./library-embedded.css";
@@ -10,17 +10,20 @@ import { FileDetails } from "@aether/ui/file-details";
 import "@aether/session/library/FileDetailsInspector.css";
 import "./LibraryFileControls.css";
 import { ListToolMenu as ToolMenu } from "@aether/ui";
-import { CreateMenu } from "./CreateMenu.js";
+import { CreateMenu, createMenuItems } from "./CreateMenu.js";
 import { DocumentHistory } from "./DocumentHistory.js";
 import { NewFileDialog } from "@aether/ui";
 import { NewDesignDialog } from "@aether/ui/new-design";
 import { useEffect, useRef, useState } from "react";
-import { ApplicationListHeading, ApplicationListControls, Breadcrumbs, WorkspaceIcon, FileIcon, fileTypeFor, ApplicationFileTable, ApplicationSidebar, ApplicationHomeFrame, AetherIcon, Button, IconButton, Menu, TextField } from "@aether/ui";
+import { ApplicationListHeading, ApplicationListControls, Breadcrumbs, WorkspaceIcon, FileIcon, fileTypeFor, ApplicationFileTable, ApplicationHomeFrame, RailShell, AetherIcon, Button, IconButton, Menu, TextField } from "@aether/ui";
 import { createHomeStorage } from "./storage.js";
 import { useLibraryListing } from "./use-library-listing.js";
 import { ApplicationWelcome } from "@aether/ui";
 import { ApplicationArtwork, ApplicationHeroArtwork } from "@aether/session/library/ApplicationArtwork";
 import "@aether/session/library/library.css";
+function HomeRail({ rail, children }) {
+  return rail ? /* @__PURE__ */ jsx(RailShell, { ...rail, children }) : /* @__PURE__ */ jsx(Fragment, { children });
+}
 const titles = {
   home: "Home",
   personal: "My files",
@@ -362,47 +365,42 @@ function ApplicationHome({ definition: cfg, storage: suppliedStorage }) {
         }
       }
     ),
-    !embedded && /* @__PURE__ */ jsx(
-      ApplicationSidebar,
-      {
-        variant: "captioned",
-        id: `${app}-library`,
-        name: cfg.brand,
-        app,
-        settings: { onSelect: () => setSettingsOpen(true) },
-        apps,
-        currentApp: app,
-        action: /* @__PURE__ */ jsx(CreateMenu, { disabled: busy || view === "organization", onChoose: startCreate, items: cfg.menu }),
-        sections: [
-          { id: "library", title: "Library", items: (storage.hosted ? ["home", "personal", "shared", "trash"] : ["home", "personal"]).map((id) => ({
-            id,
-            label: titles[id],
-            current: view === id,
-            onSelect: () => navigate(id),
-            icon: id === "home" ? "home" : id === "shared" ? "link" : id === "trash" ? "delete" : "folder"
-          })) },
-          ...cfg.navigation?.filter((item) => !item.requiresStudio || storage.hosted).length ? [{ id: "product", title: cfg.brand, items: cfg.navigation.filter((item) => !item.requiresStudio || storage.hosted).map((item) => ({ id: item.id, label: item.label, icon: item.icon, onSelect: () => location.assign(item.href) })) }] : [],
-          ...(directory?.organizations ?? []).map((organization) => ({
-            id: organization.id,
-            title: organization.name,
-            items: [{ id: `organization:${organization.id}`, label: "Workspaces", icon: "folder", current: view === "organization" && activeOrganization?.id === organization.id, onSelect: () => {
-              setOrganizationID(organization.id);
-              navigate("organization");
-            } }, ...(directory?.workspaces ?? []).filter((item) => item.organization === organization.id).sort((a, b) => Number(!!b.is_default) - Number(!!a.is_default) || a.name.localeCompare(b.name)).map((item) => ({
-              id: item.id,
-              label: item.name,
-              current: view === "workspace" && workspaceID === item.id,
-              onSelect: () => {
-                setWorkspaceID(item.id);
-                navigate("workspace");
-              },
-              icon: /* @__PURE__ */ jsx(WorkspaceIcon, { name: item.name })
-            }))]
-          }))
-        ]
-      }
-    ),
-    /* @__PURE__ */ jsxs(
+    /* @__PURE__ */ jsx(HomeRail, { rail: embedded ? void 0 : {
+      id: `${app}-library`,
+      brand: { name: cfg.brand, app },
+      settings: { onSelect: () => setSettingsOpen(true) },
+      apps,
+      currentApp: app,
+      header: { newItems: createMenuItems(cfg.menu), onNewSelect: (id) => startCreate(id), newLabel: "Create or upload", newDisabled: busy || view === "organization" },
+      current: view === "organization" ? `organization:${activeOrganization?.id}` : view === "workspace" ? workspaceID ?? void 0 : view,
+      sections: [
+        { id: "library", title: "Library", icon: "home", items: (storage.hosted ? ["home", "personal", "shared", "trash"] : ["home", "personal"]).map((id) => ({
+          id,
+          label: titles[id],
+          onSelect: () => navigate(id),
+          icon: id === "home" ? "home" : id === "shared" ? "link" : id === "trash" ? "delete" : "folder"
+        })) },
+        ...cfg.navigation?.filter((item) => !item.requiresStudio || storage.hosted).length ? [{ id: "product", title: cfg.brand, items: cfg.navigation.filter((item) => !item.requiresStudio || storage.hosted).map((item) => ({ id: item.id, label: item.label, icon: item.icon, onSelect: () => location.assign(item.href) })) }] : [],
+        ...(directory?.organizations ?? []).map((organization, index) => ({
+          id: organization.id,
+          title: organization.name,
+          icon: /* @__PURE__ */ jsx(WorkspaceIcon, { name: organization.name }),
+          divider: index === 0,
+          items: [{ id: `organization:${organization.id}`, label: "Workspaces", icon: "folder", onSelect: () => {
+            setOrganizationID(organization.id);
+            navigate("organization");
+          } }, ...(directory?.workspaces ?? []).filter((item) => item.organization === organization.id).sort((a, b) => Number(!!b.is_default) - Number(!!a.is_default) || a.name.localeCompare(b.name)).map((item) => ({
+            id: item.id,
+            label: item.name,
+            onSelect: () => {
+              setWorkspaceID(item.id);
+              navigate("workspace");
+            },
+            icon: /* @__PURE__ */ jsx(WorkspaceIcon, { name: item.name })
+          }))]
+        }))
+      ]
+    }, children: /* @__PURE__ */ jsxs(
       "main",
       {
         className: "library-main",
@@ -732,7 +730,7 @@ function ApplicationHome({ definition: cfg, storage: suppliedStorage }) {
           ] })
         ]
       }
-    ),
+    ) }),
     storage.hosted && showHistory && selected && /* @__PURE__ */ jsx(
       DocumentHistory,
       {

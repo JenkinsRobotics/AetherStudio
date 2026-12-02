@@ -11929,3 +11929,25 @@ Full Extrude and remaining reference-feature parity remain active.
 ## CAD110 independent Surface outputs — 2026-11-05
 
 Installed `cad alpha-0.1.110` from clean source `65b61e4b7fc7b6218bb13f793f0ccb38de256d3c`, release SHA-256 `5859463eef6564d5ae5558190e9a37d1ee2ac8c9f78286813e32a20013a1f49c`. All 3576 files match the qualified frontend/worker. Part25 uses canonical codec28 from Animation `af24721cd6cdc2f91cc0e9ff1123f0a2af115b2b`; legacy compound surfaces retain identities and older readers refuse the new intent. Native service 334/334 passes alone after one unavailable full-kernel response during concurrent qualification; the isolated 2-case retry also passed. No source change or relaxed assertion was used for the rerun. Browser controls 13 and exact Part1 removal 4 pass in each browser; engine 1373, frontend 2210 plus one existing skip, modeling 17 and both Home gates pass. Other apps, LAN TLS origin and live document heads were not changed; no restart or push. Evidence: `../Aether-CAD/dev/docs/reality/data/Extrude_Surface_Outputs_2026_11_05.json`. Full feature parity remains active.
+
+## Rail frame from NexusUI; standalone CAD under the title bar — Claude, 2026-12-01
+
+Jonathan's scope (2026-12-01): NexusUI's desktop frame is copied into Aether UI (no NexusUI import) and
+used on **app homes and the gallery**; editors keep `StandardAppShell`. The default dark theme takes NexusUI's
+greys (grey selection). The editor header stays as it is until Jonathan picks from a side-by-side review.
+
+- UI `0.2.0-alpha.300`: `RailShell` (rail, docked/floating section panel, + and three header toggles, foot
+  menus, folding groups, search, bottom tray, status bar, native-window inset); `bg-page`/`bg-floating` tokens;
+  `[data-aether-window-drag-region]` drags Chromium (Electron) windows; gallery navigation on the rail;
+  review-only `StandardAppShell headerVariant="rail"` and gallery `?demo=header-compare`. WIDGETS.md "Rail frame".
+- Studio: `core/assets/themes/aether-default.json` dark mode; `core/session/home` LibraryHome on the rail (+ is
+  the Create menu, `createMenuItems`). Packaged for CAD only as session `0.2.0-alpha.192.home.7` (home.6 plus
+  these two files); other apps keep their pinned home SDKs.
+- CAD: Electron window draws under the macOS title bar (`titleBarStyle: hidden`, page marked native, window
+  buttons centred on the page's header); UI alpha.300 + session home.7; Examples page on the rail.
+
+Not done: Aether Lab (on another session's `neural-series` branch) needs the same `main.cjs` change and UI
+≥ alpha.300. Animation's Swift launcher is coming-soon and unchanged. `@aether/assets` still carries the
+old default dark manifest for runtime theme switching until it is re-released. The gallery's "Navigation bars"
+snapshots (and `tools/verify-sidebar-gallery.mjs`) still show the captioned sidebars the installed homes use.
+No release, promotion or push.

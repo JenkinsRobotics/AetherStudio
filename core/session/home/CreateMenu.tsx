@@ -16,15 +16,12 @@ export type CreateMenuChoices = readonly (readonly [CreateChoice, string, Aether
  * of which differed from the shared one, and which had no way to show the
  * separators this grouping needs.
  */
-export function CreateMenu({ onChoose, disabled, items = [] }: {
-  onChoose: (choice: CreateChoice) => void;
-  disabled: boolean;
-  items?: CreateMenuChoices;
-}) {
+/** The Create menu's rows: Folder, then Files upload, then the app's kinds. Shared by the + in the rail header. */
+export function createMenuItems(items: CreateMenuChoices = []): MenuItem[] {
   // An app may still pass folder or import in its own list; they belong to the
   // groups below, so they are not repeated among the document kinds.
   const kinds = items.filter(([id]) => id !== 'folder' && id !== 'import');
-  const menu: MenuItem[] = [
+  return [
     { id: 'folder', label: 'Folder', icon: <FileIcon icon="file-folder" size={18} /> },
     { id: 'import', label: 'Files upload', icon: <FileIcon icon="import" size={18} />, separatorBefore: true },
     ...kinds.map(([id, label, icon], index) => ({
@@ -32,6 +29,14 @@ export function CreateMenu({ onChoose, disabled, items = [] }: {
       separatorBefore: index === 0,
     })),
   ];
+}
+
+export function CreateMenu({ onChoose, disabled, items = [] }: {
+  onChoose: (choice: CreateChoice) => void;
+  disabled: boolean;
+  items?: CreateMenuChoices;
+}) {
+  const menu = createMenuItems(items);
   return (
     <MenuButton
       density="comfortable"

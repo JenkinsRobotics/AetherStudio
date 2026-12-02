@@ -11,14 +11,14 @@ import { FileDetails } from "@aether/ui/file-details";
 import "@aether/session/library/FileDetailsInspector.css";
 import "./LibraryFileControls.css";
 import {ListToolMenu as ToolMenu} from "@aether/ui";
-import {CreateMenu, type CreateChoice} from "./CreateMenu";
+import {CreateMenu, createMenuItems, type CreateChoice} from "./CreateMenu";
 import { DocumentHistory } from "./DocumentHistory";
 import { NewFileDialog } from "@aether/ui";
 import { NewDesignDialog } from "@aether/ui/new-design";
 
 
-import { useEffect, useRef, useState } from "react";
-import { ApplicationListHeading, ApplicationListControls, Breadcrumbs, WorkspaceIcon, FileIcon, fileTypeFor, ApplicationFileTable, ApplicationSidebar, ApplicationHomeFrame, AetherIcon, Button, IconButton, Menu, TextField , type AetherIconName, type LaunchableApp } from "@aether/ui";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ApplicationListHeading, ApplicationListControls, Breadcrumbs, WorkspaceIcon, FileIcon, fileTypeFor, ApplicationFileTable, ApplicationHomeFrame, RailShell, AetherIcon, Button, IconButton, Menu, TextField , type AetherIconName, type AppMarkName, type LaunchableApp, type RailShellProps } from "@aether/ui";
 import { createHomeStorage, type HomeStorage } from "./storage";
 import type { AppHomeDefinition } from "./types";
 import { type DriveContext } from "@aether/session/library/drive-api";
@@ -42,6 +42,11 @@ type Entry = {
   size: number;
   data_base64?: string;
 };
+/** App homes on the rail frame (Jonathan, 2026-12-01); an embedded library keeps its own toolbar. */
+function HomeRail({ rail, children }: { rail?: Omit<RailShellProps, "children">; children: ReactNode }) {
+  return rail ? <RailShell {...rail}>{children}</RailShell> : <>{children}</>;
+}
+
 type View = "home" | "personal" | "recent" | "organization" | "workspace" | "shared" | "trash";
 
 
@@ -382,22 +387,24 @@ export function ApplicationHome({ definition: cfg, storage: suppliedStorage }: {
           e.target.value = "";
         }}
       />
-      {!embedded && <ApplicationSidebar variant="captioned" id={`${app}-library`} name={cfg.brand} app={app} settings={{ onSelect: () => setSettingsOpen(true) }} apps={apps} currentApp={app}
-        action={<CreateMenu disabled={busy || view === "organization"} onChoose={startCreate} items={cfg.menu}/>}
-        sections={[
-          { id: "library", title: "Library", items: ((storage.hosted ? ["home", "personal", "shared", "trash"] : ["home", "personal"]) as View[]).map((id) => ({
-            id, label: titles[id], current: view === id, onSelect: () => navigate(id),
+      <HomeRail rail={embedded ? undefined : { id: `${app}-library`, brand: { name: cfg.brand, app: app as AppMarkName },
+        settings: { onSelect: () => setSettingsOpen(true) }, apps, currentApp: app,
+        header: { newItems: createMenuItems(cfg.menu), onNewSelect: id => startCreate(id as CreateChoice), newLabel: "Create or upload", newDisabled: busy || view === "organization" },
+        current: view === "organization" ? `organization:${activeOrganization?.id}` : view === "workspace" ? workspaceID ?? undefined : view,
+        sections: [
+          { id: "library", title: "Library", icon: "home" as AetherIconName, items: ((storage.hosted ? ["home", "personal", "shared", "trash"] : ["home", "personal"]) as View[]).map((id) => ({
+            id, label: titles[id], onSelect: () => navigate(id),
             icon: (id === "home" ? "home" : id === "shared" ? "link" : id === "trash" ? "delete" : "folder") as AetherIconName,
           })) },
           ...(cfg.navigation?.filter(item => !item.requiresStudio || storage.hosted).length ? [{id:"product",title:cfg.brand,items:cfg.navigation!.filter(item => !item.requiresStudio || storage.hosted).map(item => ({id:item.id,label:item.label,icon:item.icon,onSelect:()=>location.assign(item.href)}))}] : []),
-          ...(directory?.organizations ?? []).map(organization => ({
-            id: organization.id, title: organization.name,
-            items: [{id: `organization:${organization.id}`, label: "Workspaces", icon: "folder" as AetherIconName, current: view === "organization" && activeOrganization?.id === organization.id, onSelect: () => { setOrganizationID(organization.id); navigate("organization"); }}, ...(directory?.workspaces ?? []).filter(item => item.organization === organization.id).sort((a, b) => Number(!!b.is_default) - Number(!!a.is_default) || a.name.localeCompare(b.name)).map(item => ({
-              id: item.id, label: item.name, current: view === "workspace" && workspaceID === item.id,
+          ...(directory?.organizations ?? []).map((organization, index) => ({
+            id: organization.id, title: organization.name, icon: <WorkspaceIcon name={organization.name}/>, divider: index === 0,
+            items: [{id: `organization:${organization.id}`, label: "Workspaces", icon: "folder" as AetherIconName, onSelect: () => { setOrganizationID(organization.id); navigate("organization"); }}, ...(directory?.workspaces ?? []).filter(item => item.organization === organization.id).sort((a, b) => Number(!!b.is_default) - Number(!!a.is_default) || a.name.localeCompare(b.name)).map(item => ({
+              id: item.id, label: item.name,
               onSelect: () => { setWorkspaceID(item.id); navigate("workspace"); }, icon: <WorkspaceIcon name={item.name}/>,
             }))],
           })),
-        ]} />}
+        ] }}>
       <main
         className="library-main"
         onContextMenu={(e) => {
@@ -692,6 +699,7 @@ export function ApplicationHome({ definition: cfg, storage: suppliedStorage }: {
           )}
         </div>
       </main>
+      </HomeRail>
       {storage.hosted && showHistory && selected && (
         <DocumentHistory
           file={{...selected,app}}
