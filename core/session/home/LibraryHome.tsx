@@ -3,6 +3,7 @@ import "@aether/session/library/studio.css";
 import "./library-embedded.css";
 import { FileObjectPreview } from "./FileObjectPreview";
 import { librarySettingsPages } from "./LibrarySettings";
+import { ServerSettings } from "./ServerSettings";
 import { readLibraryPreferences, writeLibraryPreferences, type LibraryPreferences } from "./library-preferences";
 
 
@@ -18,7 +19,7 @@ import { NewDesignDialog } from "@aether/ui/new-design";
 
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ApplicationListHeading, ApplicationListControls, Breadcrumbs, WorkspaceIcon, FileIcon, fileTypeFor, ApplicationFileTable, ApplicationHomeFrame, RailShell, SettingsPage, SHARED_SETTINGS_PAGES, AetherIcon, Button, IconButton, Menu, TextField , type AetherIconName, type AppMarkName, type LaunchableApp, type RailShellProps } from "@aether/ui";
+import { ApplicationListHeading, ApplicationListControls, Breadcrumbs, WorkspaceIcon, FileIcon, fileTypeFor, ApplicationFileTable, ApplicationHomeFrame, RailShell, SettingsOverview, SettingsPage, SHARED_SETTINGS_PAGES, AetherIcon, Button, IconButton, Menu, TextField , type AetherIconName, type AppMarkName, type LaunchableApp, type RailShellProps } from "@aether/ui";
 import { createHomeStorage, type HomeStorage } from "./storage";
 import type { AppHomeDefinition } from "./types";
 import { type DriveContext } from "@aether/session/library/drive-api";
@@ -219,8 +220,6 @@ export function ApplicationHome({ definition: cfg, storage: suppliedStorage }: {
   const createdSelection = useRef<string | null>(null);
   // Creation never navigates or clears the user's current search/filter context.
   const [notice, setNotice] = useState("");
-  const [connecting,setConnecting]=useState(false);
-  const [server,setServer]=useState("");
   const [dialog, setDialog] = useState<
     "folder" | "rename" | null
   >(null);
@@ -355,6 +354,9 @@ export function ApplicationHome({ definition: cfg, storage: suppliedStorage }: {
   const settingsPages = [
     ...librarySettingsPages({ design: cfg.design, hosted: storage.hosted, name: cfg.brand, workspace, preferences, onChange: updatePreferences }),
     ...SHARED_SETTINGS_PAGES.map(page => ({ id: page.id, label: page.label, icon: page.icon as AetherIconName, group: page.group!, hint: page.hint, body: page.render(app) })),
+    { id: "server", label: "Aether Studio server", icon: "cloud" as AetherIconName, group: "Connections",
+      hint: storage.hosted ? "This server, your account and signing out." : "Find a Studio server, connect and sign in for your account, Drive, sync and sharing.",
+      body: <ServerSettings app={app} hosted={storage.hosted} /> },
   ];
   return (
     <div style={{display:"contents"}} onContextMenu={event=>{
@@ -397,7 +399,8 @@ export function ApplicationHome({ definition: cfg, storage: suppliedStorage }: {
         // Shown until the host mounts the Studio account in its place (offline it stays: the person is local).
         profile: { name: "Local", detail: "Not signed in", connection: "local", content: close => <>
           <div className="aui-railshell-pop-head"><b>On this computer</b>Files stay in the folder you choose. Sharing, revisions and your account need Aether Studio.</div>
-          <Button onClick={() => { close(); setSettingsPage("general"); }}>Settings</Button>
+          <Button onClick={() => { close(); setSettingsPage("server"); }}>Connect to Studio</Button>
+          <Button onClick={() => { close(); setSettingsPage("all"); }}>Settings</Button>
         </> },
         current: settingsPage ? `settings:${settingsPage}` : view === "organization" ? `organization:${activeOrganization?.id}` : view === "workspace" ? workspaceID ?? undefined : view,
         // The rail holds destinations; the panel lists only a section's own pages (a company's workspaces, the
@@ -419,10 +422,12 @@ export function ApplicationHome({ definition: cfg, storage: suppliedStorage }: {
             }))],
           })),
           { id: "settings", title: "Settings", icon: "settings" as AetherIconName, bottom: true, searchable: true,
-            items: settingsPages.map(page => ({ id: `settings:${page.id}`, label: page.label, icon: page.icon, group: page.group, searchText: page.hint, onSelect: () => setSettingsPage(page.id) })) },
+            items: [{ id: "settings:all", label: "All settings", icon: "settings" as AetherIconName, onSelect: () => setSettingsPage("all") },
+              ...settingsPages.map(page => ({ id: `settings:${page.id}`, label: page.label, icon: page.icon, group: page.group, searchText: page.hint, onSelect: () => setSettingsPage(page.id) }))] },
         ] }}>
-      {settingsPage && (() => { const page = settingsPages.find(item => item.id === settingsPage)!;
-        return <main className="library-main library-settings"><SettingsPage title={page.label} hint={page.hint}>{page.body}</SettingsPage></main>; })()}
+      {settingsPage && (() => { const page = settingsPages.find(item => item.id === settingsPage);
+        return <main className="library-main library-settings">{page ? <SettingsPage title={page.label} hint={page.hint}>{page.body}</SettingsPage>
+          : <SettingsOverview hint={`${cfg.brand}, Aether Studio and your connection.`} pages={settingsPages} onOpen={setSettingsPage} />}</main>; })()}
       <main
         className="library-main"
         hidden={!!settingsPage}
@@ -523,7 +528,7 @@ export function ApplicationHome({ definition: cfg, storage: suppliedStorage }: {
             </div>
           </section>
         )}
-        {!storage.hosted && <div className="library-note"><Button onClick={()=>void run(async()=>{await storage.chooseFolder?.();await list();})}>Choose local folder</Button> <Button onClick={()=>setConnecting(true)}>Connect to Studio</Button><p>Local files stay in the folder you choose. Use Documents/Aether/{cfg.brand.replace('Aether ', '')} or another folder. Studio sharing and revision services require a server connection.</p></div>}
+        {!storage.hosted && <div className="library-note"><Button onClick={()=>void run(async()=>{await storage.chooseFolder?.();await list();})}>Choose local folder</Button> <Button onClick={()=>setSettingsPage("server")}>Connect to Studio</Button><p>Local files stay in the folder you choose. Use Documents/Aether/{cfg.brand.replace('Aether ', '')} or another folder. Studio sharing and revision services require a server connection.</p></div>}
         {notice && (
           <p className="library-notice" role="status">
             {notice}
@@ -726,7 +731,6 @@ export function ApplicationHome({ definition: cfg, storage: suppliedStorage }: {
           onChanged={async () => { await list(); }}
         />
       )}
-      {connecting && <div className="library-modal"><form role="dialog" aria-modal="true" aria-label="Connect to Studio" onSubmit={event=>{event.preventDefault();try{const url=new URL(server);if(!['https:','http:'].includes(url.protocol)||url.username||url.password||url.pathname!=='/'||url.search||url.hash)throw Error('Enter the Studio server address, for example https://aetherstudio.local:8780.');url.pathname=`/${app}/`;location.assign(url.href);}catch(problem){setError((problem as Error).message);}}}><h2>Connect to Studio</h2><p>Open your server workspace and sign in. Local files stay in your chosen folder.</p><TextField aria-label="Studio server address" placeholder="https://aetherstudio.local:8780" value={server} onChange={event=>setServer(event.target.value)} required/>{error&&<p role="alert">{error}</p>}<Button onClick={()=>setConnecting(false)}>Cancel</Button><Button primary type="submit">Connect</Button></form></div>}
       {dialog && (
         <div className="library-modal">
           <form

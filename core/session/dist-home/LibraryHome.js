@@ -4,6 +4,7 @@ import "@aether/session/library/studio.css";
 import "./library-embedded.css";
 import { FileObjectPreview } from "./FileObjectPreview.js";
 import { librarySettingsPages } from "./LibrarySettings.js";
+import { ServerSettings } from "./ServerSettings.js";
 import { readLibraryPreferences, writeLibraryPreferences } from "./library-preferences.js";
 import { Inspector } from "@aether/ui";
 import { FileDetails } from "@aether/ui/file-details";
@@ -15,7 +16,7 @@ import { DocumentHistory } from "./DocumentHistory.js";
 import { NewFileDialog } from "@aether/ui";
 import { NewDesignDialog } from "@aether/ui/new-design";
 import { useEffect, useRef, useState } from "react";
-import { ApplicationListHeading, ApplicationListControls, Breadcrumbs, WorkspaceIcon, FileIcon, fileTypeFor, ApplicationFileTable, ApplicationHomeFrame, RailShell, SettingsPage, SHARED_SETTINGS_PAGES, AetherIcon, Button, IconButton, Menu, TextField } from "@aether/ui";
+import { ApplicationListHeading, ApplicationListControls, Breadcrumbs, WorkspaceIcon, FileIcon, fileTypeFor, ApplicationFileTable, ApplicationHomeFrame, RailShell, SettingsOverview, SettingsPage, SHARED_SETTINGS_PAGES, AetherIcon, Button, IconButton, Menu, TextField } from "@aether/ui";
 import { createHomeStorage } from "./storage.js";
 import { useLibraryListing } from "./use-library-listing.js";
 import { ApplicationWelcome } from "@aether/ui";
@@ -177,8 +178,6 @@ function ApplicationHome({ definition: cfg, storage: suppliedStorage }) {
   const [designUnits, setDesignUnits] = useState(() => readLibraryPreferences(app).lengthUnit);
   const createdSelection = useRef(null);
   const [notice, setNotice] = useState("");
-  const [connecting, setConnecting] = useState(false);
-  const [server, setServer] = useState("");
   const [dialog, setDialog] = useState(null);
   const [showHistory, setShowHistory] = useState(false);
   const [name, setName] = useState("");
@@ -315,7 +314,15 @@ function ApplicationHome({ definition: cfg, storage: suppliedStorage }) {
   const newDocument = (kind) => setCreatingKind(kind);
   const settingsPages = [
     ...librarySettingsPages({ design: cfg.design, hosted: storage.hosted, name: cfg.brand, workspace, preferences, onChange: updatePreferences }),
-    ...SHARED_SETTINGS_PAGES.map((page) => ({ id: page.id, label: page.label, icon: page.icon, group: page.group, hint: page.hint, body: page.render(app) }))
+    ...SHARED_SETTINGS_PAGES.map((page) => ({ id: page.id, label: page.label, icon: page.icon, group: page.group, hint: page.hint, body: page.render(app) })),
+    {
+      id: "server",
+      label: "Aether Studio server",
+      icon: "cloud",
+      group: "Connections",
+      hint: storage.hosted ? "This server, your account and signing out." : "Find a Studio server, connect and sign in for your account, Drive, sync and sharing.",
+      body: /* @__PURE__ */ jsx(ServerSettings, { app, hosted: storage.hosted })
+    }
   ];
   return /* @__PURE__ */ jsx("div", { style: { display: "contents" }, onContextMenu: (event) => {
     const target = event.target;
@@ -383,7 +390,11 @@ function ApplicationHome({ definition: cfg, storage: suppliedStorage }) {
         ] }),
         /* @__PURE__ */ jsx(Button, { onClick: () => {
           close();
-          setSettingsPage("general");
+          setSettingsPage("server");
+        }, children: "Connect to Studio" }),
+        /* @__PURE__ */ jsx(Button, { onClick: () => {
+          close();
+          setSettingsPage("all");
         }, children: "Settings" })
       ] }) },
       current: settingsPage ? `settings:${settingsPage}` : view === "organization" ? `organization:${activeOrganization?.id}` : view === "workspace" ? workspaceID ?? void 0 : view,
@@ -427,13 +438,16 @@ function ApplicationHome({ definition: cfg, storage: suppliedStorage }) {
           icon: "settings",
           bottom: true,
           searchable: true,
-          items: settingsPages.map((page) => ({ id: `settings:${page.id}`, label: page.label, icon: page.icon, group: page.group, searchText: page.hint, onSelect: () => setSettingsPage(page.id) }))
+          items: [
+            { id: "settings:all", label: "All settings", icon: "settings", onSelect: () => setSettingsPage("all") },
+            ...settingsPages.map((page) => ({ id: `settings:${page.id}`, label: page.label, icon: page.icon, group: page.group, searchText: page.hint, onSelect: () => setSettingsPage(page.id) }))
+          ]
         }
       ]
     }, children: [
       settingsPage && (() => {
         const page = settingsPages.find((item) => item.id === settingsPage);
-        return /* @__PURE__ */ jsx("main", { className: "library-main library-settings", children: /* @__PURE__ */ jsx(SettingsPage, { title: page.label, hint: page.hint, children: page.body }) });
+        return /* @__PURE__ */ jsx("main", { className: "library-main library-settings", children: page ? /* @__PURE__ */ jsx(SettingsPage, { title: page.label, hint: page.hint, children: page.body }) : /* @__PURE__ */ jsx(SettingsOverview, { hint: `${cfg.brand}, Aether Studio and your connection.`, pages: settingsPages, onOpen: setSettingsPage }) });
       })(),
       /* @__PURE__ */ jsxs(
         "main",
@@ -547,7 +561,7 @@ function ApplicationHome({ definition: cfg, storage: suppliedStorage }) {
                 await list();
               }), children: "Choose local folder" }),
               " ",
-              /* @__PURE__ */ jsx(Button, { onClick: () => setConnecting(true), children: "Connect to Studio" }),
+              /* @__PURE__ */ jsx(Button, { onClick: () => setSettingsPage("server"), children: "Connect to Studio" }),
               /* @__PURE__ */ jsxs("p", { children: [
                 "Local files stay in the folder you choose. Use Documents/Aether/",
                 cfg.brand.replace("Aether ", ""),
@@ -778,24 +792,6 @@ function ApplicationHome({ definition: cfg, storage: suppliedStorage }) {
         }
       }
     ),
-    connecting && /* @__PURE__ */ jsx("div", { className: "library-modal", children: /* @__PURE__ */ jsxs("form", { role: "dialog", "aria-modal": "true", "aria-label": "Connect to Studio", onSubmit: (event) => {
-      event.preventDefault();
-      try {
-        const url = new URL(server);
-        if (!["https:", "http:"].includes(url.protocol) || url.username || url.password || url.pathname !== "/" || url.search || url.hash) throw Error("Enter the Studio server address, for example https://aetherstudio.local:8780.");
-        url.pathname = `/${app}/`;
-        location.assign(url.href);
-      } catch (problem) {
-        setError(problem.message);
-      }
-    }, children: [
-      /* @__PURE__ */ jsx("h2", { children: "Connect to Studio" }),
-      /* @__PURE__ */ jsx("p", { children: "Open your server workspace and sign in. Local files stay in your chosen folder." }),
-      /* @__PURE__ */ jsx(TextField, { "aria-label": "Studio server address", placeholder: "https://aetherstudio.local:8780", value: server, onChange: (event) => setServer(event.target.value), required: true }),
-      error && /* @__PURE__ */ jsx("p", { role: "alert", children: error }),
-      /* @__PURE__ */ jsx(Button, { onClick: () => setConnecting(false), children: "Cancel" }),
-      /* @__PURE__ */ jsx(Button, { primary: true, type: "submit", children: "Connect" })
-    ] }) }),
     dialog && /* @__PURE__ */ jsx("div", { className: "library-modal", children: /* @__PURE__ */ jsxs(
       "form",
       {
