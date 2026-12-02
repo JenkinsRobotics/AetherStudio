@@ -11987,3 +11987,5 @@ Gates: frontend 2,265 pass; build; Home browser check passes (updated for the ra
 regions pass; native service 359 pass after the mate-contract test was pointed at moved sources. Known, already
 failing on alpha-0.2 alone before the merge: aether-engine `hole-rebuild.test.ts` (2) and 10 engine test-file type
 errors. Not run: the modeling, feature-control, thumbnail and authoring browser gates.
+
+CAD `alpha-0.1.136` (SHA-256 `f2ce0e47e2c5f2ffe7b97329dd396a790c17e7097da7ffaba71222a700f08fb4`, CAD `810e245`) replaced 0.1.135, CAD only: Aether UI 0.2.0-alpha.308 drops the account control's second settings button in the rail. Frontend 2,265 tests and the Home browser check pass.
