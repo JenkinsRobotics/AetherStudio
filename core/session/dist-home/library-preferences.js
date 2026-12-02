@@ -1,4 +1,4 @@
-const defaultLibraryPreferences = { designKind: "part", startPage: "home", destination: "personal", view: "list", showUpdates: true, objectPreviews: true, lengthUnit: "mm", angleUnit: "deg", decimals: 3 };
+const defaultLibraryPreferences = { designKind: "part", startPage: "home", destination: "personal", view: "list", showUpdates: true, objectPreviews: true, lengthUnit: "mm", angleUnit: "deg", decimals: 3, navigation: "rail" };
 function readLibraryPreferences(app) {
   let raw = {};
   try {
@@ -16,7 +16,8 @@ function readLibraryPreferences(app) {
     showUpdates: raw.showUpdates !== false,
     lengthUnit: ["mm", "cm", "m", "in", "ft"].includes(raw.lengthUnit ?? "") ? raw.lengthUnit : base.lengthUnit,
     angleUnit: raw.angleUnit === "rad" ? "rad" : "deg",
-    decimals: Number.isInteger(raw.decimals) && raw.decimals >= 0 && raw.decimals <= 8 ? raw.decimals : base.decimals
+    decimals: Number.isInteger(raw.decimals) && raw.decimals >= 0 && raw.decimals <= 8 ? raw.decimals : base.decimals,
+    navigation: raw.navigation === "sidebar" ? "sidebar" : "rail"
   };
 }
 function writeLibraryPreferences(app, value) {

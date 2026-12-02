@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Button, SettingsPageRow, SettingsPageSection, TextField } from "@aether/ui";
+import { chooseLocalFolder } from "../local-documents";
 
 /** Settings › Aether Studio server (Jonathan, 2026-12-01). Offline, the app looks for a Studio server and connects to
  *  it: the server's copy of this app (the same code) opens, and sign-in, account, Drive, sync and sharing are the
@@ -46,8 +47,19 @@ function FindServer({ app }: { app: string }) {
       location.assign(`${origin}/${app}/?local=${encodeURIComponent(location.origin + location.pathname)}`);
     } catch (problem) { setError((problem as Error).message); }
   };
+  const [folder, setFolder] = useState(""), [folderError, setFolderError] = useState("");
+  const pickFolder = async () => {
+    try { setFolder(await chooseLocalFolder(app)); setFolderError(""); window.dispatchEvent(new Event("aether-local-folder")); }
+    catch (problem) { setFolderError((problem as Error).message); }
+  };
   return <>
-    <SettingsPageSection title="Connection">
+    <SettingsPageSection title="Files">
+      <SettingsPageRow label="Where your files are" hint="A Studio server that is found or connected is used by default; without one, a folder on this computer.">On this computer</SettingsPageRow>
+      <SettingsPageRow label="Local folder" hint={folderError || (folder ? `Using ${folder}.` : "The folder that holds your documents, for example Documents/Aether.")}>
+        <Button onClick={() => void pickFolder()}>Choose local folder</Button>
+      </SettingsPageRow>
+    </SettingsPageSection>
+    <SettingsPageSection title="Aether Studio server">
       <SettingsPageRow label="Status" hint={searching ? "Looking for an Aether Studio server…" : found ? `Aether Studio answered at ${found}.` : "No Aether Studio server answered. Enter its address below. On a Mac, the app needs Local Network access: System Settings › Privacy & Security › Local Network."}>
         {searching ? "Searching" : found ? "Server found" : "Not connected"}
       </SettingsPageRow>
@@ -62,8 +74,8 @@ function FindServer({ app }: { app: string }) {
         <Button onClick={() => connect(address)} disabled={!address.trim()}>Connect to this address</Button>
       </SettingsPageRow>
     </SettingsPageSection>
-    <SettingsPageSection title="On this computer">
-      <SettingsPageRow label="Account" hint="You are working locally. Files stay in the folder you choose; nothing is sent anywhere.">Local, not signed in</SettingsPageRow>
+    <SettingsPageSection title="Account">
+      <SettingsPageRow label="Local, not signed in" hint="Connect to a server to sign in. Working locally, files stay in your folder and nothing is sent anywhere." />
     </SettingsPageSection>
   </>;
 }
@@ -80,6 +92,9 @@ function ConnectedServer() {
   const user = status?.user;
   const signOut = async () => { await fetch("/api/logout", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => {}); location.reload(); };
   return <>
+    <SettingsPageSection title="Files">
+      <SettingsPageRow label="Where your files are" hint="On this server: Drive, sharing, version history and sync.">On the server</SettingsPageRow>
+    </SettingsPageSection>
     <SettingsPageSection title="Connection">
       <SettingsPageRow label="Server" hint={status?.name ? `${status.name} · ${location.origin}` : location.origin}>Connected</SettingsPageRow>
       {local ? <SettingsPageRow label="Work on this computer" hint="Returns to this app's copy on this computer and your local folder.">

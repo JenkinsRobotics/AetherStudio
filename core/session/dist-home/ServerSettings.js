@@ -1,6 +1,7 @@
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import { useEffect, useState } from "react";
 import { Button, SettingsPageRow, SettingsPageSection, TextField } from "@aether/ui";
+import { chooseLocalFolder } from "../local-documents";
 const SERVER_KEY = "aether.studio-server";
 const LOCAL_KEY = "aether.local-app";
 const CANDIDATES = ["https://aetherstudio.local:8780", "https://localhost:8780", "http://localhost:8780"];
@@ -59,8 +60,22 @@ function FindServer({ app }) {
       setError(problem.message);
     }
   };
+  const [folder, setFolder] = useState(""), [folderError, setFolderError] = useState("");
+  const pickFolder = async () => {
+    try {
+      setFolder(await chooseLocalFolder(app));
+      setFolderError("");
+      window.dispatchEvent(new Event("aether-local-folder"));
+    } catch (problem) {
+      setFolderError(problem.message);
+    }
+  };
   return /* @__PURE__ */ jsxs(Fragment, { children: [
-    /* @__PURE__ */ jsxs(SettingsPageSection, { title: "Connection", children: [
+    /* @__PURE__ */ jsxs(SettingsPageSection, { title: "Files", children: [
+      /* @__PURE__ */ jsx(SettingsPageRow, { label: "Where your files are", hint: "A Studio server that is found or connected is used by default; without one, a folder on this computer.", children: "On this computer" }),
+      /* @__PURE__ */ jsx(SettingsPageRow, { label: "Local folder", hint: folderError || (folder ? `Using ${folder}.` : "The folder that holds your documents, for example Documents/Aether."), children: /* @__PURE__ */ jsx(Button, { onClick: () => void pickFolder(), children: "Choose local folder" }) })
+    ] }),
+    /* @__PURE__ */ jsxs(SettingsPageSection, { title: "Aether Studio server", children: [
       /* @__PURE__ */ jsx(SettingsPageRow, { label: "Status", hint: searching ? "Looking for an Aether Studio server\u2026" : found ? `Aether Studio answered at ${found}.` : "No Aether Studio server answered. Enter its address below. On a Mac, the app needs Local Network access: System Settings \u203A Privacy & Security \u203A Local Network.", children: searching ? "Searching" : found ? "Server found" : "Not connected" }),
       found ? /* @__PURE__ */ jsx(SettingsPageRow, { label: "Connect and sign in", hint: "Opens this app on the server, where you sign in. Your account, Drive, sync, sharing and version history are the server's.", children: /* @__PURE__ */ jsx(Button, { primary: true, onClick: () => connect(found), children: "Connect" }) }) : null,
       /* @__PURE__ */ jsx(SettingsPageRow, { label: "Server address", hint: "The address your administrator gave you, for example https://aetherstudio.local:8780.", children: /* @__PURE__ */ jsx(TextField, { "aria-label": "Studio server address", placeholder: "https://aetherstudio.local:8780", value: address, onChange: (event) => {
@@ -72,7 +87,7 @@ function FindServer({ app }) {
         /* @__PURE__ */ jsx(Button, { onClick: () => connect(address), disabled: !address.trim(), children: "Connect to this address" })
       ] })
     ] }),
-    /* @__PURE__ */ jsx(SettingsPageSection, { title: "On this computer", children: /* @__PURE__ */ jsx(SettingsPageRow, { label: "Account", hint: "You are working locally. Files stay in the folder you choose; nothing is sent anywhere.", children: "Local, not signed in" }) })
+    /* @__PURE__ */ jsx(SettingsPageSection, { title: "Account", children: /* @__PURE__ */ jsx(SettingsPageRow, { label: "Local, not signed in", hint: "Connect to a server to sign in. Working locally, files stay in your folder and nothing is sent anywhere." }) })
   ] });
 }
 function ConnectedServer() {
@@ -104,6 +119,7 @@ function ConnectedServer() {
     location.reload();
   };
   return /* @__PURE__ */ jsxs(Fragment, { children: [
+    /* @__PURE__ */ jsx(SettingsPageSection, { title: "Files", children: /* @__PURE__ */ jsx(SettingsPageRow, { label: "Where your files are", hint: "On this server: Drive, sharing, version history and sync.", children: "On the server" }) }),
     /* @__PURE__ */ jsxs(SettingsPageSection, { title: "Connection", children: [
       /* @__PURE__ */ jsx(SettingsPageRow, { label: "Server", hint: status?.name ? `${status.name} \xB7 ${location.origin}` : location.origin, children: "Connected" }),
       local ? /* @__PURE__ */ jsx(SettingsPageRow, { label: "Work on this computer", hint: "Returns to this app's copy on this computer and your local folder.", children: /* @__PURE__ */ jsx(Button, { onClick: () => location.assign(local), children: "Work locally" }) }) : null

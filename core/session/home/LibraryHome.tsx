@@ -18,7 +18,7 @@ import { NewDesignDialog } from "@aether/ui/new-design";
 
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ApplicationListHeading, ApplicationListControls, Breadcrumbs, WorkspaceIcon, FileIcon, fileTypeFor, ApplicationFileTable, ApplicationHomeFrame, RailShell, SettingsOverview, SettingsPage, AetherIcon, Button, IconButton, Menu, TextField , type AetherIconName, type AppMarkName, type LaunchableApp, type RailShellProps } from "@aether/ui";
+import { ApplicationListHeading, ApplicationListControls, Breadcrumbs, WorkspaceIcon, FileIcon, fileTypeFor, ApplicationFileTable, ApplicationHomeFrame, RailShell, SettingsOverview, SettingsPage, ApplicationSidebar, MenuButton, SidebarLabel, AetherIcon, Button, IconButton, Menu, TextField , type AetherIconName, type AppMarkName, type AppWordmarkName, type LaunchableApp, type RailSection, type RailShellProps } from "@aether/ui";
 import { createHomeStorage, type HomeStorage } from "./storage";
 import type { AppHomeDefinition } from "./types";
 import { type DriveContext } from "@aether/session/library/drive-api";
@@ -43,8 +43,28 @@ type Entry = {
   data_base64?: string;
 };
 /** App homes on the rail frame (Jonathan, 2026-12-01); an embedded library keeps its own toolbar. */
-function HomeRail({ rail, children }: { rail?: Omit<RailShellProps, "children">; children: ReactNode }) {
-  return rail ? <RailShell {...rail}>{children}</RailShell> : <>{children}</>;
+function HomeRail({ rail, sidebar, children }: { rail?: Omit<RailShellProps, "children">; sidebar?: boolean; children: ReactNode }) {
+  if (!rail) return <>{children}</>;
+  if (!sidebar) return <RailShell {...rail}>{children}</RailShell>;
+  // The captioned sidebar, from the same destinations: rows, then Settings, Apps and the account at its foot.
+  const views = rail.sections.filter(section => !section.bottom);
+  const settings = rail.sections.find(section => section.id === "settings");
+  const row = (section: RailSection) => { const item = section.items[0]; return { id: section.id, label: section.title ?? item.label, icon: (section.icon ?? item.icon) as AetherIconName,
+    current: section.items.some(entry => entry.id === rail.current) || undefined, disabled: !!section.unavailable, onSelect: () => item.onSelect?.() }; };
+  const groups = [
+    { id: "library", title: "Library", items: views.filter(section => section.id.startsWith("view:") || section.id === "workspaces").map(row) },
+    { id: "product", title: rail.brand.name, items: views.filter(section => section.id.startsWith("product:")).map(row) },
+    ...views.filter(section => !section.id.startsWith("view:") && !section.id.startsWith("product:") && section.id !== "workspaces").map(section => ({ id: section.id, title: section.title,
+      items: section.items.map(item => ({ id: item.id, label: item.label, icon: item.icon as AetherIconName, current: item.id === rail.current || undefined, onSelect: () => item.onSelect?.() })) })),
+  ].filter(group => group.items.length);
+  return <>
+    <ApplicationSidebar variant="captioned" id={rail.id} name={rail.brand.name} app={rail.brand.app as AppWordmarkName} apps={rail.apps} currentApp={rail.currentApp}
+      settings={{ onSelect: () => settings?.items[0]?.onSelect?.() }}
+      action={rail.header?.newItems?.length ? <MenuButton density="comfortable" className="library-create" label={rail.header.newLabel ?? "New"} disabled={rail.header.newDisabled}
+        items={[...rail.header.newItems]} onSelect={id => rail.header?.onNewSelect?.(id)}><span className="library-create-plus" aria-hidden="true">+</span><SidebarLabel>{rail.header.newLabel}</SidebarLabel></MenuButton> : undefined}
+      sections={groups} />
+    {children}
+  </>;
 }
 
 type View = "home" | "personal" | "recent" | "organization" | "workspace" | "shared" | "trash";
@@ -350,6 +370,8 @@ export function ApplicationHome({ definition: cfg, storage: suppliedStorage }: {
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
   const newDocument = (kind: string) => setCreatingKind(kind);
+  // A local folder chosen in Settings › Files and server lists here at once.
+  useEffect(() => { const chosen = () => { void list(); }; window.addEventListener("aether-local-folder", chosen); return () => window.removeEventListener("aether-local-folder", chosen); }, []);
   // One settings catalog for the app (session home/settings-catalog): the same pages the editor's settings show.
   const settingsPages = useAppSettingsPages({ app, brand: cfg.brand, design: cfg.design, hosted: storage.hosted, workspace,
     appPages: cfg.settings?.() ?? [], preferences, onPreferences: updatePreferences });
@@ -389,7 +411,7 @@ export function ApplicationHome({ definition: cfg, storage: suppliedStorage }: {
           e.target.value = "";
         }}
       />
-      <HomeRail rail={embedded ? undefined : { id: `${app}-library`, brand: { name: cfg.brand, app: app as AppMarkName }, apps, currentApp: app,
+      <HomeRail sidebar={preferences.navigation === "sidebar"} rail={embedded ? undefined : { id: `${app}-library`, brand: { name: cfg.brand, app: app as AppMarkName }, apps, currentApp: app,
         header: { newItems: createMenuItems(cfg.menu), onNewSelect: id => startCreate(id as CreateChoice), newLabel: "Create or upload", newDisabled: busy || view === "organization" },
         // Shown until the host mounts the Studio account in its place (offline it stays: the person is local).
         profile: { name: "Local", detail: "Not signed in", connection: "local", content: close => <>
@@ -401,10 +423,16 @@ export function ApplicationHome({ definition: cfg, storage: suppliedStorage }: {
         // The rail holds destinations; the panel lists only a section's own pages (a company's workspaces, the
         // settings categories), as NexusUI's rail frame does (Jonathan, 2026-12-01).
         sections: [
-          ...((storage.hosted ? ["home", "personal", "shared", "trash"] : ["home", "personal"]) as View[]).map(id => ({
+          // Server destinations are always here: without a Studio server they are greyed out with the reason, so the
+          // app looks the same connected or not (Jonathan, 2026-12-01).
+          ...(["home", "personal", "shared", "trash"] as View[]).map(id => ({
             id: `view:${id}`, title: titles[id], icon: (id === "home" ? "home" : id === "shared" ? "link" : id === "trash" ? "delete" : "folder") as AetherIconName,
+            unavailable: !storage.hosted && (id === "shared" || id === "trash") ? "Needs Aether Studio: connect in Settings › Aether Studio server" : undefined,
             items: [{ id, label: titles[id], icon: "home" as AetherIconName, hidden: true, onSelect: () => navigate(id) }],
           })),
+          ...(storage.hosted ? [] : [{ id: "workspaces", title: "Workspaces", icon: "collection-folder" as AetherIconName, divider: true,
+            unavailable: "Company workspaces need Aether Studio: connect in Settings › Aether Studio server",
+            items: [{ id: "workspaces", label: "Workspaces", icon: "collection-folder" as AetherIconName, hidden: true }] }]),
           ...(cfg.navigation ?? []).filter(item => !item.requiresStudio || storage.hosted).map((item, index) => ({
             id: `product:${item.id}`, title: item.label, icon: item.icon, divider: index === 0,
             items: [{ id: item.id, label: item.label, icon: item.icon, hidden: true, onSelect: () => location.assign(item.href) }],
@@ -523,7 +551,6 @@ export function ApplicationHome({ definition: cfg, storage: suppliedStorage }: {
             </div>
           </section>
         )}
-        {!storage.hosted && <div className="library-note"><Button onClick={()=>void run(async()=>{await storage.chooseFolder?.();await list();})}>Choose local folder</Button> <Button onClick={()=>setSettingsPage("server")}>Connect to Studio</Button><p>Local files stay in the folder you choose. Use Documents/Aether/{cfg.brand.replace('Aether ', '')} or another folder. Studio sharing and revision services require a server connection.</p></div>}
         {notice && (
           <p className="library-notice" role="status">
             {notice}
@@ -626,7 +653,7 @@ export function ApplicationHome({ definition: cfg, storage: suppliedStorage }: {
               <div className="library-empty" role="alert">
                 <h3>{!storage.hosted && listingError===FOLDER_REQUIRED ? 'Choose where to keep your files' : 'Unable to load files'}</h3>
                 <p>{listingError}</p>
-                <Button onClick={() => void list()}>Retry</Button>
+                {!storage.hosted && listingError===FOLDER_REQUIRED ? <Button primary onClick={() => setSettingsPage("server")}>Files and server settings</Button> : <Button onClick={() => void list()}>Retry</Button>}
               </div>
             ) : tableRows.length === 0 ? (
               <div className="library-empty">

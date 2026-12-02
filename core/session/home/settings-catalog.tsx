@@ -27,8 +27,8 @@ export function useAppSettingsPages({ app, brand, design, hosted, workspace = "W
     ...librarySettingsPages({ design, hosted, name: brand, workspace, preferences: preferences ?? own, onChange: change }),
     ...appPages,
     ...sharedSettingsPages(app),
-    { id: "server", label: "Aether Studio server", icon: "cloud", group: "Connections",
-      hint: hosted ? "This server, your account and signing out." : "Find a Studio server, connect and sign in for your account, Drive, sync and sharing.",
+    { id: "server", label: "Files and server", icon: "cloud", group: "Connections",
+      hint: hosted ? "Your files are on this server: your account, signing out, or working locally." : "Where your files are: a folder on this computer or an Aether Studio server, and signing in.",
       body: <ServerSettings app={app} hosted={hosted} /> },
   ];
 }

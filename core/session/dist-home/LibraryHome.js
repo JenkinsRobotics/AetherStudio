@@ -15,14 +15,68 @@ import { DocumentHistory } from "./DocumentHistory.js";
 import { NewFileDialog } from "@aether/ui";
 import { NewDesignDialog } from "@aether/ui/new-design";
 import { useEffect, useRef, useState } from "react";
-import { ApplicationListHeading, ApplicationListControls, Breadcrumbs, WorkspaceIcon, FileIcon, fileTypeFor, ApplicationFileTable, ApplicationHomeFrame, RailShell, SettingsOverview, SettingsPage, AetherIcon, Button, IconButton, Menu, TextField } from "@aether/ui";
+import { ApplicationListHeading, ApplicationListControls, Breadcrumbs, WorkspaceIcon, FileIcon, fileTypeFor, ApplicationFileTable, ApplicationHomeFrame, RailShell, SettingsOverview, SettingsPage, ApplicationSidebar, MenuButton, SidebarLabel, AetherIcon, Button, IconButton, Menu, TextField } from "@aether/ui";
 import { createHomeStorage } from "./storage.js";
 import { useLibraryListing } from "./use-library-listing.js";
 import { ApplicationWelcome } from "@aether/ui";
 import { ApplicationArtwork, ApplicationHeroArtwork } from "@aether/session/library/ApplicationArtwork";
 import "@aether/session/library/library.css";
-function HomeRail({ rail, children }) {
-  return rail ? /* @__PURE__ */ jsx(RailShell, { ...rail, children }) : /* @__PURE__ */ jsx(Fragment, { children });
+function HomeRail({ rail, sidebar, children }) {
+  if (!rail) return /* @__PURE__ */ jsx(Fragment, { children });
+  if (!sidebar) return /* @__PURE__ */ jsx(RailShell, { ...rail, children });
+  const views = rail.sections.filter((section) => !section.bottom);
+  const settings = rail.sections.find((section) => section.id === "settings");
+  const row = (section) => {
+    const item = section.items[0];
+    return {
+      id: section.id,
+      label: section.title ?? item.label,
+      icon: section.icon ?? item.icon,
+      current: section.items.some((entry) => entry.id === rail.current) || void 0,
+      disabled: !!section.unavailable,
+      onSelect: () => item.onSelect?.()
+    };
+  };
+  const groups = [
+    { id: "library", title: "Library", items: views.filter((section) => section.id.startsWith("view:") || section.id === "workspaces").map(row) },
+    { id: "product", title: rail.brand.name, items: views.filter((section) => section.id.startsWith("product:")).map(row) },
+    ...views.filter((section) => !section.id.startsWith("view:") && !section.id.startsWith("product:") && section.id !== "workspaces").map((section) => ({
+      id: section.id,
+      title: section.title,
+      items: section.items.map((item) => ({ id: item.id, label: item.label, icon: item.icon, current: item.id === rail.current || void 0, onSelect: () => item.onSelect?.() }))
+    }))
+  ].filter((group) => group.items.length);
+  return /* @__PURE__ */ jsxs(Fragment, { children: [
+    /* @__PURE__ */ jsx(
+      ApplicationSidebar,
+      {
+        variant: "captioned",
+        id: rail.id,
+        name: rail.brand.name,
+        app: rail.brand.app,
+        apps: rail.apps,
+        currentApp: rail.currentApp,
+        settings: { onSelect: () => settings?.items[0]?.onSelect?.() },
+        action: rail.header?.newItems?.length ? /* @__PURE__ */ jsxs(
+          MenuButton,
+          {
+            density: "comfortable",
+            className: "library-create",
+            label: rail.header.newLabel ?? "New",
+            disabled: rail.header.newDisabled,
+            items: [...rail.header.newItems],
+            onSelect: (id) => rail.header?.onNewSelect?.(id),
+            children: [
+              /* @__PURE__ */ jsx("span", { className: "library-create-plus", "aria-hidden": "true", children: "+" }),
+              /* @__PURE__ */ jsx(SidebarLabel, { children: rail.header.newLabel })
+            ]
+          }
+        ) : void 0,
+        sections: groups
+      }
+    ),
+    children
+  ] });
 }
 const titles = {
   home: "Home",
@@ -311,6 +365,13 @@ function ApplicationHome({ definition: cfg, storage: suppliedStorage }) {
     setTimeout(() => URL.revokeObjectURL(url), 1e3);
   });
   const newDocument = (kind) => setCreatingKind(kind);
+  useEffect(() => {
+    const chosen = () => {
+      void list();
+    };
+    window.addEventListener("aether-local-folder", chosen);
+    return () => window.removeEventListener("aether-local-folder", chosen);
+  }, []);
   const settingsPages = useAppSettingsPages({
     app,
     brand: cfg.brand,
@@ -373,7 +434,7 @@ function ApplicationHome({ definition: cfg, storage: suppliedStorage }) {
         }
       }
     ),
-    /* @__PURE__ */ jsxs(HomeRail, { rail: embedded ? void 0 : {
+    /* @__PURE__ */ jsxs(HomeRail, { sidebar: preferences.navigation === "sidebar", rail: embedded ? void 0 : {
       id: `${app}-library`,
       brand: { name: cfg.brand, app },
       apps,
@@ -398,12 +459,23 @@ function ApplicationHome({ definition: cfg, storage: suppliedStorage }) {
       // The rail holds destinations; the panel lists only a section's own pages (a company's workspaces, the
       // settings categories), as NexusUI's rail frame does (Jonathan, 2026-12-01).
       sections: [
-        ...(storage.hosted ? ["home", "personal", "shared", "trash"] : ["home", "personal"]).map((id) => ({
+        // Server destinations are always here: without a Studio server they are greyed out with the reason, so the
+        // app looks the same connected or not (Jonathan, 2026-12-01).
+        ...["home", "personal", "shared", "trash"].map((id) => ({
           id: `view:${id}`,
           title: titles[id],
           icon: id === "home" ? "home" : id === "shared" ? "link" : id === "trash" ? "delete" : "folder",
+          unavailable: !storage.hosted && (id === "shared" || id === "trash") ? "Needs Aether Studio: connect in Settings \u203A Aether Studio server" : void 0,
           items: [{ id, label: titles[id], icon: "home", hidden: true, onSelect: () => navigate(id) }]
         })),
+        ...storage.hosted ? [] : [{
+          id: "workspaces",
+          title: "Workspaces",
+          icon: "collection-folder",
+          divider: true,
+          unavailable: "Company workspaces need Aether Studio: connect in Settings \u203A Aether Studio server",
+          items: [{ id: "workspaces", label: "Workspaces", icon: "collection-folder", hidden: true }]
+        }],
         ...(cfg.navigation ?? []).filter((item) => !item.requiresStudio || storage.hosted).map((item, index) => ({
           id: `product:${item.id}`,
           title: item.label,
@@ -552,19 +624,6 @@ function ApplicationHome({ definition: cfg, storage: suppliedStorage }) {
                 card.kind
               )) })
             ] }),
-            !storage.hosted && /* @__PURE__ */ jsxs("div", { className: "library-note", children: [
-              /* @__PURE__ */ jsx(Button, { onClick: () => void run(async () => {
-                await storage.chooseFolder?.();
-                await list();
-              }), children: "Choose local folder" }),
-              " ",
-              /* @__PURE__ */ jsx(Button, { onClick: () => setSettingsPage("server"), children: "Connect to Studio" }),
-              /* @__PURE__ */ jsxs("p", { children: [
-                "Local files stay in the folder you choose. Use Documents/Aether/",
-                cfg.brand.replace("Aether ", ""),
-                " or another folder. Studio sharing and revision services require a server connection."
-              ] })
-            ] }),
             notice && /* @__PURE__ */ jsxs("p", { className: "library-notice", role: "status", children: [
               notice,
               /* @__PURE__ */ jsx(IconButton, { label: "Dismiss notification", onClick: () => setNotice(""), children: /* @__PURE__ */ jsx(AetherIcon, { name: "close" }) })
@@ -678,7 +737,7 @@ function ApplicationHome({ definition: cfg, storage: suppliedStorage }) {
                   children: loading ? /* @__PURE__ */ jsx("div", { className: "library-empty", role: "status", children: "Loading files\u2026" }) : listingError ? /* @__PURE__ */ jsxs("div", { className: "library-empty", role: "alert", children: [
                     /* @__PURE__ */ jsx("h3", { children: !storage.hosted && listingError === FOLDER_REQUIRED ? "Choose where to keep your files" : "Unable to load files" }),
                     /* @__PURE__ */ jsx("p", { children: listingError }),
-                    /* @__PURE__ */ jsx(Button, { onClick: () => void list(), children: "Retry" })
+                    !storage.hosted && listingError === FOLDER_REQUIRED ? /* @__PURE__ */ jsx(Button, { primary: true, onClick: () => setSettingsPage("server"), children: "Files and server settings" }) : /* @__PURE__ */ jsx(Button, { onClick: () => void list(), children: "Retry" })
                   ] }) : tableRows.length === 0 ? /* @__PURE__ */ jsxs("div", { className: "library-empty", children: [
                     /* @__PURE__ */ jsx(AetherIcon, { name: "folder", width: 48, height: 48 }),
                     /* @__PURE__ */ jsx("h3", { children: query || nameFilter || typeFilter !== "all" ? view === "organization" ? "No matching workspaces" : "No matching files" : view === "home" || view === "recent" ? "Your recent work will appear here" : view === "organization" ? "No workspaces available" : "This folder is ready for your work" }),
