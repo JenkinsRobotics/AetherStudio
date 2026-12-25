@@ -9,8 +9,9 @@ local copy of exactly what that branch should contain. Logos come from
 AetherStudio/core/assets/branding and live in each repo under assets/branding/.
 
 Design: the Jaeger page design (jaeger.css, cloned from the JROS site) with
-Aether content from apps.py. README: everything above the first `---` line is
-regenerated; everything below it is kept verbatim under "Developer notes".
+Aether content from apps.py. README: the whole file is regenerated.
+Working notes for contributors live beside it in DEVELOPER_NOTES.md. Screenshots
+live in each repo under assets/screenshots/.
 """
 import html
 import shutil
@@ -20,7 +21,9 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from apps import APPS, ORG, RELEASE, SUITE, TAG  # noqa: E402
+from apps import APPS as ALL_APPS, ORG, RELEASE, SUITE, TAG  # noqa: E402
+
+APPS = [app for app in ALL_APPS if not app.get("retired")]
 
 HERE = Path(__file__).parent
 GITHUB = HERE.parents[2]  # .../GITHUB (sibling repositories)
@@ -60,6 +63,12 @@ EXTRA_CSS = """
   .faq details { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 18px; }
   .faq summary { cursor: pointer; color: var(--heading); font-weight: 600; }
   .faq p { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
+  .shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 36px; }
+  .shots figure { margin: 0; } .shots figure:first-child, .shots figure:nth-child(2):last-child { grid-column: 1 / -1; }
+  main section, body > section { min-height: 0; }
+  .shots img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+  .shots figcaption { margin-top: 8px; color: var(--muted); font-size: 13.5px; }
+  @media (max-width: 720px) { .shots { grid-template-columns: minmax(0, 1fr); } }
   .hero-mark.app { border-radius: 22px; }
   .hero-wordmark { margin: 8px 0 6px; } .hero-wordmark img { height: clamp(52px, 9vw, 88px); max-width: 100%; filter: drop-shadow(0 6px 26px var(--glow)); }
   .brand img { filter: drop-shadow(0 0 8px var(--glow)); }
@@ -134,6 +143,34 @@ def download_controls(app: dict) -> str:
     return "\n".join(controls)
 
 
+def shots(app: dict) -> str:
+    if not app.get("shots"):
+        return ""
+    figures = "\n".join(f'      <figure><a href="assets/screenshots/{f}"><img src="assets/screenshots/{f}" alt="{e(c)}" width="1600" height="1000" loading="lazy"></a><figcaption>{e(c)}</figcaption></figure>' for f, c in app["shots"])
+    return f"""
+<!-- ─────────────────────── PICTURES ─────────────────────── -->
+<section id="pictures">
+  <div class="wrap">
+    <div class="eyebrow">// see it</div>
+    <h2 class="h">{e(app["name"])} on screen.</h2>
+    <p class="sub">Taken from the current development version, with the app’s own sample files.</p>
+    <div class="shots">
+{figures}
+    </div>
+  </div>
+</section>
+"""
+
+
+def newer(app: dict) -> str:
+    """What the last download lacks, or nothing when it is current."""
+    return f"The {RELEASE} download is from October 2026 and does not have {app['newer']}. Those are on the alpha-0.1 branch, which needs shared packages that are not published yet, so it cannot be built from a fresh clone." if app.get("newer") else ""
+
+
+def notes_path(app: dict) -> str:
+    return "docs/releases/ALPHA_0_1.md" if app["id"] == "cad" else "ALPHA_0_1.md"
+
+
 def page(app: dict) -> str:
     name, repo, aid = app["name"], app["repo"], app["id"]
     is_studio = aid == "studio"
@@ -201,7 +238,7 @@ def page(app: dict) -> str:
 <meta property="og:title" content="{e(name)} — {e(app["tagline"])}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:type" content="website">
-<meta property="og:image" content="{icon(aid)}">
+<meta property="og:image" content="{pages_url(repo)}{"assets/screenshots/" + app["shots"][0][0] if app.get("shots") else icon(aid)}">
 <meta name="theme-color" content="#0d1117">
 <title>{e(name)} — {e(app["line"].rstrip("."))}</title>
 <link rel="icon" type="image/png" href="{icon(aid)}">
@@ -219,7 +256,7 @@ def page(app: dict) -> str:
     </a>
     <div class="nav-links">
       <a href="#features">Features</a>
-      <a href="#ai">AI</a>
+{'      <a href="#pictures">Pictures</a>' + chr(10) if app.get("shots") else ""}      <a href="#ai">AI</a>
 {nav_studio}      <a href="#roadmap">Roadmap</a>
       <a class="btn" href="{gh(repo)}" target="_blank" rel="noopener">GitHub →</a>
     </div>
@@ -260,9 +297,10 @@ def page(app: dict) -> str:
     </div>
 
     <p class="alpha-note"><strong>{release_label}</strong>{e(name)} is an early release: features remain incomplete and production qualification is ongoing. Below, every feature is marked as working today, in progress or planned. <a href="{gh(repo, "/blob/" + source_tag + "/ALPHA_0_1.md")}" target="_blank" rel="noopener">Release notes and current limits →</a></p>
+    {f'<p class="alpha-note"><strong>Newer work</strong>{e(newer(app))}</p>' if newer(app) else ""}
   </div>
 </header>
-
+{shots(app)}
 <!-- ─────────────────────── WHAT IT IS ─────────────────────── -->
 <section id="what">
   <div class="wrap">
@@ -445,9 +483,10 @@ remain disabled until the matching artifacts are tested and uploaded. See
 Aether Studio Server installation is not available yet.
 
 For source builds, follow [Alpha setup](ALPHA_0_1.md)."""
-    return f"""<!-- Product section generated by AetherStudio/dev/site/build_pages.py (apps.py). Edit there; developer notes below the line are kept. -->
+    pictures = "".join(f"\n![{c}](assets/screenshots/{f})\n\n*{c}*\n" for f, c in app.get("shots", [])[:2])
+    return f"""<!-- Product section generated by AetherStudio/dev/site/build_pages.py (apps.py). Edit there; contributor notes are in DEVELOPER_NOTES.md. -->
 
-> **{release_label}:** [release setup, shared UI and current limitations](ALPHA_0_1.md). Fetch the checksum-locked vendor packages before installing dependencies.
+> **{release_label}:** [release setup, shared UI and current limitations]({notes_path(app)}). Fetch the checksum-locked vendor packages before installing dependencies.
 
 <p align="center"><img src="{icon(aid)}" width="112" alt=""></p>
 
@@ -467,9 +506,9 @@ For source builds, follow [Alpha setup](ALPHA_0_1.md)."""
 </p>
 
 {app["lede"]} {app["alt"]}
-
+{pictures}
 > **{release_label} — early access.** {name} is an early release: features remain incomplete,
-> and production qualification is ongoing. Every feature below is marked as working today, in progress or planned.
+> and production qualification is ongoing. Every feature below is marked as working today, in progress or planned.{" " + newer(app) if newer(app) else ""}
 
 ## Features
 
@@ -502,23 +541,22 @@ Example: {app["ai_example"]}
 
 See the [website]({pages_url(repo)}) for the full tour.
 
+## Contributing
+
+Build steps and working notes are in [DEVELOPER_NOTES.md](DEVELOPER_NOTES.md).
+Development happens on the `alpha-0.1` branch. Report bugs and ideas in
+[Issues]({gh(repo, "/issues")}).
+
+## License
+
+[Apache-2.0](LICENSE). Third-party components keep their own licenses.
+
 ## The Aether apps
 
 | | App | What it's for | Links |
 |---|---|---|---|
 {rows}
 """
-
-
-def readme(app: dict, current: str) -> str:
-    marker = "\n---\n"
-    notes = current.split(marker, 1)[1].lstrip("\n") if marker in current else ""
-    if notes.startswith("## Developer notes"):
-        notes = notes.split("\n", 1)[1].lstrip("\n")
-    body = readme_top(app)
-    if notes:
-        body += f"\n---\n\n## Developer notes\n\n{notes}"
-    return body
 
 
 SITE_MD = """# {name} website
@@ -549,6 +587,7 @@ def branding(app: dict, root: Path) -> None:
     for surface in ("dark", "light"):
         for ext in ("png", "svg"):
             shutil.copyfile(BRANDING / f"wordmarks/{aid}-{surface}.{ext}", out / f"aether-{aid}-wordmark-{surface}.{ext}")
+    shutil.rmtree(out / "suite", ignore_errors=True)
     for other in APPS:
         resized(BRANDING / f"apps/{other['id']}.png", out / f"suite/aether-{other['id']}-icon.png", 128)
     (out / "README.md").write_text(
@@ -580,7 +619,7 @@ def build(check: bool) -> int:
     for app in selected_apps():
         root, site = GITHUB / app["repo"], PAGES / app["repo"]
         readme_path = root / "README.md"
-        outputs = {readme_path: readme(app, readme_path.read_text() if readme_path.exists() else "")}
+        outputs = {readme_path: readme_top(app)}
         outputs.update({site / name: text for name, text in site_files(app).items()})
         for path, text in outputs.items():
             if not path.exists() or path.read_text() != text:
