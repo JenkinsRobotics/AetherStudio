@@ -7,7 +7,7 @@
 <meta property="og:title" content="Aether Studio — one server · every app · every device">
 <meta property="og:description" content="Your team&#x27;s server: accounts, shared files, versions and live collaboration. Aether Drive, accounts and PDM — on your own hardware.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="assets/branding/aether-studio-icon.png">
+<meta property="og:image" content="https://jenkinsrobotics.github.io/AetherStudio/assets/branding/aether-studio-icon.png">
 <meta name="theme-color" content="#0d1117">
 <title>Aether Studio — Your team&#x27;s server: accounts, shared files, versions and live collaboration</title>
 <link rel="icon" type="image/png" href="assets/branding/aether-studio-icon.png">
@@ -260,6 +260,7 @@
 
   @media (max-width: 640px) { .nav-links a:not(.btn) { display: none; } .nav-links { gap: 12px; } }
 
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
   /* ── Aether additions: alpha notice, status columns, run-it-your-way, family ── */
   section > .wrap, .hero > .wrap { width: 100%; }
   .badge .dot.alpha { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
@@ -288,6 +289,12 @@
   .faq details { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 18px; }
   .faq summary { cursor: pointer; color: var(--heading); font-weight: 600; }
   .faq p { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
+  .shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 36px; }
+  .shots figure { margin: 0; } .shots figure:first-child, .shots figure:nth-child(2):last-child { grid-column: 1 / -1; }
+  main section, body > section { min-height: 0; }
+  .shots img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+  .shots figcaption { margin-top: 8px; color: var(--muted); font-size: 13.5px; }
+  @media (max-width: 720px) { .shots { grid-template-columns: minmax(0, 1fr); } }
   .hero-mark.app { border-radius: 22px; }
   .hero-wordmark { margin: 8px 0 6px; } .hero-wordmark img { height: clamp(52px, 9vw, 88px); max-width: 100%; filter: drop-shadow(0 6px 26px var(--glow)); }
   .brand img { filter: drop-shadow(0 0 8px var(--glow)); }
@@ -328,13 +335,15 @@
     <p class="lede">Aether Studio runs on your own hardware — a Mac Studio in the office or a farm of servers — and gives every Aether app one place for accounts, files, versions, AI connections and live collaboration. Aether Drive ships inside it.</p>
 
     <div class="hero-cta">
-      <a class="btn primary" href="https://github.com/JenkinsRobotics/AetherStudio/releases/tag/v0.1.0-alpha.1" target="_blank" rel="noopener">Download Alpha 0.1 →</a>
+      <button class="btn" disabled aria-disabled="true">Aether Studio Server — not available yet</button>
       <a class="btn" href="#features">See what works</a>
       <a class="btn" href="https://github.com/JenkinsRobotics/AetherStudio" target="_blank" rel="noopener">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.5-1.4-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.4-1.3-5.4-5.8 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.1 0 4.6-2.8 5.5-5.5 5.8.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3"/></svg>
         Star on GitHub
       </a>
     </div>
+
+    
 
     <div class="term" aria-label="get the source">
       <div class="term-bar"><div class="lights"><span></span><span></span><span></span></div><span class="ttl">get started — bash</span><span style="width:48px"></span></div>
@@ -344,7 +353,8 @@
 <span class="pmt">$</span> python3 tools/fetch-vendor.py<span class="blink">▎</span></pre>
     </div>
 
-    <p class="alpha-note"><strong>Alpha 0.1</strong>Aether Studio is alpha software: features are incomplete, file formats may change between alphas, and it is not yet qualified for production work. Below, every feature is marked as working today, in progress or planned. <a href="https://github.com/JenkinsRobotics/AetherStudio/blob/v0.1.0-alpha.1/ALPHA_0_1.md" target="_blank" rel="noopener">Release notes and current limits →</a></p>
+    <p class="alpha-note"><strong>Alpha 0.1</strong>Aether Studio is an early release: features remain incomplete and production qualification is ongoing. Below, every feature is marked as working today, in progress or planned. <a href="https://github.com/JenkinsRobotics/AetherStudio/blob/v0.1.0-alpha.1/ALPHA_0_1.md" target="_blank" rel="noopener">Release notes and current limits →</a></p>
+    
   </div>
 </header>
 
@@ -559,11 +569,10 @@
     </div>
     <div class="family">
       <a href="https://jenkinsrobotics.github.io/Aether-CAD/"><img src="assets/branding/suite/aether-cad-icon.png" alt=""><span><b>Aether CAD</b><small>3D parametric parts, assemblies and production drawings.</small></span></a>
-      <a href="https://jenkinsrobotics.github.io/Aether-Animation/"><img src="assets/branding/suite/aether-animation-icon.png" alt=""><span><b>Aether Animation</b><small>Animate characters and animatronics, then play the motion on real servos.</small></span></a>
+      <a href="https://jenkinsrobotics.github.io/Aether-Animation/"><img src="assets/branding/suite/aether-animation-icon.png" alt=""><span><b>Aether Animation</b><small>Animatronics and rig control: model, rehearse and operate physical mechanisms.</small></span></a>
       <a href="https://jenkinsrobotics.github.io/Aether-Map/"><img src="assets/branding/suite/aether-map-icon.png" alt=""><span><b>Aether Map</b><small>Projection mapping and unattended show playback on Raspberry Pi players.</small></span></a>
-      <a href="https://jenkinsrobotics.github.io/Aether-Sketch/"><img src="assets/branding/suite/aether-sketch-icon.png" alt=""><span><b>Aether Sketch</b><small>Drawing and sketching — clean vector paths today, expressive brushes next.</small></span></a>
-      <a href="https://jenkinsrobotics.github.io/Aether-IO/"><img src="assets/branding/suite/aether-io-icon.png" alt=""><span><b>Aether IO</b><small>Electronics and wiring for motion hardware.</small></span></a>
-      <a href="https://jenkinsrobotics.github.io/Aether-Vector/"><img src="assets/branding/suite/aether-vector-icon.png" alt=""><span><b>Aether Vector</b><small>Vector illustration and graphic design.</small></span></a>
+      <a href="https://jenkinsrobotics.github.io/Aether-Sketch/"><img src="assets/branding/suite/aether-sketch-icon.png" alt=""><span><b>Aether Sketch</b><small>Pixel painting and vector drawing in one sketchbook.</small></span></a>
+      <a href="https://jenkinsrobotics.github.io/Aether-IO/"><img src="assets/branding/suite/aether-io-icon.png" alt=""><span><b>Aether IO</b><small>Wiring diagrams, schematics and circuit boards for motion hardware.</small></span></a>
       <a href="https://jenkinsrobotics.github.io/AetherStudio/" class="here"><img src="assets/branding/suite/aether-studio-icon.png" alt=""><span><b>Aether Studio</b><small>Your team&#x27;s server: accounts, shared files, versions and live collaboration.</small></span></a>
     </div>
   </div>
