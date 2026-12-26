@@ -25,6 +25,13 @@ from apps import APPS as ALL_APPS, ORG, RELEASE, SUITE, TAG  # noqa: E402
 
 APPS = [app for app in ALL_APPS if not app.get("retired")]
 
+
+def family_of(app: dict) -> list:
+    """Apps cross-linked from `app`: every released one, plus itself. An "unreleased" app has a page
+    but no download, and the other apps' pages do not list it yet."""
+    return [a for a in APPS if a is app or not a.get("unreleased")]
+
+
 HERE = Path(__file__).parent
 GITHUB = HERE.parents[2]  # .../GITHUB (sibling repositories)
 CSS = (HERE / "jaeger.css").read_text()
@@ -126,6 +133,8 @@ def suite_items(app: dict):
 
 
 def download_controls(app: dict) -> str:
+    if app.get("unreleased"):
+        return '<button class="btn" disabled aria-disabled="true">No download yet — in development</button>'
     if app["id"] == "studio":
         return '<button class="btn" disabled aria-disabled="true">Aether Studio Server — not available yet</button>'
     if app["id"] != "cad":
@@ -164,6 +173,8 @@ def shots(app: dict) -> str:
 
 def newer(app: dict) -> str:
     """What the last download lacks, or nothing when it is current."""
+    if app.get("unreleased"):
+        return ""
     return f"The {RELEASE} download is from October 2026 and does not have {app['newer']}. Those are on the alpha-0.1 branch, which needs shared packages that are not published yet, so it cannot be built from a fresh clone." if app.get("newer") else ""
 
 
@@ -177,6 +188,10 @@ def page(app: dict) -> str:
     release_label = app.get("release_label", RELEASE)
     source_tag = app.get("desktop_release") or TAG
     download_note = '<p class="alpha-note">Offline standalone installers · Windows x64 and Mac Apple Silicon/Intel. No Studio account, Python or Node installation required. Mac builds are ad-hoc signed and not notarized; Windows builds are unsigned. Your operating system may require approval to open them. Studio collaboration and account services require a server. Intel Mac viewport rendering still needs hardware acceptance testing.</p>' if aid == 'cad' and app.get('desktop_release') else ''
+    unreleased = app.get("unreleased")
+    if unreleased:
+        release_label, source_tag = "In development", "alpha-0.1"
+    notes_file = "DEVELOPER_NOTES.md" if unreleased else "ALPHA_0_1.md"
     plain, accent = app["h1"]
     desc = f'{app["line"]} {app["alt"]}'
     feature_groups = [("works", app["works"], "Works today"), ("progress", app["progress"], "In progress"), ("planned", app["planned"], "Planned")]
@@ -195,16 +210,20 @@ def page(app: dict) -> str:
     suite_cards = cards([(t, d, None, n) for t, d, s, n in suite_items(app)], "works")
     family = "\n".join(
         f'      <a href="{pages_url(a["repo"])}"{" class=\"here\"" if a is app else ""}><img src="{suite_icon(a["id"])}" alt=""><span><b>{e(a["name"])}</b><small>{e(a["line"])}</small></span></a>'
-        for a in APPS)
+        for a in family_of(app))
     milestones = "\n".join(
-        f'      <div class="milestone{" done" if i == 0 else " next" if i == 1 else ""}">\n        <h4>{e(v)}{" — released" if i == 0 else ""}</h4>\n        <h3>{e(t)}</h3>\n        <p>{e(d)}</p>\n      </div>'
+        f'      <div class="milestone{" done" if i == 0 else " next" if i == 1 else ""}">\n        <h4>{e(v)}{" — released" if i == 0 and not unreleased else ""}</h4>\n        <h3>{e(t)}</h3>\n        <p>{e(d)}</p>\n      </div>'
         for i, (v, t, d) in enumerate(app["roadmap"]))
     what = "\n".join(f'    <p class="sub"{" style=\"margin-top:18px\"" if i else ""}>{e(p)}</p>' for i, p in enumerate(app["what"]))
     clone = f"""<span class="cm"># Check out the {release_label} release and fetch its verified packages.</span>
 <span class="pmt">$</span> git clone --branch {source_tag} --single-branch {gh(repo)}.git
 <span class="pmt">$</span> cd {repo}
 <span class="pmt">$</span> python3 tools/fetch-vendor.py<span class="blink">▎</span>"""
-    studio_section = "" if is_studio else f"""
+    if unreleased:
+        clone = f"""<span class="cm"># Read the source. It cannot be built from a fresh clone yet:</span>
+<span class="cm"># it uses shared Aether packages that are not published.</span>
+<span class="pmt">$</span> git clone --branch {source_tag} {gh(repo)}.git<span class="blink">▎</span>"""
+    studio_section = "" if is_studio or unreleased else f"""
 <!-- ─────────────────────── RUN IT YOUR WAY ─────────────────────── -->
 <section id="studio">
   <div class="wrap">
@@ -228,7 +247,38 @@ def page(app: dict) -> str:
   </div>
 </section>
 """
-    nav_studio = "" if is_studio else '      <a href="#studio">Aether Studio</a>\n'
+    ai_section = "" if unreleased else f"""<!-- ─────────────────────── AI ─────────────────────── -->
+<section id="ai">
+  <div class="wrap">
+    <div class="eyebrow">// built-in ai</div>
+    <h2 class="h">Your AI, using {"the server’s" if is_studio else "the app’s"} own tools.</h2>
+    <p class="sub">Connect ChatGPT, Claude or Gemini once in Aether Studio. Agents work through the same commands you use — validated, undoable and recorded — never through screen-scraping. AI is optional: nothing you save ever needs it. <span class="feature" style="display:inline;padding:0;border:0;background:none"><span class="pill {ai_cls}" style="margin:0 0 0 6px">{ai_label}</span></span></p>
+    <ul class="ai-list">
+{ai_items}
+      <li>The same tools are available from the command line and as MCP tools, with scoped permissions and safe retries.</li>
+    </ul>
+    {example}
+  </div>
+</section>
+"""
+    suite_section = "" if unreleased else f"""<!-- ─────────────────────── WHAT EVERY AETHER APP GETS ─────────────────────── -->
+<section id="suite">
+  <div class="wrap">
+    <div class="center">
+      <div class="eyebrow">// the aether difference</div>
+      <h2 class="h">What every Aether app brings.</h2>
+      <p class="sub">The apps are independent — each one runs on its own — and they share one server, one account, one file system, one design language and one way for AI to help.</p>
+    </div>
+    <div class="feature-grid">
+{suite_cards}
+    </div>
+  </div>
+</section>
+
+"""
+    ai_faq = "" if unreleased else """      <details><summary>Do I need AI?</summary><p>No. AI is an optional helper that uses the app’s own tools. Everything you make opens, edits and plays without it.</p></details>
+"""
+    nav_studio = "" if is_studio or unreleased else '      <a href="#studio">Aether Studio</a>\n'
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -256,8 +306,7 @@ def page(app: dict) -> str:
     </a>
     <div class="nav-links">
       <a href="#features">Features</a>
-{'      <a href="#pictures">Pictures</a>' + chr(10) if app.get("shots") else ""}      <a href="#ai">AI</a>
-{nav_studio}      <a href="#roadmap">Roadmap</a>
+{'      <a href="#pictures">Pictures</a>' + chr(10) if app.get("shots") else ""}{"" if unreleased else '      <a href="#ai">AI</a>' + chr(10)}{nav_studio}      <a href="#roadmap">Roadmap</a>
       <a class="btn" href="{gh(repo)}" target="_blank" rel="noopener">GitHub →</a>
     </div>
   </div>
@@ -296,7 +345,7 @@ def page(app: dict) -> str:
 <pre>{clone}</pre>
     </div>
 
-    <p class="alpha-note"><strong>{release_label}</strong>{e(name)} is an early release: features remain incomplete and production qualification is ongoing. Below, every feature is marked as working today, in progress or planned. <a href="{gh(repo, "/blob/" + source_tag + "/ALPHA_0_1.md")}" target="_blank" rel="noopener">Release notes and current limits →</a></p>
+    <p class="alpha-note"><strong>{release_label}</strong>{e(name)} {"has not been released yet" if unreleased else "is an early release"}: features remain incomplete and production qualification is ongoing. Below, every feature is marked as working today, in progress or planned. <a href="{gh(repo, "/blob/" + source_tag + "/" + notes_file)}" target="_blank" rel="noopener">{"Build notes" if unreleased else "Release notes"} and current limits →</a></p>
     {f'<p class="alpha-note"><strong>Newer work</strong>{e(newer(app))}</p>' if newer(app) else ""}
   </div>
 </header>
@@ -323,35 +372,8 @@ def page(app: dict) -> str:
 {groups_html}  </div>
 </section>
 
-<!-- ─────────────────────── AI ─────────────────────── -->
-<section id="ai">
-  <div class="wrap">
-    <div class="eyebrow">// built-in ai</div>
-    <h2 class="h">Your AI, using {"the server’s" if is_studio else "the app’s"} own tools.</h2>
-    <p class="sub">Connect ChatGPT, Claude or Gemini once in Aether Studio. Agents work through the same commands you use — validated, undoable and recorded — never through screen-scraping. AI is optional: nothing you save ever needs it. <span class="feature" style="display:inline;padding:0;border:0;background:none"><span class="pill {ai_cls}" style="margin:0 0 0 6px">{ai_label}</span></span></p>
-    <ul class="ai-list">
-{ai_items}
-      <li>The same tools are available from the command line and as MCP tools, with scoped permissions and safe retries.</li>
-    </ul>
-    {example}
-  </div>
-</section>
-{studio_section}
-<!-- ─────────────────────── WHAT EVERY AETHER APP GETS ─────────────────────── -->
-<section id="suite">
-  <div class="wrap">
-    <div class="center">
-      <div class="eyebrow">// the aether difference</div>
-      <h2 class="h">What every Aether app brings.</h2>
-      <p class="sub">The apps are independent — each one runs on its own — and they share one server, one account, one file system, one design language and one way for AI to help.</p>
-    </div>
-    <div class="feature-grid">
-{suite_cards}
-    </div>
-  </div>
-</section>
-
-<!-- ─────────────────────── ROADMAP ─────────────────────── -->
+{ai_section}{studio_section}
+{suite_section}<!-- ─────────────────────── ROADMAP ─────────────────────── -->
 <section id="roadmap">
   <div class="wrap">
     <div class="eyebrow">// roadmap</div>
@@ -362,8 +384,7 @@ def page(app: dict) -> str:
     <div class="faq">
       <details><summary>Can I use it for real work yet?</summary><p>Try it, test it and tell us what breaks — but keep copies of anything important. Alpha file formats can change, and features marked in progress or planned are not finished.</p></details>
       <details><summary>Do I need a server?</summary><p>No. Each app keeps its core features on one machine. Aether Studio adds sharing, versions, multi-user work, AI connections and access from any device.</p></details>
-      <details><summary>Do I need AI?</summary><p>No. AI is an optional helper that uses the app’s own tools. Everything you make opens, edits and plays without it.</p></details>
-      <details><summary>Who owns my files?</summary><p>You do. Apache-2.0 software, open formats, and storage on hardware you choose.</p></details>
+{ai_faq}      <details><summary>Who owns my files?</summary><p>You do. Apache-2.0 software, open formats, and storage on hardware you choose.</p></details>
     </div>
   </div>
 </section>
@@ -397,7 +418,7 @@ def page(app: dict) -> str:
       <div class="foot-col">
         <div class="foot-h">Project</div>
         <a href="{gh(repo)}" target="_blank" rel="noopener">GitHub repo</a>
-        <a href="{gh(repo, "/blob/master/README.md")}" target="_blank" rel="noopener">README</a>
+        <a href="{gh(repo, f"/blob/{'alpha-0.1' if unreleased else 'master'}/README.md")}" target="_blank" rel="noopener">README</a>
         <a href="{gh(repo, "/issues")}" target="_blank" rel="noopener">Issues</a>
       </div>
       <div class="foot-col">
@@ -442,7 +463,7 @@ def readme_top(app: dict) -> str:
         f'| <img src="{suite_icon(a["id"])}" width="32" alt=""> | '
         + (f'**{a["name"]}** | **{a["line"]}** · you are here' if a is app else f'{a["name"]} | {a["line"]}')
         + f' | [Site]({pages_url(a["repo"])}) · [GitHub]({gh(a["repo"])}) |'
-        for a in APPS)
+        for a in family_of(app))
     sections = [f"### Works today\n\n{md(app['works'], '✅')}"]
     if app["progress"]:
         sections.append(f"### In progress\n\n{md(app['progress'], '🔨')}")
@@ -582,14 +603,16 @@ def resized(src: Path, dest: Path, size: int) -> None:
 def branding(app: dict, root: Path) -> None:
     """The app's own logos plus small suite icons, named per app, in assets/branding."""
     aid, out = app["id"], root / "assets/branding"
-    resized(BRANDING / f"apps/{aid}.png", out / f"aether-{aid}-icon.png", 512)
-    resized(BRANDING / f"marks/{aid}.png", out / f"aether-{aid}-mark.png", 512)
+    art = app.get("art", aid)  # an app without artwork of its own borrows another's icon
+    words = HERE / "branding" if "art" in app else BRANDING / "wordmarks"
+    resized(BRANDING / f"apps/{art}.png", out / f"aether-{aid}-icon.png", 512)
+    resized(BRANDING / f"marks/{art}.png", out / f"aether-{aid}-mark.png", 512)
     for surface in ("dark", "light"):
         for ext in ("png", "svg"):
-            shutil.copyfile(BRANDING / f"wordmarks/{aid}-{surface}.{ext}", out / f"aether-{aid}-wordmark-{surface}.{ext}")
+            shutil.copyfile(words / f"{aid}-{surface}.{ext}", out / f"aether-{aid}-wordmark-{surface}.{ext}")
     shutil.rmtree(out / "suite", ignore_errors=True)
-    for other in APPS:
-        resized(BRANDING / f"apps/{other['id']}.png", out / f"suite/aether-{other['id']}-icon.png", 128)
+    for other in family_of(app):
+        resized(BRANDING / f"apps/{other.get('art', other['id'])}.png", out / f"suite/aether-{other['id']}-icon.png", 128)
     (out / "README.md").write_text(
         f"# {app['name']} branding\n\nCopied from `AetherStudio/core/assets/branding` by `dev/site/build_pages.py`; "
         "change the originals there, then rebuild.\n\n"
@@ -619,7 +642,7 @@ def build(check: bool) -> int:
     for app in selected_apps():
         root, site = GITHUB / app["repo"], PAGES / app["repo"]
         readme_path = root / "README.md"
-        outputs = {readme_path: readme_top(app)}
+        outputs = {} if app.get("unreleased") else {readme_path: readme_top(app)}  # unreleased: README written by hand
         outputs.update({site / name: text for name, text in site_files(app).items()})
         for path, text in outputs.items():
             if not path.exists() or path.read_text() != text:
@@ -652,7 +675,7 @@ def publish() -> int:
                 shutil.copytree(site, work, dirs_exist_ok=True)
                 git("add", "-A", cwd=work)
                 if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=work).returncode:
-                    git("commit", "-m", f"Website: {app['name']} {RELEASE}", cwd=work)
+                    git("commit", "-m", f"Website: {app['name']}" + ("" if app.get("unreleased") else f" {RELEASE}"), cwd=work)
                     git("push", "origin", "HEAD:gh-pages", cwd=work)
             finally:
                 git("worktree", "remove", "--force", str(work))

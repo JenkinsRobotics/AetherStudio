@@ -2,7 +2,7 @@
 
 One entry per repository. Feature status is taken from dev/docs/reality/STATUS.md
 and the product roadmaps ("newer" = on alpha-0.1 but not in the last release;
-"retired" = no longer built or listed): "works" = shipped in source and exercised, "progress" =
+"retired" = no longer built or listed; "unreleased" = has a page but no download): "works" = shipped in source and exercised, "progress" =
 source candidate or partial, "planned" = roadmap only. Keep it honest; update this
 file, then run build_pages.py.
 """
@@ -264,6 +264,46 @@ APPS = [
         shots=[
             ("io-servo-rig.jpg", "An ESP32 and PCA9685 driving six head servos, wired pin to pin"),
             ("io-cooling-loop.jpg", "A cooling-water loop drawn in the System workspace, with its wire list below"),
+        ],
+    ),
+    dict(
+        # No release or artwork yet: page only, borrowed Studio icon, not listed on the other apps' pages.
+        id="lab", unreleased=True, art="studio", ai_status="planned", name="Aether Lab", repo="Aether-Lab",
+        line="Learn how neural networks and AI work.",
+        alt="See an idea, change it live, then prove you understood it.",
+        h1=("Learn AI by", "seeing, touching and testing it."),
+        tagline="see it · touch it · prove it",
+        lede="Aether Lab is an interactive way to learn AI. Each lesson shows you an idea, lets you change it live, and ends with a measured challenge. It runs on your own computer, with no account.",
+        what=[
+            "Nine courses and 66 lessons start with a single neuron and work up to image networks, spiking neurons, memory and robot control. You watch every neuron light up while you change what goes in.",
+            "Some lessons run real networks in your browser: the handwriting reader, the network trainer, the worm that plays Snake and the image demos. Others, such as the chatbot, image generation and self-driving car, are simplified simulations built to explain an idea, not trained AI models.",
+        ],
+        works=[
+            ("Nine courses", "Foundations and factory logic, classic and modern AI, control, spiking neurons, memory, scaling, mazes, games and robotics."),
+            ("Train your own network", "Choose the layers, the data and the learning rule, press Train and watch the boundary bend. Save the result or export it."),
+            ("Read handwriting", "Draw a digit and see which of the network’s neurons and connections respond."),
+            ("Play with a worm’s brain", "A 19-neuron network plays Snake. Switch neurons off and see what it can no longer do."),
+            ("Open your own network", "Drop in an ONNX, PyTorch or safetensors file to see its layers, weights and size. Files are read, never run."),
+            ("Student workspace", "Notes, progress and saved networks stay on your computer."),
+        ],
+        progress=[
+            ("Desktop app", "The Mac app has been built and run on one Apple Silicon Mac. Intel Mac and Windows have not been built, and no installer is published."),
+        ],
+        planned=[
+            ("Run networks you open", "Today you can see an opened network’s structure, but not run it."),
+            ("More file types", "Keras and TFLite networks."),
+            ("Editable code", "Change a lesson’s code and see the result."),
+        ],
+        ai=[], ai_example="", studio_extra="",
+        roadmap=[
+            ("Now", "Courses and simulators", "All nine courses are in the alpha-0.1 branch."),
+            ("Next", "A download anyone can run", "Publish the shared packages and the first installers."),
+            ("Later", "Your own networks and code", "Run opened networks and edit lesson code."),
+        ],
+        shots=[
+            ("lab-train-network.jpg", "A small network trained in the browser to separate two spirals"),
+            ("lab-handwriting.jpg", "A network reading a handwritten 1, with its strongest connections"),
+            ("lab-worm-brain.jpg", "A 19-neuron worm brain playing Snake, shown firing live"),
         ],
     ),
     dict(
